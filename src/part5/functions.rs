@@ -5,6 +5,7 @@ use super::parameters::{parse_parameters, Parameter};
 pub struct Function {
     pub name: String,
     pub parameters: Vec<Parameter>,
+    pub return_type: Option<String>,
     pub body: String,
 }
 
@@ -35,6 +36,17 @@ pub fn parse_functions(source: &str) -> Result<Vec<Function>, String> {
         let parameter_text: String = chars[parameter_start..index].iter().collect();
         let parameters = parse_parameters(&parameter_text)?;
         index += 1;
+        skip_whitespace(&chars, &mut index);
+        let return_type = if chars.get(index) == Some(&'-') && chars.get(index + 1) == Some(&'>') {
+            index += 2;
+            skip_whitespace(&chars, &mut index);
+            let type_name = parse_identifier(&chars, &mut index)
+                .ok_or_else(|| format!("Expected return type for function '{}'", name))?;
+            if !matches!(type_name.as_str(), "string" | "int" | "float" | "bool" | "null") {
+                return Err(format!("Unknown return type '{}' for function '{}'", type_name, name));
+            }
+            Some(type_name)
+        } else { None };
         skip_whitespace(&chars, &mut index);
         expect_char(&chars, &mut index, '{', "Expected '{' before function body")?;
 
@@ -71,7 +83,8 @@ pub fn parse_functions(source: &str) -> Result<Vec<Function>, String> {
         if depth != 0 { return Err(format!("Unclosed body for function '{}'", name)); }
         let body_end = index - 1;
         let body: String = chars[body_start..body_end].iter().collect();
-        functions.push(Function { name, parameters, body });
+        super::returns::parse_return_statements(&body)?;
+        functions.push(Function { name, parameters, return_type, body });
     }
     Ok(functions)
 }
@@ -126,6 +139,7 @@ mod tests {
         assert_eq!(functions.len(), 1);
         assert_eq!(functions[0].name, "greet");
         assert!(functions[0].parameters.is_empty());
+        assert_eq!(functions[0].return_type, None);
     }
 
     #[test]
@@ -147,6 +161,24 @@ mod tests {
         assert_eq!(functions[0].parameters[0].name, "name");
         assert_eq!(functions[0].parameters[0].type_name, "string");
         assert_eq!(functions[0].parameters[1].type_name, "int");
+    }
+
+    #[test]
+    fn parses_return_type() {
+        let functions = parse_functions("fn add(a: int, b: int) -> int { return a + b }").unwrap();
+        assert_eq!(functions[0].return_type.as_deref(), Some("int"));
+    }
+
+    #[test]
+    fn rejects_unknown_return_type() {
+        let error = validate_functions("fn run() -> custom { return 1 }").unwrap_err();
+        assert!(error.contains("Unknown return type"));
+    }
+
+    #[test]
+    fn rejects_empty_return_expression() {
+        let error = validate_functions("fn run() { return }").unwrap_err();
+        assert!(error.contains("requires an expression"));
     }
 
     #[test]
