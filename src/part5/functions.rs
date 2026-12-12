@@ -14,7 +14,7 @@ pub fn parse_functions(source: &str) -> Result<Vec<Function>, String> {
     let chars: Vec<char> = source.chars().collect();
     let mut index = 0;
     let mut functions = Vec::new();
-    let mut names = HashSet::new();
+    let mut signatures: HashSet<(String, Vec<String>)> = HashSet::new();
 
     while index < chars.len() {
         skip_space_and_comments(&chars, &mut index);
@@ -25,9 +25,6 @@ pub fn parse_functions(source: &str) -> Result<Vec<Function>, String> {
         skip_whitespace(&chars, &mut index);
         let name = parse_identifier(&chars, &mut index)
             .ok_or_else(|| format!("Expected function name near character {}", index + 1))?;
-        if !names.insert(name.clone()) {
-            return Err(format!("Function '{}' is already declared", name));
-        }
         skip_whitespace(&chars, &mut index);
         expect_char(&chars, &mut index, '(', "Expected '(' after function name")?;
         let parameter_start = index;
@@ -35,6 +32,8 @@ pub fn parse_functions(source: &str) -> Result<Vec<Function>, String> {
         if index >= chars.len() { return Err(format!("Unclosed parameter list for function '{}'", name)); }
         let parameter_text: String = chars[parameter_start..index].iter().collect();
         let parameters = parse_parameters(&parameter_text)?;
+        let signature = (name.clone(), parameters.iter().map(|p| p.type_name.clone()).collect());
+        if !signatures.insert(signature) { return Err(format!("Function '{}' with this parameter signature is already declared", name)); }
         index += 1;
         skip_whitespace(&chars, &mut index);
         let return_type = if chars.get(index) == Some(&'-') && chars.get(index + 1) == Some(&'>') {
@@ -187,8 +186,8 @@ mod tests {
     }
 
     #[test]
-    fn rejects_duplicate_function_names() {
-        let error = validate_functions("fn run() {} fn run() {}").unwrap_err();
+    fn rejects_duplicate_function_signatures() {
+        let error = validate_functions("fn run(value: int) {} fn run(value: int) {}").unwrap_err();
         assert!(error.contains("already declared"));
     }
 
