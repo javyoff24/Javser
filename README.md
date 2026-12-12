@@ -100,7 +100,7 @@ Each milestone gets its own folder or documentation/example files to keep the co
 
 ## Part 5 — Functions
 
-Part 5.1 adds named function declarations. Part 5.2 adds typed parameters. Part 5.3 adds optional return type annotations (`-> string`, `-> int`, `-> float`, `-> bool`, `-> null`) and basic `return expression` recognition. Part 5.4 adds function-call parsing, nested argument parsing, declaration lookup, and argument-count validation. Part 5.5 adds typed variable initializers from function calls and checks the declared destination type against the function return type. Part 5.6 adds typed literal default parameter values and allows callers to omit trailing defaulted arguments. Function execution, runtime value storage, argument evaluation and binding, and argument type checking remain future work.
+Part 5.1 adds named function declarations. Part 5.2 adds typed parameters. Part 5.3 adds optional return type annotations (`-> string`, `-> int`, `-> float`, `-> bool`, `-> null`) and basic `return expression` recognition. Part 5.4 adds function-call parsing, nested argument parsing, declaration lookup, and argument-count validation. Part 5.5 adds typed variable initializers from function calls and checks the declared destination type against the function return type. Part 5.6 adds typed literal default parameter values and allows callers to omit trailing defaulted arguments. Part 5.7 supports function overloading by parameter type signature and resolves calls with literal arguments. Function execution, runtime value storage, argument evaluation and binding, and argument type checking remain future work.
 
 Example:
 
