@@ -2,6 +2,7 @@ use std::{collections::HashMap, env, fs, process};
 
 mod part2;
 mod part3;
+mod part4;
 
 #[derive(Debug, Clone, PartialEq)]
 enum Value {
@@ -265,12 +266,50 @@ fn print_help() {
     println!("  javser eval <expression>");
     println!("  javser condition <boolean-expression>");
     println!("  javser validate-flow <file.jvs>");
+    println!("  javser validate-loops <file.jvs>");
+    println!("  javser range <start..end | start..=end>");
 }
 
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() == 2 && (args[1] == "--help" || args[1] == "-h") {
         print_help();
+        return;
+    }
+    if args.len() == 3 && args[1] == "range" {
+        let spec = &args[2];
+        let (start_text, end_text, inclusive) = if let Some((a, b)) = spec.split_once("..=") {
+            (a, b, true)
+        } else if let Some((a, b)) = spec.split_once("..") {
+            (a, b, false)
+        } else {
+            eprintln!("Use a range such as 1..5 or 1..=5");
+            process::exit(2);
+        };
+        let start = start_text.parse::<i64>().unwrap_or_else(|_| {
+            eprintln!("Invalid range start"); process::exit(2)
+        });
+        let end = end_text.parse::<i64>().unwrap_or_else(|_| {
+            eprintln!("Invalid range end"); process::exit(2)
+        });
+        match part4::run_range(start, end, inclusive, |value| {
+            println!("{}", value);
+            Ok(part4::LoopControl::Continue)
+        }) {
+            Ok(count) => println!("Completed: {} iteration(s)", count),
+            Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
+        }
+        return;
+    }
+    if args.len() == 3 && args[1] == "validate-loops" {
+        let source = match fs::read_to_string(&args[2]) {
+            Ok(source) => source,
+            Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
+        };
+        match part4::validate_loops(&source) {
+            Ok(()) => println!("Javser: valid loop structure"),
+            Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
+        }
         return;
     }
     if args.len() == 3 && args[1] == "condition" {
