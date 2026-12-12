@@ -177,7 +177,7 @@ impl Parser {
     }
 
     fn expect_colon(&mut self) -> Result<(), String> {
-        if matches!(self.current().kind, TokenKind::Colon) { self.advance(); Ok(()) }
+        if matches!(&self.current().kind, TokenKind::Colon) { self.advance(); Ok(()) }
         else { Err(self.error("Expected ':' after variable name")) }
     }
 
@@ -196,9 +196,9 @@ impl Parser {
 
     fn parse(mut self) -> Result<Vec<Variable>, String> {
         let mut variables = Vec::new();
-        while !matches!(self.current().kind, TokenKind::Eof) {
-            if matches!(self.current().kind, TokenKind::Newline) { self.advance(); continue; }
-            if !matches!(self.current().kind, TokenKind::Let) {
+        while !matches!(&self.current().kind, TokenKind::Eof) {
+            if matches!(&self.current().kind, TokenKind::Newline) { self.advance(); continue; }
+            if !matches!(&self.current().kind, TokenKind::Let) {
                 return Err(self.error("Expected 'let' declaration"));
             }
             self.advance();
@@ -215,7 +215,7 @@ impl Parser {
             };
             if explicit_type.is_some() {
                 self.advance();
-                if !matches!(self.current().kind, TokenKind::Equal) {
+                if !matches!(&self.current().kind, TokenKind::Equal) {
                     return Err(self.error("Expected '=' after explicit type"));
                 }
                 self.advance();
@@ -224,11 +224,11 @@ impl Parser {
             let value = self.parse_value()?;
             if let Some(expected) = explicit_type {
                 let valid = match expected.as_str() {
-                    "string" => matches!(value, Value::String(_)),
-                    "int" => matches!(value, Value::Int(_)),
-                    "float" => matches!(value, Value::Float(_) | Value::Int(_)),
-                    "bool" => matches!(value, Value::Bool(_)),
-                    "null" => matches!(value, Value::Null),
+                    "string" => matches!(&value, Value::String(_)),
+                    "int" => matches!(&value, Value::Int(_)),
+                    "float" => matches!(&value, Value::Float(_) | Value::Int(_)),
+                    "bool" => matches!(&value, Value::Bool(_)),
+                    "null" => matches!(&value, Value::Null),
                     _ => return Err(format!("Unknown type '{}' at {}:{}", expected, name_token.line, name_token.column)),
                 };
                 if !valid {
@@ -241,7 +241,7 @@ impl Parser {
             }
             variables.push(Variable { name, value });
 
-            if !matches!(self.current().kind, TokenKind::Newline | TokenKind::Eof) {
+            if !matches!(&self.current().kind, TokenKind::Newline | TokenKind::Eof) {
                 return Err(self.error("Expected a new line or ';' after declaration"));
             }
         }
