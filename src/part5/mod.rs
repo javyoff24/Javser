@@ -17,3 +17,6 @@ pub use overloading::{infer_argument_type, resolve_overload};
 
 pub mod recursion;
 pub use recursion::{find_recursive_functions, validate_recursion};
+
+pub mod scopes;
+pub use scopes::validate_local_scopes;
