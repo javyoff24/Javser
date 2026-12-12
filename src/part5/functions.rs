@@ -1,12 +1,14 @@
 use std::collections::HashSet;
+use super::parameters::{parse_parameters, Parameter};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Function {
     pub name: String,
+    pub parameters: Vec<Parameter>,
     pub body: String,
 }
 
-/// Parses Part 5.1 function declarations with an empty parameter list.
+/// Parses function declarations with typed parameters.
 pub fn parse_functions(source: &str) -> Result<Vec<Function>, String> {
     let chars: Vec<char> = source.chars().collect();
     let mut index = 0;
@@ -27,8 +29,12 @@ pub fn parse_functions(source: &str) -> Result<Vec<Function>, String> {
         }
         skip_whitespace(&chars, &mut index);
         expect_char(&chars, &mut index, '(', "Expected '(' after function name")?;
-        skip_whitespace(&chars, &mut index);
-        expect_char(&chars, &mut index, ')', "Part 5.1 functions do not accept parameters yet; expected ')'")?;
+        let parameter_start = index;
+        while index < chars.len() && chars[index] != ')' { index += 1; }
+        if index >= chars.len() { return Err(format!("Unclosed parameter list for function '{}'", name)); }
+        let parameter_text: String = chars[parameter_start..index].iter().collect();
+        let parameters = parse_parameters(&parameter_text)?;
+        index += 1;
         skip_whitespace(&chars, &mut index);
         expect_char(&chars, &mut index, '{', "Expected '{' before function body")?;
 
@@ -65,7 +71,7 @@ pub fn parse_functions(source: &str) -> Result<Vec<Function>, String> {
         if depth != 0 { return Err(format!("Unclosed body for function '{}'", name)); }
         let body_end = index - 1;
         let body: String = chars[body_start..body_end].iter().collect();
-        functions.push(Function { name, body });
+        functions.push(Function { name, parameters, body });
     }
     Ok(functions)
 }
@@ -119,6 +125,7 @@ mod tests {
         let functions = parse_functions("fn greet() { }").unwrap();
         assert_eq!(functions.len(), 1);
         assert_eq!(functions[0].name, "greet");
+        assert!(functions[0].parameters.is_empty());
     }
 
     #[test]
@@ -134,9 +141,17 @@ mod tests {
     }
 
     #[test]
-    fn rejects_parameters_in_part_5_1() {
-        let error = validate_functions("fn greet(name) { }").unwrap_err();
-        assert!(error.contains("do not accept parameters"));
+    fn parses_typed_parameters() {
+        let functions = parse_functions("fn greet(name: string, age: int) { }").unwrap();
+        assert_eq!(functions[0].parameters.len(), 2);
+        assert_eq!(functions[0].parameters[0].name, "name");
+        assert_eq!(functions[0].parameters[0].type_name, "string");
+        assert_eq!(functions[0].parameters[1].type_name, "int");
+    }
+
+    #[test]
+    fn rejects_untyped_parameters() {
+        assert!(validate_functions("fn greet(name) { }").unwrap_err().contains("must have a type"));
     }
 
     #[test]
