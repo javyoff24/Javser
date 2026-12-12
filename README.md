@@ -56,6 +56,10 @@ Part 3 adds boolean condition evaluation, `if` / `else if` / `else` block valida
 
 The Javser `for` syntax is `for i from 1 to 10`; the endpoint is inclusive. Optional `step` supports custom increments and negative steps for descending loops. Part 4 also adds `loop`, `while`, `break` / `continue`, Rust execution helpers, and source structure validation. Executing .jvs loop bodies and full runtime integration remain future work.
 
+## Part 6 — Data Structures
+
+Part 6.1 adds the Rust-side value model for arrays, lists, objects, and string-keyed maps. Lists support insertion and removal; objects and maps support named lookup and updates. The proposed `.jvs` collection syntax is documented in `examples/part6_data_structures.jvs`, but collection parsing and execution are not implemented yet.
+
 ## Current scope
 
 Part 1 implements variable declarations, primitive type inference, explicit type checking, and the `check` CLI command. Part 2 adds arithmetic, comparison, logical operators, precedence, parentheses, and an expression evaluator. Source-level expressions inside `let` declarations will be connected in a later integration step.
