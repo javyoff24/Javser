@@ -15,3 +15,9 @@ fn is_ready() -> bool {
 fn log_message(message: string) {
     // A function without an explicit return type is still allowed.
 }
+
+fn main() {
+    add(10, 20)
+    greet("Javy")
+    is_ready()
+}
