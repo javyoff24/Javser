@@ -20,3 +20,6 @@ pub use recursion::{find_recursive_functions, validate_recursion};
 
 pub mod scopes;
 pub use scopes::validate_local_scopes;
+
+pub mod nested;
+pub use nested::validate_nested_function_calls;
