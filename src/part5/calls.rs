@@ -286,20 +286,20 @@ mod nested_call_tests {
 
     #[test]
     fn validates_nested_function_calls() {
-        let source = "fn add(a: int, b: int) -> int { return a + b }\\nfn wrap(value: int) {}\\nwrap(add(1, 2))";
+        let source = "fn add(a: int, b: int) -> int { return a + b }\nfn wrap(value: int) {}\nwrap(add(1, 2))";
         let calls = validate_function_calls(source).unwrap();
         assert_eq!(calls.iter().map(|call| call.name.as_str()).collect::<Vec<_>>(), vec!["wrap", "add"]);
     }
 
     #[test]
     fn rejects_unknown_function_inside_argument() {
-        let source = "fn wrap(value: int) {}\\nwrap(missing(1))";
+        let source = "fn wrap(value: int) {}\nwrap(missing(1))";
         assert!(validate_function_calls(source).unwrap_err().contains("missing"));
     }
 
     #[test]
     fn rejects_wrong_arity_in_nested_call() {
-        let source = "fn add(a: int, b: int) -> int { return a + b }\\nfn wrap(value: int) {}\\nwrap(add(1))";
+        let source = "fn add(a: int, b: int) -> int { return a + b }\nfn wrap(value: int) {}\nwrap(add(1))";
         assert!(validate_function_calls(source).unwrap_err().contains("expects 2"));
     }
 }
