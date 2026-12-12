@@ -1,5 +1,6 @@
 use super::calls::{extract_function_declarations, parse_function_calls, validate_function_calls};
 use super::functions::parse_functions;
+use super::overloading::resolve_overload;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FunctionResult {
@@ -63,8 +64,13 @@ pub fn validate_function_results(source: &str) -> Result<Vec<FunctionResult>, St
     let results = parse_function_results(source)?;
 
     for result in &results {
-        let function = functions.iter().find(|function| function.name == result.function_name)
-            .ok_or_else(|| format!("Function '{}' is not declared", result.function_name))?;
+        let same_name = functions.iter().filter(|f| f.name == result.function_name).count();
+        let function = if same_name > 1 {
+            resolve_overload(&result.function_name, &result.arguments, &functions)?
+        } else {
+            functions.iter().find(|function| function.name == result.function_name)
+                .ok_or_else(|| format!("Function '{}' is not declared", result.function_name))?
+        };
         let return_type = function.return_type.as_deref()
             .ok_or_else(|| format!("Function '{}' must declare a return type before its result can be assigned", function.name))?;
         if return_type != result.type_name {
