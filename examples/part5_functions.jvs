@@ -1,7 +1,7 @@
 // Part 5.3 — Return types and return statements
 
-fn greet(name: string) -> string {
-    return "Hello, " + name
+fn greet(name: string, title: string = "Guest") -> string {
+    return "Hello, " + title + " " + name
 }
 
 fn add(a: int, b: int) -> int {
@@ -19,5 +19,6 @@ fn log_message(message: string) {
 fn main() {
     let total: int = add(10, 20)
     greet("Javy")
+    greet("Javy", "Developer")
     is_ready()
 }
