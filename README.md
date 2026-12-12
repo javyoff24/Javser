@@ -38,11 +38,17 @@ cargo run -- check examples/variables.jvs
 cargo run -- eval "10 + 5 * 2"
 cargo run -- condition "18 >= 18 and true"
 cargo run -- validate-flow examples/part3_conditions.jvs
+cargo run -- range 1..=5
+cargo run -- validate-loops examples/part4_loops.jvs
 ```
 
 ## Part 3 — Conditions
 
 Part 3 adds boolean condition evaluation, `if` / `else if` / `else` block validation, and nested-block brace checking. Conditional block execution and full integration with variable declarations are future work.
+
+## Part 4 — Loops
+
+Part 4 adds loop execution helpers (`loop`, `while`, integer ranges), `break` / `continue` control, and source structure validation. Executing `.jvs` loop bodies and full runtime integration remain future work.
 
 ## Current scope
 
@@ -67,11 +73,11 @@ src/
 examples/
   variables.jvs
   part2_operators.jvs
-  part3_conditions.jvs
+  part3_conditions.jvs\n  part4_loops.jvs
 docs/
   parts/
     part-02-operators.md
-    part-03-conditions.md
+    part-03-conditions.md\n    part-04-loops.md
 ```
 
 Each milestone gets its own folder or documentation/example files to keep the compiler organized.
