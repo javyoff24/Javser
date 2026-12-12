@@ -232,3 +232,17 @@ Run:
 cargo run -- validate-nested-calls examples/part5_functions.jvs
 cargo test
 ```
+
+
+## Part 5.11: Unified validation and integration
+
+The new `validate-all-functions` command runs the Part 5 checks through one entry point. It validates function declarations and typed parameters, regular and nested calls, argument counts and overloads, typed result assignments, recursion detection, and function-local scopes.
+
+```sh
+cargo run -- validate-all-functions examples/part5_functions.jvs
+cargo test
+```
+
+The validator returns a report containing parsed functions, discovered calls, result assignments, and recursive function names. Ordinary local literal declarations are not mistaken for function-result assignments, and nested calls may initialize typed variables.
+
+This is still static analysis: function bodies are not executed, arguments are not evaluated or bound at runtime, and inferred types for arbitrary expressions are not yet available.
