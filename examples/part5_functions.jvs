@@ -17,7 +17,7 @@ fn log_message(message: string) {
 }
 
 fn main() {
-    add(10, 20)
+    let total: int = add(10, 20)
     greet("Javy")
     is_ready()
 }
