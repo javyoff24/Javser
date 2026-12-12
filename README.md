@@ -35,11 +35,12 @@ Requires Rust and Cargo.
 cargo build
 cargo test
 cargo run -- check examples/variables.jvs
+cargo run -- eval "10 + 5 * 2"
 ```
 
 ## Current scope
 
-Part 1 implements a lexer, parser, primitive type inference, explicit type checking, and a `check` CLI command. Expressions, operators, control flow, functions, and language-level input/output are planned for later parts.
+Part 1 implements variable declarations, primitive type inference, explicit type checking, and the `check` CLI command. Part 2 adds arithmetic, comparison, logical operators, precedence, parentheses, and an expression evaluator. Source-level expressions inside `let` declarations will be connected in a later integration step.
 
 ## Project
 
@@ -47,3 +48,22 @@ Part 1 implements a lexer, parser, primitive type inference, explicit type check
 - Implementation language: Rust
 - Domain: Backend programming language
 - License: MIT
+
+
+## Development structure
+
+```text
+src/
+  main.rs
+  part2/
+    mod.rs
+    operators.rs
+examples/
+  variables.jvs
+  part2_operators.jvs
+docs/
+  parts/
+    part-02-operators.md
+```
+
+Each milestone gets its own folder or documentation/example files to keep the compiler organized.
