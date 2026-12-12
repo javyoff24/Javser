@@ -7,3 +7,5 @@ pub use functions::{parse_functions, validate_functions, Function};
 pub use calls::{parse_function_calls, validate_function_calls, FunctionCall};
 pub use parameters::{parse_parameters, Parameter};
 pub use returns::{parse_return_statements, ReturnStatement};
+pub mod results;
+pub use results::{parse_function_results, validate_function_results, FunctionResult};
