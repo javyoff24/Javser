@@ -11,3 +11,6 @@ pub mod results;
 pub use results::{parse_function_results, validate_function_results, FunctionResult};
 pub mod defaults;
 pub use defaults::{required_parameter_count, validate_argument_count};
+
+pub mod overloading;
+pub use overloading::{infer_argument_type, resolve_overload};
