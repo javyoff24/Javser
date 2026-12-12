@@ -1,5 +1,3 @@
-use std::ops::ControlFlow;
-
 pub const MAX_LOOP_ITERATIONS: usize = 1_000_000;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
