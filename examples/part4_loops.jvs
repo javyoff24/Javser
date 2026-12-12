@@ -1,0 +1,27 @@
+// Javser Part 4 — loops
+
+// Exclusive range: 1, 2, 3, 4
+for i in 1..5 {
+    // loop body
+}
+
+// Inclusive range: 1, 2, 3, 4, 5
+for i in 1..=5 {
+    // loop body
+    if i == 3 {
+        continue
+    }
+    if i == 5 {
+        break
+    }
+}
+
+// Conditional loop
+while true {
+    break
+}
+
+// Unconditional loop
+loop {
+    break
+}
