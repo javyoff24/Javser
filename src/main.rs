@@ -1,6 +1,7 @@
 use std::{collections::HashMap, env, fs, process};
 
 mod part2;
+mod part3;
 
 #[derive(Debug, Clone, PartialEq)]
 enum Value {
@@ -262,12 +263,32 @@ fn print_help() {
     println!("Usage:");
     println!("  javser check <file.jvs>");
     println!("  javser eval <expression>");
+    println!("  javser condition <boolean-expression>");
+    println!("  javser validate-flow <file.jvs>");
 }
 
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() == 2 && (args[1] == "--help" || args[1] == "-h") {
         print_help();
+        return;
+    }
+    if args.len() == 3 && args[1] == "condition" {
+        match part3::evaluate_condition(&args[2], &HashMap::new()) {
+            Ok(value) => println!("{}", value),
+            Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
+        }
+        return;
+    }
+    if args.len() == 3 && args[1] == "validate-flow" {
+        let source = match fs::read_to_string(&args[2]) {
+            Ok(source) => source,
+            Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
+        };
+        match part3::validate_conditions(&source) {
+            Ok(()) => println!("Javser: valid conditional structure"),
+            Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
+        }
         return;
     }
     if args.len() == 3 && args[1] == "eval" {
