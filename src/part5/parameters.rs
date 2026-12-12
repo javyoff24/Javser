@@ -58,7 +58,7 @@ fn split_parameters(source: &str) -> Result<Vec<String>, String> {
     for (index, ch) in source.char_indices() {
         if in_string {
             if escaped { escaped = false; }
-            else if ch == '\\\\' { escaped = true; }
+            else if ch == '\\' { escaped = true; }
             else if ch == '"' { in_string = false; }
         } else if ch == '"' { in_string = true; }
         else if ch == ',' {
@@ -77,7 +77,7 @@ fn split_default(source: &str) -> Option<(&str, &str)> {
     for (index, ch) in source.char_indices() {
         if in_string {
             if escaped { escaped = false; }
-            else if ch == '\\\\' { escaped = true; }
+            else if ch == '\\' { escaped = true; }
             else if ch == '"' { in_string = false; }
         } else if ch == '"' { in_string = true; }
         else if ch == '=' { return Some((&source[..index], &source[index + 1..])); }
