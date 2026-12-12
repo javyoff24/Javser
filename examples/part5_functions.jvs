@@ -37,3 +37,15 @@ fn main_overloads() {
     display(42)
     display("Javser")
 }
+
+
+// Part 5.8 — Recursion
+fn countdown(number: int) {
+    if number > 0 {
+        countdown(number - 1)
+    }
+}
+
+fn main_recursion() {
+    countdown(5)
+}
