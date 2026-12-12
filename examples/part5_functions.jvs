@@ -22,3 +22,18 @@ fn main() {
     greet("Javy", "Developer")
     is_ready()
 }
+
+
+// Part 5.7 — Function overloading
+fn display(value: int) {
+    // Display an integer.
+}
+
+fn display(value: string) {
+    // Display a string.
+}
+
+fn main_overloads() {
+    display(42)
+    display("Javser")
+}
