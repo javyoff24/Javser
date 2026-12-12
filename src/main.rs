@@ -269,6 +269,7 @@ fn print_help() {
     println!("  javser validate-flow <file.jvs>");
     println!("  javser validate-loops <file.jvs>");
     println!("  javser validate-functions <file.jvs>");
+    println!("  javser validate-function-calls <file.jvs>");
     println!("  javser range <start..end | start..=end>");
 }
 
@@ -310,6 +311,17 @@ fn main() {
         };
         match part5::validate_functions(&source) {
             Ok(()) => println!("Javser: valid function declarations"),
+            Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
+        }
+        return;
+    }
+    if args.len() == 3 && args[1] == "validate-function-calls" {
+        let source = match fs::read_to_string(&args[2]) {
+            Ok(source) => source,
+            Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
+        };
+        match part5::validate_function_calls(&source) {
+            Ok(calls) => println!("Javser: valid function calls — {} call(s)", calls.len()),
             Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
         }
         return;
