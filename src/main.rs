@@ -3,6 +3,7 @@ use std::{collections::HashMap, env, fs, process};
 mod part2;
 mod part3;
 pub mod part4;
+pub mod part5;
 
 #[derive(Debug, Clone, PartialEq)]
 enum Value {
@@ -267,6 +268,7 @@ fn print_help() {
     println!("  javser condition <boolean-expression>");
     println!("  javser validate-flow <file.jvs>");
     println!("  javser validate-loops <file.jvs>");
+    println!("  javser validate-functions <file.jvs>");
     println!("  javser range <start..end | start..=end>");
 }
 
@@ -297,6 +299,17 @@ fn main() {
             Ok(part4::LoopControl::Continue)
         }) {
             Ok(count) => println!("Completed: {} iteration(s)", count),
+            Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
+        }
+        return;
+    }
+    if args.len() == 3 && args[1] == "validate-functions" {
+        let source = match fs::read_to_string(&args[2]) {
+            Ok(source) => source,
+            Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
+        };
+        match part5::validate_functions(&source) {
+            Ok(()) => println!("Javser: valid function declarations"),
             Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
         }
         return;
