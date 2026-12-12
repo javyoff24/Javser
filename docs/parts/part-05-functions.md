@@ -76,3 +76,28 @@ cargo run -- validate-function-calls examples/part5_functions.jvs
 cargo run -- validate-functions examples/part5_functions.jvs
 cargo test
 ```
+
+## Part 5.5: Store a function result
+
+A function call can initialize a typed variable:
+
+```javser
+fn add(a: int, b: int) -> int {
+    return a + b
+}
+
+fn main() {
+    let total: int = add(10, 20)
+}
+```
+
+The Part 5.5 parser records the destination variable, declared type, called function, and arguments. Validation checks that the function exists, the argument count is correct, and the destination type matches the function's declared return type. Functions without an explicit return type cannot be assigned to a typed result yet.
+
+This milestone validates and records the assignment structure; it does not execute the function or calculate/store a runtime value.
+
+Run:
+
+```sh
+cargo run -- validate-function-results examples/part5_functions.jvs
+cargo test
+```
