@@ -180,3 +180,26 @@ Run:
 cargo run -- validate-recursion examples/part5_functions.jvs
 cargo test
 ```
+
+
+## Part 5.9: Local scope
+
+Variables declared inside a function are local to that function. Function parameters share the outer function scope, so redeclaring a parameter name in that scope is rejected. A name cannot be declared twice in the same block, while a nested block may shadow a name from an outer block. Separate functions have separate scopes.
+
+```javser
+fn greet(name: string) {
+    let message: string = "Hello"
+    if true {
+        let message: string = "Welcome"
+    }
+}
+```
+
+The scope validator checks local declaration names and block nesting. It is a static validation step: runtime variable storage, lookup, and lifetime are not implemented yet.
+
+Run:
+
+```sh
+cargo run -- validate-scopes examples/part5_functions.jvs
+cargo test
+```
