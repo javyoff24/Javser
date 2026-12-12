@@ -48,6 +48,28 @@ Supported return type annotations are `string`, `int`, `float`, `bool`, and `nul
 
 At this stage, return expressions are stored as source text. Their evaluation, checking that the returned value matches the declared type, and enforcing that every code path returns a value are future work.
 
+## Part 5.4: Function calls
+
+A declared function can be called by name, with arguments in parentheses:
+
+```javser
+fn add(a: int, b: int) -> int {
+    return a + b
+}
+
+fn main() {
+    add(10, 20)
+}
+```
+
+The call parser supports nested calls and commas inside string literals. Validation checks that called functions are declared and that the number of arguments matches the parameter count. Argument expressions are preserved as source text; evaluating arguments, binding them to local parameter variables, and checking their types are later milestones.
+
+Run the call validator:
+
+```sh
+cargo run -- validate-function-calls examples/part5_functions.jvs
+```
+
 ## CLI validation
 
 ```sh
