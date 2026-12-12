@@ -1,4 +1,5 @@
-use super::functions::{parse_functions, Function};
+use super::functions::parse_functions;
+use super::overloading::resolve_overload;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FunctionCall {
@@ -175,9 +176,14 @@ pub fn validate_function_calls(source: &str) -> Result<Vec<FunctionCall>, String
     let functions = parse_functions(&declarations)?;
     let calls = parse_function_calls(source)?;
     for call in &calls {
-        let function: &Function = functions.iter().find(|f| f.name == call.name)
-            .ok_or_else(|| format!("Function '{}' is not declared", call.name))?;
-        super::defaults::validate_argument_count(&call.name, &function.parameters, call.arguments.len())?;
+        let same_name = functions.iter().filter(|f| f.name == call.name).count();
+        if same_name > 1 {
+            resolve_overload(&call.name, &call.arguments, &functions)?;
+        } else {
+            let function = functions.iter().find(|f| f.name == call.name)
+                .ok_or_else(|| format!("Function '{}' is not declared", call.name))?;
+            super::defaults::validate_argument_count(&call.name, &function.parameters, call.arguments.len())?;
+        }
     }
     Ok(calls)
 }
@@ -247,5 +253,23 @@ greet("Javy", "Admin")"#;
         let source = r#"fn greet(name: string, title: string = "Guest") {}
 greet()"#;
         assert!(validate_function_calls(source).unwrap_err().contains("expects 1 to 2"));
+    }
+}
+
+
+#[cfg(test)]
+mod overload_tests {
+    use super::*;
+
+    #[test]
+    fn resolves_overloaded_calls_by_literal_type() {
+        let source = "fn display(value: int) {}\nfn display(value: string) {}\ndisplay(42)\ndisplay(\"Javser\")";
+        assert_eq!(validate_function_calls(source).unwrap().len(), 2);
+    }
+
+    #[test]
+    fn rejects_overloaded_call_without_matching_type() {
+        let source = "fn display(value: int) {}\nfn display(value: string) {}\ndisplay(true)";
+        assert!(validate_function_calls(source).unwrap_err().contains("No matching overload"));
     }
 }
