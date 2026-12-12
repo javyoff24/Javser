@@ -1,0 +1,10 @@
+[package]
+name = "javser"
+version = "0.1.0"
+edition = "2021"
+description = "The Javser programming language"
+license = "MIT"
+
+[[bin]]
+name = "javser"
+path = "src/main.rs"
