@@ -39,6 +39,7 @@ cargo run -- eval "10 + 5 * 2"
 cargo run -- condition "18 >= 18 and true"
 cargo run -- validate-flow examples/part3_conditions.jvs
 cargo run -- validate-loops examples/part4_loops.jvs
+cargo run -- validate-functions examples/part5_functions.jvs
 ```
 
 ## Part 3 — Conditions
@@ -74,11 +75,15 @@ src/
   part4/
     mod.rs
     loops.rs
+  part5/
+    mod.rs
+    functions.rs
 examples/
   variables.jvs
   part2_operators.jvs
   part3_conditions.jvs
   part4_loops.jvs
+  part5_functions.jvs
 docs/
   parts/
     part-02-operators.md
@@ -87,3 +92,16 @@ docs/
 ```
 
 Each milestone gets its own folder or documentation/example files to keep the compiler organized.
+
+## Part 5 — Functions
+
+Part 5.1 introduces named function declarations with an empty parameter list and a brace-delimited body. The validator checks function names, duplicate declarations, and balanced function bodies while ignoring braces inside strings and line comments. Parameters, return values, calls, and execution are planned for later Part 5 milestones.
+
+Example:
+
+```javser
+fn greet() {
+    // function body
+}
+```
+
