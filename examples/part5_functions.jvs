@@ -1,9 +1,13 @@
-// Part 5.1 — Function declarations
+// Part 5.2 — Typed function parameters
 
-fn greet() {
-    // Function body will become executable in a later milestone.
+fn greet(name: string) {
+    // The parameter 'name' is available when function execution is implemented.
 }
 
-fn calculate() {
-    // Parameters and return values are added in later Part 5 steps.
+fn describe_user(name: string, age: int, active: bool) {
+    // Multiple typed parameters are supported.
+}
+
+fn calculate(value: float, enabled: bool) {
+    // Function calls and argument binding arrive in later milestones.
 }
