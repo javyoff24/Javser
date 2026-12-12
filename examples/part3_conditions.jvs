@@ -1,0 +1,16 @@
+// Javser Part 3 — conditions
+let age: 20
+
+if age >= 18 {
+    // Adult branch
+} else if age >= 13 {
+    // Teen branch
+} else {
+    // Child branch
+}
+
+if true {
+    if age > 0 {
+        // Nested branch
+    }
+}
