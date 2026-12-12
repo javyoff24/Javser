@@ -1,0 +1,17 @@
+// Javser Part 2 — operators
+// These expressions are currently evaluated with: javser eval "<expression>"
+
+10 + 5 * 2
+(10 + 5) * 2
+8 / 2
+7 % 3
+
+10 == 10
+10 != 5
+10 > 5
+10 <= 20
+
+true and not false
+false or true
+
+"Hello " + "Javser"
