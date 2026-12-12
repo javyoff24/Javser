@@ -203,3 +203,32 @@ Run:
 cargo run -- validate-scopes examples/part5_functions.jvs
 cargo test
 ```
+
+
+## Part 5.10: Nested and combined function calls
+
+Function calls may be used as arguments to other function calls:
+
+```javser
+fn calculate(first: int, second: int) -> int {
+    return first + second
+}
+
+fn multiply(value: int) -> int {
+    return value * 2
+}
+
+fn main() {
+    multiply(calculate(10, 5))
+    calculate(multiply(2), multiply(3))
+}
+```
+
+The call parser now discovers both outer and inner calls. Validation checks every call level, including whether each nested function exists and receives an allowed number of arguments. Calls are currently analyzed statically; this milestone does not execute the nested expressions or pass runtime return values between functions.
+
+Run:
+
+```sh
+cargo run -- validate-nested-calls examples/part5_functions.jvs
+cargo test
+```
