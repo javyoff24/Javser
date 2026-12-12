@@ -177,12 +177,7 @@ pub fn validate_function_calls(source: &str) -> Result<Vec<FunctionCall>, String
     for call in &calls {
         let function: &Function = functions.iter().find(|f| f.name == call.name)
             .ok_or_else(|| format!("Function '{}' is not declared", call.name))?;
-        if call.arguments.len() != function.parameters.len() {
-            return Err(format!(
-                "Function '{}' expects {} argument(s), received {}",
-                call.name, function.parameters.len(), call.arguments.len()
-            ));
-        }
+        super::defaults::validate_argument_count(&call.name, &function.parameters, call.arguments.len())?;
     }
     Ok(calls)
 }
@@ -225,5 +220,32 @@ mod tests {
     #[test]
     fn rejects_unclosed_call() {
         assert!(parse_function_calls("run(1, 2").is_err());
+    }
+}
+
+
+#[cfg(test)]
+mod default_parameter_call_tests {
+    use super::*;
+
+    #[test]
+    fn allows_omitting_defaulted_arguments() {
+        let source = r#"fn greet(name: string, title: string = "Guest") {}
+greet("Javy")"#;
+        assert!(validate_function_calls(source).is_ok());
+    }
+
+    #[test]
+    fn accepts_all_arguments_when_defaults_exist() {
+        let source = r#"fn greet(name: string, title: string = "Guest") {}
+greet("Javy", "Admin")"#;
+        assert!(validate_function_calls(source).is_ok());
+    }
+
+    #[test]
+    fn rejects_omitting_required_arguments() {
+        let source = r#"fn greet(name: string, title: string = "Guest") {}
+greet()"#;
+        assert!(validate_function_calls(source).unwrap_err().contains("expects 1 to 2"));
     }
 }
