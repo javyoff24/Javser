@@ -10,3 +10,11 @@ let settings = map[
     "theme": "dark",
     "language": "uz"
 ]
+
+ 
+// Planned collection access and mutation syntax for a future parser milestone:
+let first = numbers[0]
+numbers[1] = 25
+remove numbers[2]
+user.name = "Javser"
+settings["theme"] = "light"
