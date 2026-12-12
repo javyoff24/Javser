@@ -58,7 +58,7 @@ The Javser `for` syntax is `for i from 1 to 10`; the endpoint is inclusive. Opti
 
 ## Part 6 — Data Structures
 
-Part 6.1 adds the Rust-side value model for arrays, lists, objects, and string-keyed maps. Lists support insertion and removal; objects and maps support named lookup and updates. The proposed `.jvs` collection syntax is documented in `examples/part6_data_structures.jvs`, but collection parsing and execution are not implemented yet.
+Part 6.1 adds the Rust-side value model for arrays, lists, objects, and string-keyed maps. Part 6.2 adds library operations to read, update, and remove elements by index or key, with bounds/type errors. Proposed `.jvs` syntax is documented in `examples/part6_data_structures.jvs`; the source parser and execution support are not implemented yet.
 
 ## Current scope
 
