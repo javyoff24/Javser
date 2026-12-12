@@ -1,4 +1,4 @@
-use super::calls::{extract_function_declarations, parse_function_calls, validate_function_calls, FunctionCall};
+use super::calls::{extract_function_declarations, parse_function_calls, validate_function_calls};
 use super::functions::parse_functions;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -86,7 +86,7 @@ fn strip_comment(line: &str) -> &str {
         let ch = chars[i];
         if in_string {
             if escaped { escaped = false; }
-            else if ch == '\\\\' { escaped = true; }
+            else if ch == '\\' { escaped = true; }
             else if ch == '"' { in_string = false; }
         } else if ch == '"' {
             in_string = true;
