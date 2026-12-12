@@ -2,7 +2,7 @@ use std::{collections::HashMap, env, fs, process};
 
 mod part2;
 mod part3;
-mod part4;
+pub mod part4;
 
 #[derive(Debug, Clone, PartialEq)]
 enum Value {
