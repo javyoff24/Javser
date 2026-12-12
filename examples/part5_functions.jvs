@@ -49,3 +49,12 @@ fn countdown(number: int) {
 fn main_recursion() {
     countdown(5)
 }
+
+
+// Part 5.9 — Local scope
+fn scope_example(name: string) {
+    let greeting: string = "Hello"
+    if true {
+        let greeting: string = "Welcome"
+    }
+}
