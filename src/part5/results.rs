@@ -20,10 +20,8 @@ pub fn parse_function_results(source: &str) -> Result<Vec<FunctionResult>, Strin
         if !line.starts_with("let ") { continue; }
 
         let declaration = &line[4..];
-        let (left, right) = declaration.split_once('=')
-            .ok_or_else(|| format!("Expected '=' in variable declaration on line {}", line_index + 1))?;
-        let (name, type_name) = left.split_once(':')
-            .ok_or_else(|| format!("Expected an explicit type for function result on line {}", line_index + 1))?;
+        let Some((left, right)) = declaration.split_once('=') else { continue; };
+        let Some((name, type_name)) = left.split_once(':') else { continue; };
         let variable_name = name.trim();
         let type_name = type_name.trim();
         if !valid_identifier(variable_name) {
@@ -35,10 +33,7 @@ pub fn parse_function_results(source: &str) -> Result<Vec<FunctionResult>, Strin
 
         let expression = right.trim().trim_end_matches(';').trim();
         let calls = parse_function_calls(expression)?;
-        if calls.len() != 1 {
-            return Err(format!("Expected one function call in initializer on line {}", line_index + 1));
-        }
-        let call = &calls[0];
+        let Some(call) = calls.first() else { continue; };
         let open = expression.find('(').ok_or_else(|| "Expected function call".to_string())?;
         let close = expression.rfind(')').ok_or_else(|| "Unclosed function call".to_string())?;
         if !expression[..open].trim().eq(&call.name) || !expression[close + 1..].trim().is_empty() {
