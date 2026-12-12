@@ -156,3 +156,27 @@ Run:
 cargo run -- validate-function-calls examples/part5_functions.jvs
 cargo test
 ```
+
+
+## Part 5.8: Recursion
+
+A function may call itself, and multiple functions may call one another recursively:
+
+```javser
+fn countdown(number: int) {
+    if number > 0 {
+        countdown(number - 1)
+    }
+}
+```
+
+The recursion analyzer builds a function-call graph and detects both direct recursion and mutual recursion. The validator also checks that recursive calls refer to declared functions and satisfy the existing argument-count rules.
+
+This milestone analyzes source code; it does not execute recursive functions or enforce runtime recursion-depth limits. Expression and variable type inference remain future work.
+
+Run:
+
+```sh
+cargo run -- validate-recursion examples/part5_functions.jvs
+cargo test
+```
