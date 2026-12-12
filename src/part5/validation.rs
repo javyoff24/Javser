@@ -11,35 +11,6 @@ pub struct FunctionValidationReport {
     pub calls: Vec<FunctionCall>,
     pub results: Vec<FunctionResult>,
     pub recursive_functions: Vec<String>,
-
-    #[test]
-    fn validates_the_full_part5_example_file() {
-        let source = include_str!("../../examples/part5_functions.jvs");
-        let report = validate_all_functions(source).unwrap();
-        assert!(report.functions.len() >= 8);
-        assert!(!report.calls.is_empty());
-        assert!(!report.results.is_empty());
-        assert!(report.recursive_functions.iter().any(|name| name == "countdown"));
-    }
-
-    #[test]
-    fn rejects_wrong_argument_count_in_pipeline() {
-        let source = "fn add(a: int, b: int) -> int { return a + b }\nadd(1)";
-        assert!(validate_all_functions(source).unwrap_err().to_lowercase().contains("argument"));
-    }
-
-    #[test]
-    fn rejects_duplicate_function_signature_in_pipeline() {
-        let source = "fn run(value: int) {}\nfn run(other: int) {}";
-        assert!(validate_all_functions(source).is_err());
-    }
-
-    #[test]
-    fn reports_direct_recursion_in_summary() {
-        let source = "fn repeat(n: int) { repeat(n) }";
-        let report = validate_all_functions(source).unwrap();
-        assert_eq!(report.recursive_functions, vec!["repeat".to_string()]);
-    }
 }
 
 /// Runs all static function checks in one consistent entry point.
@@ -51,7 +22,6 @@ pub fn validate_all_functions(source: &str) -> Result<FunctionValidationReport, 
     let results = validate_function_results(source)?;
     let recursive_functions = find_recursive_functions(source)?;
     validate_local_scopes(&declarations)?;
-
     Ok(FunctionValidationReport { functions, calls, results, recursive_functions })
 }
 
@@ -91,5 +61,34 @@ fn main() {
     fn accepts_local_literal_declarations() {
         let source = "fn main() {\n let message: string = \"hello\"\n}";
         assert!(validate_all_functions(source).is_ok());
+    }
+
+    #[test]
+    fn validates_the_full_part5_example_file() {
+        let source = include_str!("../../examples/part5_functions.jvs");
+        let report = validate_all_functions(source).unwrap();
+        assert!(report.functions.len() >= 8);
+        assert!(!report.calls.is_empty());
+        assert!(!report.results.is_empty());
+        assert!(report.recursive_functions.iter().any(|name| name == "countdown"));
+    }
+
+    #[test]
+    fn rejects_wrong_argument_count_in_pipeline() {
+        let source = "fn add(a: int, b: int) -> int { return a + b }\nadd(1)";
+        assert!(validate_all_functions(source).unwrap_err().to_lowercase().contains("argument"));
+    }
+
+    #[test]
+    fn rejects_duplicate_function_signature_in_pipeline() {
+        let source = "fn run(value: int) {}\nfn run(other: int) {}";
+        assert!(validate_all_functions(source).is_err());
+    }
+
+    #[test]
+    fn reports_direct_recursion_in_summary() {
+        let source = "fn repeat(n: int) { repeat(n) }";
+        let report = validate_all_functions(source).unwrap();
+        assert_eq!(report.recursive_functions, vec!["repeat".to_string()]);
     }
 }
