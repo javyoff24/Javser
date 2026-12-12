@@ -97,7 +97,7 @@ fn extract_function_declarations(source: &str) -> Result<String, String> {
     let mut escaped = false;
     while i < chars.len() {
         if chars[i] == '/' && chars.get(i + 1) == Some(&'/') {
-            while i < chars.len() && chars[i] != '\\n' { i += 1; }
+            while i < chars.len() && chars[i] != '\n' { i += 1; }
             continue;
         }
         if chars[i] == '"' {
@@ -107,7 +107,7 @@ fn extract_function_declarations(source: &str) -> Result<String, String> {
         }
         if in_string {
             if escaped { escaped = false; }
-            else if chars[i] == '\\\\' { escaped = true; }
+            else if chars[i] == '\\' { escaped = true; }
             i += 1;
             continue;
         }
@@ -124,10 +124,10 @@ fn extract_function_declarations(source: &str) -> Result<String, String> {
         let mut escaped_inner = false;
         while j < chars.len() {
             let c = chars[j];
-            if slash_comment { if c == '\\n' { slash_comment = false; } j += 1; continue; }
+            if slash_comment { if c == '\n' { slash_comment = false; } j += 1; continue; }
             if quoted {
                 if escaped_inner { escaped_inner = false; }
-                else if c == '\\\\' { escaped_inner = true; }
+                else if c == '\\' { escaped_inner = true; }
                 else if c == '"' { quoted = false; }
                 j += 1;
                 continue;
@@ -147,10 +147,10 @@ fn extract_function_declarations(source: &str) -> Result<String, String> {
         let mut comment_body = false;
         while j < chars.len() && depth > 0 {
             let c = chars[j];
-            if comment_body { if c == '\\n' { comment_body = false; } j += 1; continue; }
+            if comment_body { if c == '\n' { comment_body = false; } j += 1; continue; }
             if quoted_body {
                 if escaped_body { escaped_body = false; }
-                else if c == '\\\\' { escaped_body = true; }
+                else if c == '\\' { escaped_body = true; }
                 else if c == '"' { quoted_body = false; }
                 j += 1;
                 continue;
@@ -163,7 +163,7 @@ fn extract_function_declarations(source: &str) -> Result<String, String> {
         }
         if depth != 0 { return Err("Unclosed function declaration body".into()); }
         declarations.extend(chars[start..j].iter());
-        declarations.push('\\n');
+        declarations.push('\n');
         i = j;
     }
     Ok(declarations)
