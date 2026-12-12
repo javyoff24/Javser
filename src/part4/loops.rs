@@ -51,6 +51,7 @@ where
     let mut current = start;
     let mut iterations = 0usize;
     loop {
+        if !inclusive && current == end { break; }
         if iterations >= MAX_LOOP_ITERATIONS {
             return Err("Loop iteration limit exceeded".into());
         }
