@@ -1,0 +1,9 @@
+// Part 5.1 — Function declarations
+
+fn greet() {
+    // Function body will become executable in a later milestone.
+}
+
+fn calculate() {
+    // Parameters and return values are added in later Part 5 steps.
+}
