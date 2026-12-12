@@ -79,6 +79,7 @@ src/
     mod.rs
     functions.rs
     parameters.rs
+    returns.rs
 examples/
   variables.jvs
   part2_operators.jvs
@@ -96,17 +97,17 @@ Each milestone gets its own folder or documentation/example files to keep the co
 
 ## Part 5 — Functions
 
-Part 5.1 adds named function declarations with brace-delimited bodies. Part 5.2 adds typed parameters, including multiple parameters per function. Supported parameter types are `string`, `int`, `float`, `bool`, and `null`. Function execution, calls, return values, and argument binding are planned for later milestones.
+Part 5.1 adds named function declarations. Part 5.2 adds typed parameters. Part 5.3 adds optional return type annotations (`-> string`, `-> int`, `-> float`, `-> bool`, `-> null`) and basic `return expression` recognition. Return expression execution, return-type compatibility checks, and function calls are planned for later milestones.
 
 Example:
 
 ```javser
-fn greet(name: string) {
-    // function body
+fn greet(name: string) -> string {
+    return "Hello, " + name
 }
 
-fn describe_user(name: string, age: int, active: bool) {
-    // function body
+fn add(a: int, b: int) -> int {
+    return a + b
 }
 ```
 
