@@ -42,7 +42,40 @@ where
     Ok(iterations)
 }
 
-/// Iterates over an integer range. The end is exclusive unless inclusive is true.
+/// Inclusive Javser-style for loop: start through end, advancing by step.
+/// Positive steps count upward; negative steps count downward.
+pub fn run_for<F>(start: i64, end: i64, step: i64, mut body: F) -> Result<usize, String>
+where
+    F: FnMut(i64) -> Result<LoopControl, String>,
+{
+    if step == 0 {
+        return Err("For-loop step cannot be zero".into());
+    }
+    if (step > 0 && start > end) || (step < 0 && start < end) {
+        return Ok(0);
+    }
+
+    let mut current = start;
+    let mut iterations = 0usize;
+    loop {
+        if iterations >= MAX_LOOP_ITERATIONS {
+            return Err("Loop iteration limit exceeded".into());
+        }
+        let control = body(current)?;
+        iterations += 1;
+        if control == LoopControl::Break || current == end {
+            break;
+        }
+        let next = current.checked_add(step).ok_or("For-loop iteration overflow")?;
+        if (step > 0 && next > end) || (step < 0 && next < end) {
+            break;
+        }
+        current = next;
+    }
+    Ok(iterations)
+}
+
+/// Legacy integer range helper. The end is exclusive unless inclusive is true.
 pub fn run_range<F>(start: i64, end: i64, inclusive: bool, mut body: F) -> Result<usize, String>
 where
     F: FnMut(i64) -> Result<LoopControl, String>,
@@ -133,8 +166,17 @@ fn validate_header(rest: &str, keyword: &str, line: usize) -> Result<(), String>
     if expression.is_empty() || !rest[brace + 1..].trim().is_empty() {
         return Err(format!("Malformed {} header at line {}", keyword, line));
     }
-    if keyword == "for" && !expression.contains(" in ") {
-        return Err(format!("Expected 'for name in start..end' at line {}", line));
+    if keyword == "for" {
+        let parts: Vec<&str> = expression.split_whitespace().collect();
+        let valid = match parts.as_slice() {
+            [name, "from", start, "to", end] => valid_identifier(name) && !start.is_empty() && !end.is_empty(),
+            [name, "from", start, "to", end, "step", step] =>
+                valid_identifier(name) && !start.is_empty() && !end.is_empty() && !step.is_empty(),
+            _ => false,
+        };
+        if !valid {
+            return Err(format!("Expected 'for name from start to end [step amount]' at line {}", line));
+        }
     }
     if keyword == "while" && expression.is_empty() {
         return Err(format!("Missing while condition at line {}", line));
@@ -142,9 +184,33 @@ fn validate_header(rest: &str, keyword: &str, line: usize) -> Result<(), String>
     Ok(())
 }
 
+fn valid_identifier(value: &str) -> bool {
+    let mut chars = value.chars();
+    matches!(chars.next(), Some(c) if c.is_ascii_alphabetic() || c == '_')
+        && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn for_loop_is_inclusive_and_supports_step() {
+        let mut values = Vec::new();
+        run_for(1, 10, 2, |n| { values.push(n); Ok(LoopControl::Continue) }).unwrap();
+        assert_eq!(values, vec![1, 3, 5, 7, 9]);
+        values.clear();
+        run_for(1, 3, 1, |n| { values.push(n); Ok(LoopControl::Continue) }).unwrap();
+        assert_eq!(values, vec![1, 2, 3]);
+    }
+
+    #[test]
+    fn for_loop_supports_descending_and_rejects_zero_step() {
+        let mut values = Vec::new();
+        run_for(5, 1, -2, |n| { values.push(n); Ok(LoopControl::Continue) }).unwrap();
+        assert_eq!(values, vec![5, 3, 1]);
+        assert!(run_for(1, 5, 0, |_| Ok(LoopControl::Continue)).is_err());
+    }
 
     #[test]
     fn range_exclusive_and_inclusive() {
@@ -183,9 +249,10 @@ mod tests {
     }
 
     #[test]
-    fn validates_loop_structure_and_control() {
-        let src = "for i in 1..=3 {\n if true {\n continue\n }\n break\n}";
+    fn validates_new_for_syntax_and_loop_control() {
+        let src = "for i from 1 to 10 step 2 {\n continue\n}\nfor n from 5 to 1 step -1 {\n break\n}";
         assert!(validate_loops(src).is_ok());
+        assert!(validate_loops("for i in 1..10 {\n}").is_err());
         assert!(validate_loops("break").is_err());
         assert!(validate_loops("while true {").is_err());
     }
