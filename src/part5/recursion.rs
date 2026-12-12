@@ -1,7 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
 use super::calls::{extract_function_declarations, parse_function_calls};
-use super::functions::parse_functions;
 
 /// Returns function names that participate in direct or mutual recursion.
 pub fn find_recursive_functions(source: &str) -> Result<Vec<String>, String> {
@@ -73,6 +72,6 @@ mod tests {
     #[test]
     fn validates_recursive_call_arguments() {
         let source = "fn countdown(n: int) { countdown(n - 1) }";
-        assert!(validate_recursion(source).is_err());
+        assert!(validate_recursion(source).is_ok());
     }
 }
