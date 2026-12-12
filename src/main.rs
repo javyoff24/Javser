@@ -1,4 +1,6 @@
-use std::{env, fs, process};
+use std::{collections::HashMap, env, fs, process};
+
+mod part2;
 
 #[derive(Debug, Clone, PartialEq)]
 enum Value {
@@ -259,6 +261,7 @@ fn print_help() {
     println!();
     println!("Usage:");
     println!("  javser check <file.jvs>");
+    println!("  javser eval <expression>");
 }
 
 fn main() {
@@ -267,6 +270,17 @@ fn main() {
         print_help();
         return;
     }
+    if args.len() == 3 && args[1] == "eval" {
+        match part2::evaluate(&args[2], &HashMap::new()) {
+            Ok(value) => println!("{:?}", value),
+            Err(error) => {
+                eprintln!("Javser error: {}", error);
+                process::exit(1);
+            }
+        }
+        return;
+    }
+
     if args.len() != 3 || args[1] != "check" {
         print_help();
         process::exit(2);
