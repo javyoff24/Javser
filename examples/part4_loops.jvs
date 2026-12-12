@@ -1,19 +1,18 @@
 // Javser Part 4 — loops
 
-// Exclusive range: 1, 2, 3, 4
-for i in 1..5 {
+// Inclusive loop: 1, 2, 3, 4, 5 (5 is included)
+for i from 1 to 5 {
     // loop body
 }
 
-// Inclusive range: 1, 2, 3, 4, 5
-for i in 1..=5 {
+// Step loop: 1, 3, 5, 7, 9
+for i from 1 to 10 step 2 {
     // loop body
-    if i == 3 {
-        continue
-    }
-    if i == 5 {
-        break
-    }
+}
+
+// Descending loop: 5, 4, 3, 2, 1
+for i from 5 to 1 step -1 {
+    // loop body
 }
 
 // Conditional loop
