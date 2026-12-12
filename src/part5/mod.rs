@@ -9,3 +9,5 @@ pub use parameters::{parse_parameters, Parameter};
 pub use returns::{parse_return_statements, ReturnStatement};
 pub mod results;
 pub use results::{parse_function_results, validate_function_results, FunctionResult};
+pub mod defaults;
+pub use defaults::{required_parameter_count, validate_argument_count};
