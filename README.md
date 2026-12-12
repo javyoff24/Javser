@@ -38,7 +38,6 @@ cargo run -- check examples/variables.jvs
 cargo run -- eval "10 + 5 * 2"
 cargo run -- condition "18 >= 18 and true"
 cargo run -- validate-flow examples/part3_conditions.jvs
-cargo run -- range 1..=5
 cargo run -- validate-loops examples/part4_loops.jvs
 ```
 
@@ -48,7 +47,7 @@ Part 3 adds boolean condition evaluation, `if` / `else if` / `else` block valida
 
 ## Part 4 — Loops
 
-Part 4 adds loop execution helpers (`loop`, `while`, integer ranges), `break` / `continue` control, and source structure validation. Executing `.jvs` loop bodies and full runtime integration remain future work.
+The Javser `for` syntax is `for i from 1 to 10`; the endpoint is inclusive. Optional `step` supports custom increments and negative steps for descending loops. Part 4 also adds `loop`, `while`, `break` / `continue`, Rust execution helpers, and source structure validation. Executing .jvs loop bodies and full runtime integration remain future work.
 
 ## Current scope
 
@@ -61,7 +60,6 @@ Part 1 implements variable declarations, primitive type inference, explicit type
 - Domain: Backend programming language
 - License: MIT
 
-
 ## Development structure
 
 ```text
@@ -70,14 +68,22 @@ src/
   part2/
     mod.rs
     operators.rs
+  part3/
+    mod.rs
+    conditions.rs
+  part4/
+    mod.rs
+    loops.rs
 examples/
   variables.jvs
   part2_operators.jvs
-  part3_conditions.jvs\n  part4_loops.jvs
+  part3_conditions.jvs
+  part4_loops.jvs
 docs/
   parts/
     part-02-operators.md
-    part-03-conditions.md\n    part-04-loops.md
+    part-03-conditions.md
+    part-04-loops.md
 ```
 
 Each milestone gets its own folder or documentation/example files to keep the compiler organized.
