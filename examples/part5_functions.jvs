@@ -58,3 +58,18 @@ fn scope_example(name: string) {
         let greeting: string = "Welcome"
     }
 }
+
+
+// Part 5.10 — Nested and combined function calls
+fn multiply(value: int) -> int {
+    return value * 2
+}
+
+fn calculate(first: int, second: int) -> int {
+    return first + second
+}
+
+fn main_nested_calls() {
+    multiply(calculate(10, 5))
+    calculate(multiply(2), multiply(3))
+}
