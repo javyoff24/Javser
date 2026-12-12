@@ -167,9 +167,9 @@ mod tests {
 
     #[test]
     fn while_repeats_until_condition_is_false() {
-        let mut n = 0;
-        let count = run_while(|| Ok(n < 3), |_| {
-            n += 1;
+        let n = std::cell::Cell::new(0);
+        let count = run_while(|| Ok(n.get() < 3), |_| {
+            n.set(n.get() + 1);
             Ok(LoopControl::Continue)
         }).unwrap();
         assert_eq!(count, 3);
