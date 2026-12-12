@@ -246,3 +246,18 @@ cargo test
 The validator returns a report containing parsed functions, discovered calls, result assignments, and recursive function names. Ordinary local literal declarations are not mistaken for function-result assignments, and nested calls may initialize typed variables.
 
 This is still static analysis: function bodies are not executed, arguments are not evaluated or bound at runtime, and inferred types for arbitrary expressions are not yet available.
+
+
+## Part 5.12: Final tests and CI verification
+
+Part 5 now has an end-to-end regression test that validates the complete `examples/part5_functions.jvs` program through `validate_all_functions`. Additional tests cover invalid argument counts, duplicate function signatures, and recursion reporting.
+
+GitHub Actions runs the full Rust test suite, executes the Part 5 example through the real CLI command, and builds the optimized release binary.
+
+```sh
+cargo test --all-targets
+cargo run -- validate-all-functions examples/part5_functions.jvs
+cargo build --release
+```
+
+Part 5 is complete as a static function parser and validator. It still does not execute function bodies or provide runtime parameter binding, return-value evaluation, or full expression type inference; those belong to a future runtime milestone.
