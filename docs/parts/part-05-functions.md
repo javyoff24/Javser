@@ -101,3 +101,29 @@ Run:
 cargo run -- validate-function-results examples/part5_functions.jvs
 cargo test
 ```
+
+## Part 5.6: Default parameters
+
+Parameters may specify a literal default value after `=`:
+
+```javser
+fn greet(name: string, title: string = "Guest") -> string {
+    return "Hello, " + title + " " + name
+}
+
+fn main() {
+    greet("Javy")
+    greet("Javy", "Developer")
+}
+```
+
+Supported defaults are literals matching the declared parameter type: strings, integers, floats, booleans, and `null`. A required parameter cannot appear after a parameter with a default. Calls may omit trailing defaulted parameters, but must still supply every required argument. Calls with too few required arguments or too many arguments are rejected.
+
+The parser records default values and validates call arity. It does not yet execute functions or substitute defaults into runtime parameter bindings.
+
+Run:
+
+```sh
+cargo run -- validate-function-calls examples/part5_functions.jvs
+cargo test
+```
