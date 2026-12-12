@@ -42,3 +42,18 @@ Run tests with cargo test.
 ## Not included yet
 
 Collection literal parsing, indexing syntax, mutation syntax in .jvs, iteration, and runtime execution are planned for later milestones.
+
+## Part 6.2: Collection operations
+
+The Rust API now supports:
+
+- `get_index(value, index)` — read an array/list element.
+- `set_index(value, index, new_value)` — replace an element and return its old value.
+- `remove_index(value, index)` — remove an element; following elements shift left.
+- `get_key(value, key)` — read an object field or map entry.
+- `set_key(value, key, new_value)` — insert or replace a named value.
+- `remove_key(value, key)` — remove a named value.
+
+Invalid indexes and using the wrong key/index kind return descriptive errors. Missing object fields and map keys also return errors for reads; removing a missing key returns `None`.
+
+These are library-level operations only. Javser source syntax such as `items[0]` and `user.name` is not parsed or executed yet.
