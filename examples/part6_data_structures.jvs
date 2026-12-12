@@ -1,0 +1,12 @@
+// Part 6.1 syntax proposal — documentation only; not parsed yet.
+let numbers = [10, 20, 30]
+let names = list["Javy", "Alex"]
+let user = {
+    name: "Javy",
+    age: 18,
+    active: true
+}
+let settings = map[
+    "theme": "dark",
+    "language": "uz"
+]
