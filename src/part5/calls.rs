@@ -41,7 +41,11 @@ pub fn parse_function_calls(source: &str) -> Result<Vec<FunctionCall>, String> {
             let is_declaration = before >= 2 && chars[before - 2..before].iter().collect::<String>() == "fn";
             if is_declaration { i = open + 1; continue; }
             let (arguments, close) = parse_call_arguments(&chars, open)?;
-            calls.push(FunctionCall { name, arguments });
+            // Record the current call, then recursively discover calls inside its arguments.
+            calls.push(FunctionCall { name, arguments: arguments.clone() });
+            for argument in &arguments {
+                calls.extend(parse_function_calls(argument)?);
+            }
             i = close + 1;
             continue;
         }
@@ -203,6 +207,7 @@ mod tests {
     fn parses_nested_calls_and_commas_in_strings() {
         let calls = parse_function_calls("send(join(1, 2), \"a,b\")").unwrap();
         assert_eq!(calls[0].arguments, vec!["join(1, 2)", "\"a,b\""]);
+        assert_eq!(calls.iter().map(|call| call.name.as_str()).collect::<Vec<_>>(), vec!["send", "join"]);
     }
 
     #[test]
@@ -271,5 +276,30 @@ mod overload_tests {
     fn rejects_overloaded_call_without_matching_type() {
         let source = "fn display(value: int) {}\nfn display(value: string) {}\ndisplay(true)";
         assert!(validate_function_calls(source).unwrap_err().contains("No matching overload"));
+    }
+}
+
+
+#[cfg(test)]
+mod nested_call_tests {
+    use super::*;
+
+    #[test]
+    fn validates_nested_function_calls() {
+        let source = "fn add(a: int, b: int) -> int { return a + b }\\nfn wrap(value: int) {}\\nwrap(add(1, 2))";
+        let calls = validate_function_calls(source).unwrap();
+        assert_eq!(calls.iter().map(|call| call.name.as_str()).collect::<Vec<_>>(), vec!["wrap", "add"]);
+    }
+
+    #[test]
+    fn rejects_unknown_function_inside_argument() {
+        let source = "fn wrap(value: int) {}\\nwrap(missing(1))";
+        assert!(validate_function_calls(source).unwrap_err().contains("missing"));
+    }
+
+    #[test]
+    fn rejects_wrong_arity_in_nested_call() {
+        let source = "fn add(a: int, b: int) -> int { return a + b }\\nfn wrap(value: int) {}\\nwrap(add(1))";
+        assert!(validate_function_calls(source).unwrap_err().contains("expects 2"));
     }
 }
