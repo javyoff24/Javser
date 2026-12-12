@@ -40,6 +40,7 @@ cargo run -- condition "18 >= 18 and true"
 cargo run -- validate-flow examples/part3_conditions.jvs
 cargo run -- validate-loops examples/part4_loops.jvs
 cargo run -- validate-functions examples/part5_functions.jvs
+cargo run -- validate-function-calls examples/part5_functions.jvs
 ```
 
 ## Part 3 — Conditions
@@ -80,6 +81,7 @@ src/
     functions.rs
     parameters.rs
     returns.rs
+    calls.rs
 examples/
   variables.jvs
   part2_operators.jvs
@@ -97,7 +99,7 @@ Each milestone gets its own folder or documentation/example files to keep the co
 
 ## Part 5 — Functions
 
-Part 5.1 adds named function declarations. Part 5.2 adds typed parameters. Part 5.3 adds optional return type annotations (`-> string`, `-> int`, `-> float`, `-> bool`, `-> null`) and basic `return expression` recognition. Return expression execution, return-type compatibility checks, and function calls are planned for later milestones.
+Part 5.1 adds named function declarations. Part 5.2 adds typed parameters. Part 5.3 adds optional return type annotations (`-> string`, `-> int`, `-> float`, `-> bool`, `-> null`) and basic `return expression` recognition. Part 5.4 adds function-call parsing, nested argument parsing, declaration lookup, and argument-count validation. Function execution, argument evaluation and binding, and argument type checking remain future work.
 
 Example:
 
