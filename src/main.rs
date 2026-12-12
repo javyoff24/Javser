@@ -4,6 +4,7 @@ mod part2;
 mod part3;
 pub mod part4;
 pub mod part5;
+pub mod part6;
 
 #[derive(Debug, Clone, PartialEq)]
 enum Value {
