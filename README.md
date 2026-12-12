@@ -88,6 +88,12 @@ src/
     returns.rs
     calls.rs
     validation.rs
+    results.rs
+    defaults.rs
+    overloading.rs
+    recursion.rs
+    scopes.rs
+    nested.rs
 examples/
   variables.jvs
   part2_operators.jvs
@@ -105,7 +111,7 @@ Each milestone gets its own folder or documentation/example files to keep the co
 
 ## Part 5 — Functions
 
-Part 5.1 adds named function declarations. Part 5.2 adds typed parameters. Part 5.3 adds optional return type annotations (`-> string`, `-> int`, `-> float`, `-> bool`, `-> null`) and basic `return expression` recognition. Part 5.4 adds function-call parsing, nested argument parsing, declaration lookup, and argument-count validation. Part 5.5 adds typed variable initializers from function calls and checks the declared destination type against the function return type. Part 5.6 adds typed literal default parameter values and allows callers to omit trailing defaulted arguments. Part 5.7 supports function overloading by parameter type signature and resolves calls with literal arguments. Part 5.8 detects direct and mutual recursion using the function-call graph. Part 5.9 validates function-local variable scopes, duplicate declarations, and nested-block shadowing. Part 5.10 discovers and validates nested and combined function calls at every call level. Part 5.11 adds a unified validation pipeline and a complete static validation report. Function execution, runtime value storage, argument evaluation and binding, and argument type checking remain future work.
+Part 5.1 adds named function declarations. Part 5.2 adds typed parameters. Part 5.3 adds optional return type annotations (`-> string`, `-> int`, `-> float`, `-> bool`, `-> null`) and basic `return expression` recognition. Part 5.4 adds function-call parsing, nested argument parsing, declaration lookup, and argument-count validation. Part 5.5 adds typed variable initializers from function calls and checks the declared destination type against the function return type. Part 5.6 adds typed literal default parameter values and allows callers to omit trailing defaulted arguments. Part 5.7 supports function overloading by parameter type signature and resolves calls with literal arguments. Part 5.8 detects direct and mutual recursion using the function-call graph. Part 5.9 validates function-local variable scopes, duplicate declarations, and nested-block shadowing. Part 5.10 discovers and validates nested and combined function calls at every call level. Part 5.11 adds a unified validation pipeline and a complete static validation report. Part 5.12 adds end-to-end regression coverage and a CI smoke test for the complete example. Function execution, runtime value storage, argument evaluation and binding, and full expression type inference remain future work.
 
 Example:
 
