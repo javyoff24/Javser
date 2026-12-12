@@ -1,0 +1,331 @@
+use std::{env, fs, process};
+
+#[derive(Debug, Clone, PartialEq)]
+enum Value {
+    String(String),
+    Int(i64),
+    Float(f64),
+    Bool(bool),
+    Null,
+}
+
+impl Value {
+    fn type_name(&self) -> &'static str {
+        match self {
+            Value::String(_) => "string",
+            Value::Int(_) => "int",
+            Value::Float(_) => "float",
+            Value::Bool(_) => "bool",
+            Value::Null => "null",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+struct Variable {
+    name: String,
+    value: Value,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+enum TokenKind {
+    Let,
+    Ident(String),
+    Colon,
+    Equal,
+    String(String),
+    Number(String),
+    True,
+    False,
+    Null,
+    Newline,
+    Eof,
+}
+
+#[derive(Debug, Clone)]
+struct Token {
+    kind: TokenKind,
+    line: usize,
+    column: usize,
+}
+
+struct Lexer {
+    chars: Vec<char>,
+    index: usize,
+    line: usize,
+    column: usize,
+}
+
+impl Lexer {
+    fn new(source: &str) -> Self {
+        Self { chars: source.chars().collect(), index: 0, line: 1, column: 1 }
+    }
+
+    fn current(&self) -> Option<char> {
+        self.chars.get(self.index).copied()
+    }
+
+    fn advance(&mut self) -> Option<char> {
+        let ch = self.current()?;
+        self.index += 1;
+        if ch == '\n' {
+            self.line += 1;
+            self.column = 1;
+        } else {
+            self.column += 1;
+        }
+        Some(ch)
+    }
+
+    fn token(&self, kind: TokenKind, line: usize, column: usize) -> Token {
+        Token { kind, line, column }
+    }
+
+    fn tokenize(mut self) -> Result<Vec<Token>, String> {
+        let mut tokens = Vec::new();
+        while let Some(ch) = self.current() {
+            let line = self.line;
+            let column = self.column;
+            match ch {
+                ' ' | '\t' | '\r' => { self.advance(); }
+                '\n' | ';' => {
+                    self.advance();
+                    tokens.push(self.token(TokenKind::Newline, line, column));
+                }
+                '/' if self.chars.get(self.index + 1) == Some(&'/') => {
+                    while let Some(c) = self.current() {
+                        if c == '\n' { break; }
+                        self.advance();
+                    }
+                }
+                ':' => { self.advance(); tokens.push(self.token(TokenKind::Colon, line, column)); }
+                '=' => { self.advance(); tokens.push(self.token(TokenKind::Equal, line, column)); }
+                '"' => {
+                    self.advance();
+                    let mut value = String::new();
+                    let mut closed = false;
+                    while let Some(c) = self.current() {
+                        match c {
+                            '"' => { self.advance(); closed = true; break; }
+                            '\\' => {
+                                self.advance();
+                                match self.advance() {
+                                    Some('n') => value.push('\n'),
+                                    Some('t') => value.push('\t'),
+                                    Some('"') => value.push('"'),
+                                    Some('\\') => value.push('\\'),
+                                    Some(other) => return Err(format!("Unsupported escape '\\{}' at {}:{}", other, self.line, self.column)),
+                                    None => break,
+                                }
+                            }
+                            '\n' => return Err(format!("Unterminated string at {}:{}", line, column)),
+                            other => { value.push(other); self.advance(); }
+                        }
+                    }
+                    if !closed { return Err(format!("Unterminated string at {}:{}", line, column)); }
+                    tokens.push(self.token(TokenKind::String(value), line, column));
+                }
+                c if c.is_ascii_digit() => {
+                    let start = self.index;
+                    while self.current().is_some_and(|v| v.is_ascii_digit()) { self.advance(); }
+                    if self.current() == Some('.') && self.chars.get(self.index + 1).is_some_and(|v| v.is_ascii_digit()) {
+                        self.advance();
+                        while self.current().is_some_and(|v| v.is_ascii_digit()) { self.advance(); }
+                    }
+                    let number: String = self.chars[start..self.index].iter().collect();
+                    tokens.push(self.token(TokenKind::Number(number), line, column));
+                }
+                c if c.is_ascii_alphabetic() || c == '_' => {
+                    let start = self.index;
+                    while self.current().is_some_and(|v| v.is_ascii_alphanumeric() || v == '_') { self.advance(); }
+                    let word: String = self.chars[start..self.index].iter().collect();
+                    let kind = match word.as_str() {
+                        "let" => TokenKind::Let,
+                        "true" => TokenKind::True,
+                        "false" => TokenKind::False,
+                        "null" => TokenKind::Null,
+                        _ => TokenKind::Ident(word),
+                    };
+                    tokens.push(self.token(kind, line, column));
+                }
+                other => return Err(format!("Unexpected character '{}' at {}:{}", other, line, column)),
+            }
+        }
+        tokens.push(self.token(TokenKind::Eof, self.line, self.column));
+        Ok(tokens)
+    }
+}
+
+struct Parser {
+    tokens: Vec<Token>,
+    index: usize,
+}
+
+impl Parser {
+    fn new(tokens: Vec<Token>) -> Self { Self { tokens, index: 0 } }
+
+    fn current(&self) -> &Token { &self.tokens[self.index] }
+
+    fn advance(&mut self) -> Token {
+        let token = self.tokens[self.index].clone();
+        if !matches!(token.kind, TokenKind::Eof) { self.index += 1; }
+        token
+    }
+
+    fn error(&self, message: &str) -> String {
+        format!("{} at {}:{}", message, self.current().line, self.current().column)
+    }
+
+    fn expect_colon(&mut self) -> Result<(), String> {
+        if matches!(self.current().kind, TokenKind::Colon) { self.advance(); Ok(()) }
+        else { Err(self.error("Expected ':' after variable name")) }
+    }
+
+    fn parse_value(&mut self) -> Result<Value, String> {
+        let token = self.advance();
+        match token.kind {
+            TokenKind::String(v) => Ok(Value::String(v)),
+            TokenKind::Number(v) if v.contains('.') => v.parse::<f64>().map(Value::Float).map_err(|_| format!("Invalid float at {}:{}", token.line, token.column)),
+            TokenKind::Number(v) => v.parse::<i64>().map(Value::Int).map_err(|_| format!("Integer is out of range at {}:{}", token.line, token.column)),
+            TokenKind::True => Ok(Value::Bool(true)),
+            TokenKind::False => Ok(Value::Bool(false)),
+            TokenKind::Null => Ok(Value::Null),
+            _ => Err(format!("Expected a literal value at {}:{}", token.line, token.column)),
+        }
+    }
+
+    fn parse(mut self) -> Result<Vec<Variable>, String> {
+        let mut variables = Vec::new();
+        while !matches!(self.current().kind, TokenKind::Eof) {
+            if matches!(self.current().kind, TokenKind::Newline) { self.advance(); continue; }
+            if !matches!(self.current().kind, TokenKind::Let) {
+                return Err(self.error("Expected 'let' declaration"));
+            }
+            self.advance();
+            let name_token = self.advance();
+            let name = match name_token.kind {
+                TokenKind::Ident(name) => name,
+                _ => return Err(format!("Expected variable name at {}:{}", name_token.line, name_token.column)),
+            };
+            self.expect_colon()?;
+
+            let explicit_type = match &self.current().kind {
+                TokenKind::Ident(name) => Some(name.clone()),
+                _ => None,
+            };
+            if explicit_type.is_some() {
+                self.advance();
+                if !matches!(self.current().kind, TokenKind::Equal) {
+                    return Err(self.error("Expected '=' after explicit type"));
+                }
+                self.advance();
+            }
+
+            let value = self.parse_value()?;
+            if let Some(expected) = explicit_type {
+                let valid = match expected.as_str() {
+                    "string" => matches!(value, Value::String(_)),
+                    "int" => matches!(value, Value::Int(_)),
+                    "float" => matches!(value, Value::Float(_) | Value::Int(_)),
+                    "bool" => matches!(value, Value::Bool(_)),
+                    "null" => matches!(value, Value::Null),
+                    _ => return Err(format!("Unknown type '{}' at {}:{}", expected, name_token.line, name_token.column)),
+                };
+                if !valid {
+                    return Err(format!("Type mismatch for '{}': expected {}, found {}", name, expected, value.type_name()));
+                }
+            }
+
+            if variables.iter().any(|v: &Variable| v.name == name) {
+                return Err(format!("Variable '{}' is already declared at {}:{}", name, name_token.line, name_token.column));
+            }
+            variables.push(Variable { name, value });
+
+            if !matches!(self.current().kind, TokenKind::Newline | TokenKind::Eof) {
+                return Err(self.error("Expected a new line or ';' after declaration"));
+            }
+        }
+        Ok(variables)
+    }
+}
+
+fn check_source(source: &str) -> Result<Vec<Variable>, String> {
+    let tokens = Lexer::new(source).tokenize()?;
+    Parser::new(tokens).parse()
+}
+
+fn print_help() {
+    println!("Javser 0.1.0 — experimental backend language");
+    println!();
+    println!("Usage:");
+    println!("  javser check <file.jvs>");
+}
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    if args.len() == 2 && (args[1] == "--help" || args[1] == "-h") {
+        print_help();
+        return;
+    }
+    if args.len() != 3 || args[1] != "check" {
+        print_help();
+        process::exit(2);
+    }
+
+    let path = &args[2];
+    let source = match fs::read_to_string(path) {
+        Ok(source) => source,
+        Err(error) => {
+            eprintln!("Could not read '{}': {}", path, error);
+            process::exit(1);
+        }
+    };
+
+    match check_source(&source) {
+        Ok(variables) => println!("Javser: valid — {} variable declaration(s)", variables.len()),
+        Err(error) => {
+            eprintln!("Javser error: {}", error);
+            process::exit(1);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_inferred_primitive_values() {
+        let vars = check_source("let text: \"hello\"\nlet count: 12\nlet price: 2.5\nlet active: true\nlet empty: null").unwrap();
+        assert_eq!(vars.len(), 5);
+        assert_eq!(vars[0].value.type_name(), "string");
+        assert_eq!(vars[1].value.type_name(), "int");
+        assert_eq!(vars[2].value.type_name(), "float");
+        assert_eq!(vars[3].value.type_name(), "bool");
+        assert_eq!(vars[4].value.type_name(), "null");
+    }
+
+    #[test]
+    fn accepts_explicit_types() {
+        let vars = check_source("let title: string = \"Javser\"\nlet count: int = 7\nlet ratio: float = 1.5\nlet ready: bool = false").unwrap();
+        assert_eq!(vars.len(), 4);
+    }
+
+    #[test]
+    fn rejects_type_mismatch() {
+        let error = check_source("let count: int = \"seven\"").unwrap_err();
+        assert!(error.contains("Type mismatch"));
+    }
+
+    #[test]
+    fn rejects_duplicate_variables() {
+        let error = check_source("let a: 1\nlet a: 2").unwrap_err();
+        assert!(error.contains("already declared"));
+    }
+
+    #[test]
+    fn rejects_unknown_type() {
+        let error = check_source("let item: custom = 1").unwrap_err();
+        assert!(error.contains("Unknown type"));
+    }
+}
