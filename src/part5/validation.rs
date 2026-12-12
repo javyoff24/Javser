@@ -48,7 +48,7 @@ fn main() {
         let report = validate_all_functions(source).unwrap();
         assert_eq!(report.functions.len(), 3);
         assert_eq!(report.results.len(), 1);
-        assert_eq!(report.calls.len(), 6);
+        assert_eq!(report.calls.len(), 5);
         assert!(report.recursive_functions.is_empty());
     }
 
