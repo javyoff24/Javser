@@ -30,6 +30,24 @@ Supported parameter types are `string`, `int`, `float`, `bool`, and `null`. Para
 
 This milestone parses and validates parameter declarations only. Function execution, calls, and argument type checking are planned for later milestones.
 
+## Part 5.3: Return types and return statements
+
+A function may declare its return type with `->` after the parameter list:
+
+```javser
+fn add(a: int, b: int) -> int {
+    return a + b
+}
+
+fn greet(name: string) -> string {
+    return "Hello, " + name
+}
+```
+
+Supported return type annotations are `string`, `int`, `float`, `bool`, and `null`. The parser records the optional return type and recognizes line-based `return expression` statements. An empty `return` is rejected.
+
+At this stage, return expressions are stored as source text. Their evaluation, checking that the returned value matches the declared type, and enforcing that every code path returns a value are future work.
+
 ## CLI validation
 
 ```sh
