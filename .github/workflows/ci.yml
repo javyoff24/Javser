@@ -18,5 +18,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Run tests
         run: cargo test --all-targets
+      - name: Validate Part 5 example through CLI
+        run: cargo run --quiet -- validate-all-functions examples/part5_functions.jvs
       - name: Build release binary
         run: cargo build --release
