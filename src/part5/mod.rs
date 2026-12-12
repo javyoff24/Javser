@@ -23,3 +23,6 @@ pub use scopes::validate_local_scopes;
 
 pub mod nested;
 pub use nested::validate_nested_function_calls;
+
+pub mod validation;
+pub use validation::{validate_all_functions, FunctionValidationReport};
