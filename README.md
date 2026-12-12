@@ -78,6 +78,7 @@ src/
   part5/
     mod.rs
     functions.rs
+    parameters.rs
 examples/
   variables.jvs
   part2_operators.jvs
@@ -95,12 +96,16 @@ Each milestone gets its own folder or documentation/example files to keep the co
 
 ## Part 5 — Functions
 
-Part 5.1 introduces named function declarations with an empty parameter list and a brace-delimited body. The validator checks function names, duplicate declarations, and balanced function bodies while ignoring braces inside strings and line comments. Parameters, return values, calls, and execution are planned for later Part 5 milestones.
+Part 5.1 adds named function declarations with brace-delimited bodies. Part 5.2 adds typed parameters, including multiple parameters per function. Supported parameter types are `string`, `int`, `float`, `bool`, and `null`. Function execution, calls, return values, and argument binding are planned for later milestones.
 
 Example:
 
 ```javser
-fn greet() {
+fn greet(name: string) {
+    // function body
+}
+
+fn describe_user(name: string, age: int, active: bool) {
     // function body
 }
 ```
