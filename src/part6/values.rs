@@ -1,0 +1,28 @@
+use super::collections::{JavserList, JavserMap, JavserObject};
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum JavserValue {
+    String(String), Int(i64), Float(f64), Bool(bool), Null,
+    Array(JavserArray), List(JavserList), Object(JavserObject), Map(JavserMap),
+}
+
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct JavserArray { items: Vec<JavserValue> }
+
+impl JavserArray {
+    pub fn new(items: Vec<JavserValue>) -> Self { Self { items } }
+    pub fn len(&self) -> usize { self.items.len() }
+    pub fn is_empty(&self) -> bool { self.items.is_empty() }
+    pub fn get(&self, index: usize) -> Option<&JavserValue> { self.items.get(index) }
+    pub fn items(&self) -> &[JavserValue] { &self.items }
+}
+
+impl JavserValue {
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::String(_) => "string", Self::Int(_) => "int", Self::Float(_) => "float",
+            Self::Bool(_) => "bool", Self::Null => "null", Self::Array(_) => "array",
+            Self::List(_) => "list", Self::Object(_) => "object", Self::Map(_) => "map",
+        }
+    }
+}
