@@ -127,3 +127,32 @@ Run:
 cargo run -- validate-function-calls examples/part5_functions.jvs
 cargo test
 ```
+
+
+## Part 5.7: Function overloading
+
+Javser allows multiple functions to share a name when their parameter type signatures differ:
+
+```javser
+fn display(value: int) {
+    // Display an integer.
+}
+
+fn display(value: string) {
+    // Display a string.
+}
+
+display(42)
+display("Javser")
+```
+
+A repeated name with the exact same parameter types is rejected. Calls to overloaded functions are resolved using the types of literal arguments (`string`, `int`, `float`, `bool`, and `null`). The selected overload is also used when validating a typed function-result assignment.
+
+When an overloaded call uses an argument whose type cannot yet be inferred (such as a variable or nested call), validation reports that limitation rather than guessing. Full variable and expression type inference is reserved for later integration.
+
+Run:
+
+```sh
+cargo run -- validate-function-calls examples/part5_functions.jvs
+cargo test
+```
