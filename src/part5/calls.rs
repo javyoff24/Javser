@@ -88,9 +88,91 @@ fn parse_call_arguments(chars: &[char], open: usize) -> Result<(Vec<String>, usi
     Err("Unclosed function call argument list".into())
 }
 
+/// Extracts declaration blocks so standalone call expressions do not get passed to the declaration parser.
+fn extract_function_declarations(source: &str) -> Result<String, String> {
+    let chars: Vec<char> = source.chars().collect();
+    let mut declarations = String::new();
+    let mut i = 0usize;
+    let mut in_string = false;
+    let mut escaped = false;
+    while i < chars.len() {
+        if chars[i] == '/' && chars.get(i + 1) == Some(&'/') {
+            while i < chars.len() && chars[i] != '\\n' { i += 1; }
+            continue;
+        }
+        if chars[i] == '"' {
+            in_string = !in_string;
+            i += 1;
+            continue;
+        }
+        if in_string {
+            if escaped { escaped = false; }
+            else if chars[i] == '\\\\' { escaped = true; }
+            i += 1;
+            continue;
+        }
+        let is_fn = chars[i..].starts_with(&['f', 'n'])
+            && (i == 0 || !(chars[i - 1].is_ascii_alphanumeric() || chars[i - 1] == '_'))
+            && chars.get(i + 2).is_some_and(|c| c.is_whitespace());
+        if !is_fn { i += 1; continue; }
+        let start = i;
+        let mut body_open = None;
+        let mut j = i + 2;
+        let mut paren_depth = 0usize;
+        let mut quoted = false;
+        let mut slash_comment = false;
+        let mut escaped_inner = false;
+        while j < chars.len() {
+            let c = chars[j];
+            if slash_comment { if c == '\\n' { slash_comment = false; } j += 1; continue; }
+            if quoted {
+                if escaped_inner { escaped_inner = false; }
+                else if c == '\\\\' { escaped_inner = true; }
+                else if c == '"' { quoted = false; }
+                j += 1;
+                continue;
+            }
+            if c == '/' && chars.get(j + 1) == Some(&'/') { slash_comment = true; j += 2; continue; }
+            if c == '"' { quoted = true; j += 1; continue; }
+            if c == '(' { paren_depth += 1; }
+            else if c == ')' { paren_depth = paren_depth.saturating_sub(1); }
+            else if c == '{' && paren_depth == 0 { body_open = Some(j); break; }
+            j += 1;
+        }
+        let open = body_open.ok_or_else(|| "Function declaration is missing its body".to_string())?;
+        let mut depth = 1usize;
+        j = open + 1;
+        let mut quoted_body = false;
+        let mut escaped_body = false;
+        let mut comment_body = false;
+        while j < chars.len() && depth > 0 {
+            let c = chars[j];
+            if comment_body { if c == '\\n' { comment_body = false; } j += 1; continue; }
+            if quoted_body {
+                if escaped_body { escaped_body = false; }
+                else if c == '\\\\' { escaped_body = true; }
+                else if c == '"' { quoted_body = false; }
+                j += 1;
+                continue;
+            }
+            if c == '/' && chars.get(j + 1) == Some(&'/') { comment_body = true; j += 2; continue; }
+            if c == '"' { quoted_body = true; j += 1; continue; }
+            if c == '{' { depth += 1; }
+            else if c == '}' { depth -= 1; }
+            j += 1;
+        }
+        if depth != 0 { return Err("Unclosed function declaration body".into()); }
+        declarations.extend(chars[start..j].iter());
+        declarations.push('\\n');
+        i = j;
+    }
+    Ok(declarations)
+}
+
 /// Checks that every parsed call refers to a declared function and has the right arity.
 pub fn validate_function_calls(source: &str) -> Result<Vec<FunctionCall>, String> {
-    let functions = parse_functions(source)?;
+    let declarations = extract_function_declarations(source)?;
+    let functions = parse_functions(&declarations)?;
     let calls = parse_function_calls(source)?;
     for call in &calls {
         let function: &Function = functions.iter().find(|f| f.name == call.name)
