@@ -89,7 +89,7 @@ fn parse_call_arguments(chars: &[char], open: usize) -> Result<(Vec<String>, usi
 }
 
 /// Extracts declaration blocks so standalone call expressions do not get passed to the declaration parser.
-fn extract_function_declarations(source: &str) -> Result<String, String> {
+pub(crate) fn extract_function_declarations(source: &str) -> Result<String, String> {
     let chars: Vec<char> = source.chars().collect();
     let mut declarations = String::new();
     let mut i = 0usize;
