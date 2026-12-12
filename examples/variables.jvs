@@ -1,0 +1,13 @@
+// Javser Part 1: variables
+
+let text: "hello"
+let number: 12
+let price: 19.99
+let active: true
+let data: null
+
+// Explicit type annotations are optional.
+let greeting: string = "Hello from Javser"
+let count: int = 42
+let ratio: float = 3.14
+let enabled: bool = false
