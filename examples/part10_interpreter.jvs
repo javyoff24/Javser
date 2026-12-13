@@ -1,0 +1,20 @@
+// Part 10 — direct AST interpreter integration example.
+fn sum(n: int, acc: int = 0) -> int {
+    if n <= 0 {
+        return acc
+    }
+    return sum(n - 1, acc + n)
+}
+
+fn main() -> int {
+    let total: int = sum(5)
+    let loop_total: int = 0
+    for i from 1 to 3 {
+        loop_total += i
+    }
+    if total == 15 and loop_total == 6 {
+        return total + loop_total
+    } else {
+        return 0
+    }
+}
