@@ -373,3 +373,23 @@ cargo test --lib database
 ```
 
 The CLI currently executes raw SQL without bind parameters. The Rust API is the safe choice for dynamic values. This milestone does not yet provide .jvs database syntax or AST-level database calls; connection pooling, async drivers, ORM, and other database engines are future work. See [Part 14 — Database and SQL Integration](docs/parts/part-14-database-sql.md).
+
+
+## Part 15 — Middleware and Authentication
+
+Part 15 adds ordered HTTP middleware. Server declarations can configure API key authentication from an environment variable, Bearer token authentication, and required request headers. Middleware is evaluated before route dispatch; every check must pass. Authentication failures return 401 and failed header policy checks return 403.
+
+Example:
+
+```javser
+server 127.0.0.1:3000 {
+    middleware api_key "x-api-key" env JAVSER_API_KEY
+    middleware bearer env JAVSER_BEARER_TOKEN
+    middleware require_header "x-client" "web"
+    get "/" => "Authenticated"
+}
+```
+
+Set secrets in the environment before using `check-server` or `serve`; never commit secrets into source files. The Rust API is available through `javser::backend::middleware::MiddlewareChain`. Run `cargo test --lib backend::middleware` and `cargo run -- check-server examples/part15_middleware.jvs`. See [Part 15 — Middleware and Authentication](docs/parts/part-15-middleware-authentication.md).
+
+Current boundaries: the server is still synchronous HTTP without native TLS. User/password accounts, JWT lifecycle, OAuth, roles/permissions, rate limiting, and sessions are not implemented.
