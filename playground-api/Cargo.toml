@@ -1,0 +1,9 @@
+[package]
+name = "javser-playground-api"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+javser = { path = ".." }
+serde_json = "1"
