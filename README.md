@@ -56,17 +56,19 @@ Part 5 adds function declarations, typed parameters, return annotations, call va
 
 ## Part 6 — Data Structures
 
-Part 6.1 introduces arrays, lists, objects, maps, and the JavserValue model. Part 6.2 adds indexed/keyed get, set, and remove operations. Part 6.3 adds deep path access and mutation. Part 6.4 adds sort, reverse, contains, find, filter, map, and clear. Part 6.5 adds borrowing iterators and indexed iteration. Part 6.6 adds JSON serialization, pretty serialization, JSON parsing, and JSON validation through the Rust API.
+Part 6.1 introduces arrays, lists, objects, maps, and the JavserValue model. Part 6.2 adds indexed/keyed get, set, and remove operations. Part 6.3 adds deep path access and mutation. Part 6.4 adds sort, reverse, contains, find, filter, map, and clear. Part 6.5 adds borrowing iterators and indexed iteration. Part 6.6 adds JSON serialization, pretty serialization, JSON parsing, and JSON validation. Part 6.7 adds collection search, counting, min/max, unique values, and length.
 
 Example Rust API:
 
 ```rust
-use javser::part6::{from_json, to_json, JavserValue};
+use javser::part6::{count, index_of, max, min, unique, JavserValue};
 
-let value = JavserValue::Int(42);
-let json = to_json(&value)?;
-let restored = from_json(&json)?;
-assert_eq!(value, restored);
+let values = JavserValue::Array(/* array values */);
+let occurrences = count(&values, &JavserValue::Int(7))?;
+let first_position = index_of(&values, &JavserValue::Int(7))?;
+let smallest = min(&values)?;
+let largest = max(&values)?;
+let distinct = unique(&values)?;
 ```
 
 JSON arrays restore as JavserArray; JSON objects restore as JavserObject. Standard JSON does not distinguish arrays from lists or objects from maps, so those collection kinds normalize during a JSON round trip. Non-finite floats (NaN and infinity) are rejected because they are not valid JSON numbers.
@@ -101,6 +103,7 @@ src/
     utilities.rs
     iterators.rs
     serialization.rs
+    advanced.rs
 examples/
   variables.jvs
   part2_operators.jvs
@@ -109,6 +112,7 @@ examples/
   part5_functions.jvs
   part6_data_structures.jvs
   part6_json_serialization.jvs
+  part6_search_advanced.jvs
 docs/
   parts/
 ```
