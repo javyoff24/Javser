@@ -162,7 +162,7 @@ Issues, bug reports, ideas, and pull requests are welcome.
 
 ## Release
 
-The first tagged release is **[Javser v0.1.0](https://github.com/javyoff24/Javser/releases/tag/v0.1.0)**.
+The first tagged release is **[Javser v0.1.1](https://github.com/javyoff24/Javser/releases/tag/v0.1.0)**.
 
 ## License
 
