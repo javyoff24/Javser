@@ -1,0 +1,21 @@
+import database
+
+fn main() -> int {
+    let db = database.memory()
+
+    database.batch(db, "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL, age INTEGER NOT NULL);")
+    database.execute(db, "INSERT INTO users (name, age) VALUES (?, ?)", "Javy", 18)
+    database.execute(db, "INSERT INTO users (name, age) VALUES (?, ?)", "Ali", 21)
+
+    let users = database.query(db, "SELECT id, name, age FROM users ORDER BY id")
+    output(users)
+
+    let adults = database.query(db, "SELECT name, age FROM users WHERE age >= ?", 18)
+    output(adults)
+
+    database.transaction(db, "INSERT INTO users (name, age) VALUES ('Sara', 20); INSERT INTO users (name, age) VALUES ('Sam', 22);")
+    output(database.schema_version(db))
+
+    database.close(db)
+    return 0
+}
