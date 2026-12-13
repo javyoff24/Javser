@@ -17,8 +17,14 @@ fn latest_release() -> Result<Release, String> {
 fn platform_asset() -> Result<&'static str, String> {
     if cfg!(all(target_os = "windows", target_arch = "x86_64")) {
         Ok("javser-windows-x64.exe")
+    } else if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+        Ok("javser-linux-x64")
+    } else if cfg!(all(target_os = "macos", target_arch = "x86_64")) {
+        Ok("javser-macos-x64")
+    } else if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
+        Ok("javser-macos-arm64")
     } else {
-        Err("Self-updates are currently supported on Windows x64 only.".into())
+        Err(format!("Self-updates are not yet available for this platform ({}-{}).", env::consts::OS, env::consts::ARCH))
     }
 }
 fn parse_version(tag: &str) -> Result<Version, String> { Version::parse(tag.trim_start_matches('v')).map_err(|e| format!("Invalid release version '{tag}': {e}")) }
