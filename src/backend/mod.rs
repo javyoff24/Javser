@@ -54,11 +54,12 @@ pub struct HttpResponse {
     pub status: u16,
     pub content_type: String,
     pub body: Vec<u8>,
+    pub headers: Vec<(String, String)>,
 }
 
 impl HttpResponse {
     fn new(status: u16, content_type: &str, body: Vec<u8>) -> Self {
-        Self { status, content_type: content_type.to_owned(), body }
+        Self { status, content_type: content_type.to_owned(), body, headers: Vec::new() }
     }
 
     pub fn to_bytes(&self) -> Vec<u8> {
@@ -71,6 +72,7 @@ impl HttpResponse {
             404 => "Not Found",
             405 => "Method Not Allowed",
             413 => "Payload Too Large",
+            429 => "Too Many Requests",
             500 => "Internal Server Error",
             _ => "Response",
         };
@@ -78,6 +80,10 @@ impl HttpResponse {
             "HTTP/1.1 {} {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\n\r\n",
             self.status, reason, self.content_type, self.body.len()
         ).into_bytes();
+        for (name, value) in &self.headers {
+            response.extend_from_slice(format!("{}: {}\\r\\n", name, value).as_bytes());
+        }
+        response.extend_from_slice(b"\\r\\n");
         response.extend_from_slice(&self.body);
         response
     }
@@ -345,6 +351,7 @@ mod tests {
         assert_eq!(config.address, "127.0.0.1:3000");
         assert_eq!(config.routes.len(), 4);
         assert!(config.middlewares.is_empty());
+        assert!(config.rate_limit.is_none());
         assert_eq!(config.routes[3].status, 201);
     }
 
@@ -389,6 +396,20 @@ mod tests {
     get "/" => "ok"
 }"#;
         assert!(parse_server(source).unwrap_err().contains("quoted strings"));
+    }
+
+    #[test]
+    fn parses_rate_limit_declaration() {
+        let config = parse_server("server 127.0.0.1:3000 {\\n rate_limit 50 per 60\\n get \\\"/\\\" => \\\"ok\\\"\\n}").unwrap();
+        let limit = config.rate_limit.unwrap();
+        assert_eq!(limit.max_requests, 50);
+        assert_eq!(limit.window, Duration::from_secs(60));
+    }
+
+    #[test]
+    fn rejects_invalid_rate_limit_declarations() {
+        assert!(parse_server("server 127.0.0.1:3000 {\\n rate_limit 0 per 60\\n get \\\"/\\\" => \\\"ok\\\"\\n}").is_err());
+        assert!(parse_server("server 127.0.0.1:3000 {\\n rate_limit 10 every 60\\n get \\\"/\\\" => \\\"ok\\\"\\n}").is_err());
     }
 
     #[test]
