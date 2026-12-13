@@ -1,5 +1,5 @@
 //! Synchronous HTTP client for Javser programs.
-use std::{collections::BTreeMap, time::Duration};
+use std::{collections::BTreeMap, io::Read, time::Duration};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HttpResponse {
@@ -32,8 +32,7 @@ impl HttpClient {
         }
         let method = reqwest::Method::from_bytes(method.trim().to_ascii_uppercase().as_bytes())
             .map_err(|_| format!("Invalid HTTP method '{method}'"))?;
-        if !matches!(method, reqwest::Method::GET | reqwest::Method::POST | reqwest::Method::PUT |
-            reqwest::Method::PATCH | reqwest::Method::DELETE | reqwest::Method::HEAD | reqwest::Method::OPTIONS) {
+        if !matches!(method.as_str(), "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS") {
             return Err("HTTP method is not supported".into());
         }
         let mut request = self.client.request(method, url);
@@ -52,7 +51,9 @@ impl HttpClient {
         let headers = response.headers().iter().filter_map(|(key, value)|
             value.to_str().ok().map(|value| (key.as_str().to_owned(), value.to_owned()))
         ).collect();
-        let bytes = response.bytes().map_err(|error| error.to_string())?;
+        let mut limited = response.take(8 * 1024 * 1024 + 1);
+        let mut bytes = Vec::new();
+        limited.read_to_end(&mut bytes).map_err(|error| error.to_string())?;
         if bytes.len() > 8 * 1024 * 1024 { return Err("HTTP response exceeds 8 MiB limit".into()); }
         Ok(HttpResponse { status, body: String::from_utf8_lossy(&bytes).into_owned(), content_type, headers })
     }
