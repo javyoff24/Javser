@@ -388,6 +388,11 @@ impl TypeChecker {
                         self.require_assignable(&Type::Bool, &right_ty, right.span, "logical operator");
                         Type::Bool
                     }
+                    BinaryOperator::BitAnd | BinaryOperator::BitOr | BinaryOperator::BitXor | BinaryOperator::ShiftLeft | BinaryOperator::ShiftRight => {
+                        self.require_assignable(&Type::Int, &left_ty, left.span, "bitwise operator");
+                        self.require_assignable(&Type::Int, &right_ty, right.span, "bitwise operator");
+                        Type::Int
+                    }
                     BinaryOperator::Equal | BinaryOperator::NotEqual => {
                         if !left_ty.accepts(&right_ty) && !right_ty.accepts(&left_ty) {
                             self.diagnostic("T004", format!("Cannot compare {} with {}", left_ty.name(), right_ty.name()), expression.span);
