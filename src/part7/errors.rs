@@ -105,7 +105,7 @@ impl JavserError {
     /// Assign a dedicated code to a custom error. Codes E100..=E998 are reserved
     /// for application-defined errors; built-in categories cannot be overridden.
     pub fn with_code(mut self, code: impl Into<String>) -> Result<Self, String> {
-        if !matches!(self.kind, ErrorKind::Custom(_)) {
+        if !matches!(&self.kind, ErrorKind::Custom(_)) {
             return Err("Only custom error categories can receive a custom diagnostic code".into());
         }
         let code = code.into();
