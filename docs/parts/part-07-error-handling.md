@@ -156,7 +156,7 @@ CustomError stores a name and non-empty message, then converts into JavserError 
 Validate declarations with:
 
 ```sh
-cargo run -- validate-custom-errors examples/part7_errors.jvs
+cargo run -- validate-custom-errors examples/part7_error_codes.jvs
 ```
 
 The source declaration validator is static only. Custom error values can currently be constructed through the Rust API, but .jvs source-level construction, matching, and runtime propagation are not implemented yet.
@@ -194,7 +194,7 @@ Codes must be unique. Built-in codes, E999, malformed codes, and duplicate assig
 Validate source declarations:
 
 ```sh
-cargo run -- validate-error-codes examples/part7_errors.jvs
+cargo run -- validate-error-codes examples/part7_error_codes.jvs
 ```
 
 The registry and source validator are Rust-side facilities. The .jvs declarations are statically checked; source-level runtime registration and error propagation are not implemented yet.
