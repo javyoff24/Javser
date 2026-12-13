@@ -177,3 +177,10 @@ Part 9 develops Javser's source parser and abstract syntax tree in ten milestone
 The javser::ast module defines source positions and spans, literal and expression nodes, operators, declarations, assignments, blocks, conditionals, loops, functions, returns, and exception-handling statements. This milestone establishes data structures only; it does not tokenize or parse source text yet.
 
 Run the focused tests with: cargo test --lib ast
+
+
+### Part 9.2 — Token model
+
+The `javser::tokens` module defines token categories, exact reserved-word lookup, readable token names, original lexemes, and source spans. It covers identifiers, integer/float/string literals, language keywords, arithmetic and assignment operators, comparisons, punctuation, delimiters, newlines, and end-of-file. This is a token data model only; source scanning is implemented in Part 9.3.
+
+Run focused tests with: `cargo test --lib tokens`
