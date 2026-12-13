@@ -160,6 +160,12 @@ impl AstInterpreter {
                 match (operator, &left_value) {
                     (BinaryOperator::And, JavserValue::Bool(false)) => return Ok(JavserValue::Bool(false)),
                     (BinaryOperator::Or, JavserValue::Bool(true)) => return Ok(JavserValue::Bool(true)),
+                    (BinaryOperator::And | BinaryOperator::Or, JavserValue::Bool(_)) => {}
+                    (BinaryOperator::And | BinaryOperator::Or, other) => {
+                        return Err(JavserError::type_error(format!(
+                            "Logical operator expects bool on the left, found {}", other.type_name()
+                        )));
+                    }
                     _ => {}
                 }
                 let right_value = self.evaluate(right)?;
