@@ -88,4 +88,17 @@ assert_eq!(original, decoded);
 
 These APIs operate on Rust-side values. Collection literals and JSON functions in the .jvs example remain proposed syntax and are not parsed or executed by the language runtime yet.
 
+## Part 6.7: Search and advanced operations
+
+The advanced module exports:
+
+- count(collection, value) — number of equal elements.
+- index_of(collection, value) — first zero-based matching index.
+- last_index_of(collection, value) — last zero-based matching index.
+- min(collection) / max(collection) — smallest/largest numeric or string element; empty collections return None.
+- unique(collection) — removes duplicates while preserving first occurrence order and collection kind.
+- length(collection) — number of elements in an array or list.
+
+Search and length operations accept arrays and lists. min/max accept all-numeric or all-string collections; mixed types and unsupported values return errors. Numeric comparisons support mixed integers and floats. These are Rust library APIs, not executable .jvs built-ins yet.
+
 Run the complete suite with cargo test.
