@@ -93,3 +93,20 @@ Implemented `src/parser/` with the public `parse_expression(source)` entry point
 - Function-call postfix parsing is intentionally left for Part 9.7.
 
 Run: `cargo test --lib parser`.
+
+
+## Part 9.5 — Statement parser
+
+Implemented `parse_statements(source)`, which returns a `Program` containing simple line-oriented AST statements.
+
+- Inferred declarations: `let total = 10`.
+- Typed declarations: `let name: string = "Javy"`.
+- Assignments: `total = total + 1`.
+- Compound assignments: `+=`, `-=`, `*=`, `/=`, `%=`.
+- `return` with an optional expression, plus `break` and `continue`.
+- Expression statements and source spans with original line numbers.
+- Blank lines are ignored; malformed statements return location-aware parse errors.
+
+This milestone intentionally does not parse braces, control-flow headers, function declarations, or call expressions. Those are handled by Parts 9.6 and 9.7.
+
+Run: `cargo test --lib parser`.
