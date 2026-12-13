@@ -609,6 +609,20 @@ mod tests {
     }
 
     #[test]
+    fn executes_standard_library_imports_and_namespaced_calls() {
+        let mut interpreter = AstInterpreter::new();
+        let result = interpreter.execute_source("import string\\nimport math\\nimport crypto\\nimport json\\nfn main() -> string {\\n let upper: string = string.upper(\\"javser\\")\\n let root: float = math.sqrt(81)\\n let digest: string = crypto.sha256(\\"abc\\")\\n return upper + \\"-\\" + to_string(root) + \\"-\\" + substring(digest, 0, 8)\\n}").unwrap();
+        assert_eq!(result, Some(JavserValue::String("JAVSER-9- ba7816bf".replace("- ", "-"))));
+    }
+
+    #[test]
+    fn executes_json_and_datetime_standard_library_calls() {
+        let mut interpreter = AstInterpreter::new();
+        let result = interpreter.execute_source("import json\\nimport datetime\\nfn main() -> bool {\\n let encoded: string = json.stringify(42)\\n return json.is_valid(encoded) and len(datetime.now()) > 10\\n}").unwrap();
+        assert_eq!(result, Some(JavserValue::Bool(true)));
+    }
+
+    #[test]
     fn executes_variables_and_compound_assignments_directly_from_ast() {
         let interpreter = run("let count: int = 2\ncount += 3\ncount *= 4");
         assert_eq!(interpreter.context().get_variable("count").unwrap(), &JavserValue::Int(20));
