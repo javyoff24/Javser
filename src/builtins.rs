@@ -13,7 +13,8 @@ pub fn is_builtin(name: &str) -> bool {
         return matches!(name, "string.upper"|"string.lower"|"string.trim"|"string.reverse"|"string.capitalize"|"string.length"|"string.repeat"|"string.words"|
             "math.sqrt"|"math.pow"|"math.clamp"|"math.factorial"|"math.gcd"|"math.lcm"|"math.is_prime"|"math.round"|"math.floor"|"math.ceil"|
             "datetime.now"|"datetime.unix"|"json.stringify"|"json.stringify_pretty"|"json.is_valid"|"path.extension"|"path.file_name"|"path.parent"|
-            "crypto.sha256"|"crypto.sha512"|"http.get"|"http.post_json"|"http.request"|"http.status"|"http.body"|"http.json"|"http.header"|\n            "database.open"|"database.memory"|"database.execute"|"database.query"|"database.batch"|"database.transaction"|"database.schema_version"|"database.close");
+            "crypto.sha256"|"crypto.sha512"|"http.get"|"http.post_json"|"http.request"|"http.status"|"http.body"|"http.json"|"http.header"|
+            "database.open"|"database.memory"|"database.execute"|"database.query"|"database.batch"|"database.transaction"|"database.schema_version"|"database.close");
     }
     matches!(name, "output"|"input"|"print_error"|"typeof"|"to_string"|"to_int"|"to_float"|"to_bool"|
         "len"|"upper"|"lower"|"trim"|"contains"|"starts_with"|"ends_with"|"replace"|"substring"|
@@ -33,7 +34,10 @@ pub fn return_type(name: &str) -> Option<&'static str> {
             "http.get"|"http.post_json"|"http.request" => "object",
             "http.status" => "int",
             "http.body"|"http.header" => "string",
-            "http.json" => "any",\n            "database.open"|"database.memory"|"database.execute"|"database.schema_version" => "int",\n            "database.query" => "object",\n            "database.batch"|"database.transaction"|"database.close" => "null",
+            "http.json" => "any",
+            "database.open"|"database.memory"|"database.execute"|"database.schema_version" => "int",
+            "database.query" => "object",
+            "database.batch"|"database.transaction"|"database.close" => "null",
             _ => "any",
         });
     }
@@ -108,7 +112,8 @@ pub fn call(name: &str, args: Vec<JavserValue>) -> JavserResult<JavserValue> {
             if let Some(prompt) = args.first() { print!("{}", to_display_string(prompt)?); io::stdout().flush().map_err(io_error)?; }
             let mut line = std::string::String::new();
             io::stdin().read_line(&mut line).map_err(io_error)?;
-            if line.ends_with('\n') { line.pop(); if line.ends_with('\r') { line.pop(); } }
+            if line.ends_with('
+') { line.pop(); if line.ends_with('\r') { line.pop(); } }
             Ok(String(line))
         }
         "clear" => { arity(name,&args,0,0)?; print!("\x1b[2J\x1b[H"); io::stdout().flush().map_err(io_error)?; Ok(null()) }
@@ -196,7 +201,8 @@ fn call_stdlib(name: &str, args: Vec<JavserValue>) -> JavserResult<JavserValue> 
         "path.extension"|"path.file_name"|"path.parent" => { arity(1,1)?; let value=text(0)?; let result=match name{"path.extension"=>crate::stdlib::path::extension(value), "path.file_name"=>crate::stdlib::path::file_name(value), _=>crate::stdlib::path::parent(value)}; Ok(result.map(String).unwrap_or(Null)) }
         "crypto.sha256" => { arity(1,1)?; Ok(String(crate::stdlib::crypto::sha256(text(0)?))) }
         "crypto.sha512" => { arity(1,1)?; Ok(String(crate::stdlib::crypto::sha512(text(0)?))) }
-        "http.get"|"http.post_json"|"http.request"|"http.status"|"http.body"|"http.json"|"http.header" => crate::builtins::http::call(name, args),\n        "database.open"|"database.memory"|"database.execute"|"database.query"|"database.batch"|"database.transaction"|"database.schema_version"|"database.close" => crate::builtins::database::call(name, args),
+        "http.get"|"http.post_json"|"http.request"|"http.status"|"http.body"|"http.json"|"http.header" => crate::builtins::http::call(name, args),
+        "database.open"|"database.memory"|"database.execute"|"database.query"|"database.batch"|"database.transaction"|"database.schema_version"|"database.close" => crate::builtins::database::call(name, args),
         _ => Err(JavserError::with_kind(crate::error_handling::ErrorKind::Name, format!("Unknown standard library function '{name}'"))),
     }
 }
