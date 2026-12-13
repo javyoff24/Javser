@@ -243,6 +243,7 @@ impl WebSocketConnection {
     }
 }
 
+#[derive(Debug)]
 struct Frame { fin: bool, opcode: u8, payload: Vec<u8> }
 
 fn read_handshake(stream: &mut TcpStream) -> Result<String, String> {
