@@ -23,7 +23,7 @@ if (list) {
    const html=marked.parse(md,{gfm:true,breaks:false});
    content.innerHTML=DOMPurify.sanitize(html);
    content.querySelectorAll("pre code").forEach(el=>hljs.highlightElement(el));
-   content.querySelectorAll('a[href^="docs/"]').forEach(a=>a.href="../"+a.getAttribute("href"));
+   content.querySelectorAll('a[href^="docs/parts/"]').forEach(a=>a.href="content/parts/"+a.getAttribute("href").split("/").pop());
   } catch(e){content.innerHTML='<p class="empty">This guide could not be loaded. Please try again.</p>';}
  }
  input?.addEventListener("input",e=>renderList(e.target.value));
