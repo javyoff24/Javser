@@ -46,3 +46,19 @@ Declared type names are represented as TypeName, allowing built-in types and fut
 Part 9.1 is deliberately data-model-only. It does not yet tokenize source, parse expressions, validate syntax, or replace the existing runtime parsers. Those are later milestones.
 
 Run: cargo test --lib ast and cargo test --all-targets
+
+
+## Part 9.2 — Token model
+
+The new `src/tokens/` module provides the shared token representation used by the upcoming lexer and parser.
+
+- `TokenKind` enumerates identifiers and literal categories.
+- Reserved words are mapped exactly through `TokenKind::keyword`, so a longer identifier such as `letter` is not mistaken for `let`.
+- Operators include arithmetic, compound assignment, equality, and ordering forms.
+- Delimiters and punctuation include parentheses, braces, brackets, commas, colons, dots, and the function arrow.
+- `Token` stores its kind, original lexeme, and `SourceSpan`.
+- Newline and EOF tokens are represented explicitly for predictable parser boundaries.
+
+Part 9.2 defines token data only. It does not scan source text; that is Part 9.3.
+
+Run: `cargo test --lib tokens` and `cargo test --all-targets`.
