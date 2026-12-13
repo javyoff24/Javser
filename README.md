@@ -205,3 +205,10 @@ Run focused tests with: `cargo test --lib parser`.
 The `javser::parser::parse_statements` API parses simple line-oriented statements into a `Program`. It supports inferred and explicitly typed `let` declarations, simple and compound assignments, `return` with or without a value, `break`, `continue`, and expression statements. Each statement retains its source span. Block and control-flow syntax is handled in Part 9.6; function declarations and call expressions follow in Part 9.7.
 
 Run focused tests with: `cargo test --lib parser`.
+
+
+### Part 9.6 — Block and control-flow parser
+
+The public `javser::parser::parse_blocks(source)` API parses nested blocks, `if / else if / else`, `while`, `loop`, and inclusive `for ... from ... to ... step ...` loops into the AST. Closing braces must be on their own lines in this milestone. Function declarations and call expressions follow in Part 9.7.
+
+Run focused tests with: `cargo test --lib parser::blocks`.
