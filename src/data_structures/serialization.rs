@@ -105,7 +105,7 @@ fn from_json_value(value: JsonValue) -> Result<JavserValue, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::part6::{JavserList, JavserMap};
+    use crate::data_structures::{JavserList, JavserMap};
 
     #[test]
     fn serializes_primitive_values() {
