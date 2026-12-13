@@ -62,3 +62,15 @@ The Rust API now provides non-mutating helpers for arrays and lists:
 - `clear` — empties an array, list, object, or map and returns the removed item count.
 
 Sorting supports integers, floats, mixed numeric values, and strings; unsupported or mixed string/numeric collections return errors. The copy-producing operations do not mutate their input. These are Rust library APIs, not executable .jvs built-ins yet.
+
+
+## Part 6.5: Collection iterators
+
+Arrays and lists now expose borrowing iteration through the Rust API:
+
+- `iter(value)` — visits values in insertion order without cloning.
+- `iter_enumerate(value)` — yields zero-based index/value pairs.
+- `for_each(value, callback)` — invokes a callback once per element in order.
+- `JavserIter` implements `Iterator` and `ExactSizeIterator`.
+
+Only arrays and lists are iterable in this milestone. Other values return a descriptive error. Iterators borrow the source, so they do not mutate or take ownership of it. These are Rust APIs; .jvs loop execution remains a future runtime feature.
