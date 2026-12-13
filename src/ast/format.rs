@@ -67,13 +67,6 @@ fn format_statement(statement: &Statement, depth: usize, output: &mut String) {
             let result = return_type.as_ref().map(|ty| format!(" -> {}", ty.0)).unwrap_or_default();
             block(&format!("async fn {name}({params}){result}"), body, depth, output);
         }
-            let params = parameters.iter().map(|parameter| {
-                let default = parameter.default_value.as_ref().map(|value| format!(" = {}", format_expression(value, 0))).unwrap_or_default();
-                format!("{}: {}{}", parameter.name, parameter.parameter_type.0, default)
-            }).collect::<Vec<_>>().join(", ");
-            let result = return_type.as_ref().map(|ty| format!(" -> {}", ty.0)).unwrap_or_default();
-            block(&format!("fn {name}({params}){result}"), body, depth, output);
-        }
         StatementKind::Return(value) => {
             let suffix = value.as_ref().map(|value| format!(" {}", format_expression(value, 0))).unwrap_or_default();
             line(output, depth, &format!("return{suffix}"));
