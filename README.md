@@ -416,3 +416,15 @@ Part 18 source-level standard library calls are available through `import string
 ## Part 19 — Package Manager
 
 Part 19 adds `javser init`, local and registry `javser install`, `javser remove`, `javser update`, and `javser packages`. Projects use `javser.toml` and a committed `javser.lock`. Local packages are copied into the project; remote packages require an explicitly configured HTTPS registry and are checksum-verified. No public registry is assumed or bundled. See [Part 19 documentation](docs/parts/part-19-package-manager.md).
+
+
+## Part 20 — Testing Framework
+
+Part 20 adds source-level test blocks and assertions. Create files under tests/ using the syntax:
+
+    test "addition works" {
+        assert_eq(2 + 3, 5)
+        assert(5 > 2)
+    }
+
+Run all .jvs test files recursively with javser test, or pass a directory/file with javser test tests/unit. Available assertions: assert(condition), assert_eq(actual, expected), assert_ne(actual, expected), and fail(message?). Failed tests are reported individually and produce a non-zero exit code. See docs/parts/part-20-testing-framework.md.
