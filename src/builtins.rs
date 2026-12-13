@@ -11,7 +11,7 @@ pub fn is_builtin(name: &str) -> bool {
         return matches!(name, "string.upper"|"string.lower"|"string.trim"|"string.reverse"|"string.capitalize"|"string.length"|"string.repeat"|"string.words"|
             "math.sqrt"|"math.pow"|"math.clamp"|"math.factorial"|"math.gcd"|"math.lcm"|"math.is_prime"|"math.round"|"math.floor"|"math.ceil"|
             "datetime.now"|"datetime.unix"|"json.stringify"|"json.stringify_pretty"|"json.is_valid"|"path.extension"|"path.file_name"|"path.parent"|
-            "crypto.sha256"|"crypto.sha512"|"http.get"|"http.post_json"|"http.request");
+            "crypto.sha256"|"crypto.sha512"|"http.get"|"http.post_json"|"http.request"|"http.status"|"http.body"|"http.json"|"http.header");
     }
     matches!(name, "output"|"input"|"print_error"|"typeof"|"to_string"|"to_int"|"to_float"|"to_bool"|
         "len"|"upper"|"lower"|"trim"|"contains"|"starts_with"|"ends_with"|"replace"|"substring"|
@@ -29,6 +29,9 @@ pub fn return_type(name: &str) -> Option<&'static str> {
             "datetime.now"|"string.upper"|"string.lower"|"string.trim"|"string.reverse"|"string.capitalize"|"string.repeat"|"path.extension"|"path.file_name"|"path.parent"|"json.stringify"|"json.stringify_pretty"|"crypto.sha256"|"crypto.sha512" => "string",
             "string.words" => "array",
             "http.get"|"http.post_json"|"http.request" => "object",
+            "http.status" => "int",
+            "http.body"|"http.header" => "string",
+            "http.json" => "any",
             _ => "any",
         });
     }
