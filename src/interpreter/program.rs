@@ -95,7 +95,9 @@ impl AstInterpreter {
             }
         }
 
-        if self.functions.get("main").is_some_and(|items| items.iter().any(|f| f.parameters.is_empty())) {
+        if self.functions.get("main").is_some_and(|items| items.iter().any(|function| {
+            function.parameters.iter().all(|parameter| parameter.default_value.is_some())
+        })) {
             return self.call_function("main", Vec::new()).map(Some);
         }
 
@@ -551,6 +553,14 @@ mod tests {
         let result = interpreter.execute_source("fn main() -> int {\n return 42\n}").unwrap();
         assert_eq!(result, Some(JavserValue::Int(42)));
     }
+
+    #[test]
+    fn automatically_invokes_main_with_only_default_parameters() {
+        let mut interpreter = AstInterpreter::new();
+        let result = interpreter.execute_source("fn main(code: int = 7) -> int {\n return code\n}").unwrap();
+        assert_eq!(result, Some(JavserValue::Int(7)));
+    }
+
 
     #[test]
     fn enforces_step_limit_and_prevents_infinite_loops() {
