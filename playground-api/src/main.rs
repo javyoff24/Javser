@@ -6,6 +6,7 @@ use std::{
 };
 
 use javser::{
+    ast::StatementKind,
     builtins::with_playground_output,
     interpreter::AstInterpreter,
     parser::{parse_blocks, render_diagnostics},
@@ -84,6 +85,9 @@ fn handle(mut stream: TcpStream) -> std::io::Result<()> {
 
     let (execution, output) = with_playground_output(|| {
         let program = parse_blocks(source).map_err(|errors| render_diagnostics(source, "playground.jvs", &errors))?;
+        if program.statements.iter().any(|statement| matches!(&statement.kind, StatementKind::AsyncFunction { .. })) {
+            return Err("Async functions are not enabled in the public browser sandbox yet.".into());
+        }
         let mut interpreter = AstInterpreter::with_context(javser::runtime::RuntimeContext::new(), STEP_LIMIT);
         let result = interpreter.execute(&program).map_err(|error| error.to_string())?;
         let rendered = result.as_ref().map(to_display_string).transpose().map_err(|error| error.to_string())?;
