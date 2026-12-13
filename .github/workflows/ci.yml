@@ -150,5 +150,9 @@ jobs:
         run: cargo test --lib testing
       - name: Run Part 20 Javser source tests
         run: cargo run --quiet -- test examples/part20_tests.jvs
+      - name: Type-check Part 23 async HTTP source example
+        run: cargo run --quiet -- check-types examples/part23_async_http.jvs
+      - name: Execute Part 23 source-level async HTTP integration example
+        run: cargo run --quiet --example part23_async_http
       - name: Build release binary
         run: cargo build --release
