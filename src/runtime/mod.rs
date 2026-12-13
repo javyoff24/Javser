@@ -10,6 +10,7 @@ mod loops;
 mod value;
 mod variables;
 mod functions;
+mod exceptions;
 pub(crate) mod function_body;
 
 pub use context::{RuntimeContext, RuntimeResult, RuntimeValue};
@@ -22,3 +23,4 @@ pub use value::{
 };
 pub use variables::execute_variable_declarations;
 pub use functions::execute_function_call;
+pub use exceptions::{custom_runtime_error, execute_throw, execute_try_catch, CatchMatcher};
