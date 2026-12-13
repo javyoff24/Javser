@@ -79,31 +79,31 @@ impl Parser {
 
     fn parse_primary(&mut self) -> Result<Expression, Vec<ParseError>> {
         let token = self.advance().clone();
-        let kind = match token.kind {
+        let mut expression = match token.kind {
             TokenKind::Integer => {
                 let value = token.lexeme.parse::<i64>().map_err(|_| vec![ParseError {
                     message: "Integer literal is outside the supported range".into(), span: token.span,
                 }])?;
-                ExpressionKind::Literal(Literal::Int(value))
+                Expression::new(ExpressionKind::Literal(Literal::Int(value)), token.span)
             }
             TokenKind::Float => {
                 let value = token.lexeme.parse::<f64>().map_err(|_| vec![ParseError {
                     message: "Invalid float literal".into(), span: token.span,
                 }])?;
-                ExpressionKind::Literal(Literal::Float(value))
+                Expression::new(ExpressionKind::Literal(Literal::Float(value)), token.span)
             }
-            TokenKind::String => ExpressionKind::Literal(Literal::String(token.lexeme)),
-            TokenKind::True => ExpressionKind::Literal(Literal::Bool(true)),
-            TokenKind::False => ExpressionKind::Literal(Literal::Bool(false)),
-            TokenKind::Null => ExpressionKind::Literal(Literal::Null),
-            TokenKind::Identifier => ExpressionKind::Identifier(token.lexeme),
+            TokenKind::String => Expression::new(ExpressionKind::Literal(Literal::String(token.lexeme)), token.span),
+            TokenKind::True => Expression::new(ExpressionKind::Literal(Literal::Bool(true)), token.span),
+            TokenKind::False => Expression::new(ExpressionKind::Literal(Literal::Bool(false)), token.span),
+            TokenKind::Null => Expression::new(ExpressionKind::Literal(Literal::Null), token.span),
+            TokenKind::Identifier => Expression::new(ExpressionKind::Identifier(token.lexeme), token.span),
             TokenKind::LeftParen => {
-                let expression = self.parse_precedence(1)?;
+                let inner = self.parse_precedence(1)?;
                 if !self.matches(TokenKind::RightParen) {
                     return Err(vec![self.error_here("Expected ')' after expression".into())]);
                 }
                 let end = self.previous().span.end;
-                return Ok(Expression::new(ExpressionKind::Group(Box::new(expression)), SourceSpan::new(token.span.start, end)));
+                Expression::new(ExpressionKind::Group(Box::new(inner)), SourceSpan::new(token.span.start, end))
             }
             TokenKind::Eof => return Err(vec![ParseError {
                 message: "Expected an expression, found end of file".into(), span: token.span,
@@ -112,7 +112,24 @@ impl Parser {
                 message: format!("Expected an expression, found '{}'", token.kind.as_str()), span: token.span,
             }]),
         };
-        Ok(Expression::new(kind, token.span))
+        while self.matches(TokenKind::LeftParen) {
+            let mut arguments = Vec::new();
+            if !self.check(TokenKind::RightParen) {
+                loop {
+                    arguments.push(self.parse_precedence(1)?);
+                    if !self.matches(TokenKind::Comma) { break; }
+                }
+            }
+            if !self.matches(TokenKind::RightParen) {
+                return Err(vec![self.error_here("Expected ')' after function arguments".into())]);
+            }
+            let end = self.previous().span.end;
+            expression = Expression::new(ExpressionKind::Call {
+                callee: Box::new(expression.clone()),
+                arguments,
+            }, SourceSpan::new(expression.span.start, end));
+        }
+        Ok(expression)
     }
 
     fn peek(&self) -> &Token { &self.tokens[self.current] }
