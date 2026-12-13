@@ -42,5 +42,7 @@ jobs:
         run: cargo run --quiet -- run-vars examples/part8_variables.jvs
       - name: Execute Part 8 conditional example through CLI
         run: cargo run --quiet -- run-if examples/part8_conditionals.jvs
+      - name: Execute Part 8 loop example through CLI
+        run: cargo run --quiet -- run-loops examples/part8_loops.jvs
       - name: Build release binary
         run: cargo build --release
