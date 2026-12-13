@@ -47,7 +47,7 @@ Root: HKCU; Subkey: "Software\Classes\Javser.Source"; ValueType: string; ValueNa
 Root: HKCU; Subkey: "Software\Classes\Javser.Source\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExeName},0"; Check: IsTaskSelected('fileassoc')
 Root: HKCU; Subkey: "Software\Classes\Javser.Source\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" run ""%1"""; Check: IsTaskSelected('fileassoc')
 [Run]
-Filename: "{sys}\schtasks.exe"; Parameters: "/Create /SC DAILY /ST 12:00 /TN ""Javser Automatic Update"" /TR ""\""{app}\{#AppExeName}\"" update --yes --quiet"" /F"; Flags: runhidden; StatusMsg: "Configuring automatic updates..."; Check: IsTaskSelected('autoupdate')
+Filename: "{sys}\schtasks.exe"; Parameters: "/Create /SC ONLOGON /TN ""Javser Automatic Update"" /TR ""\""{app}\{#AppExeName}\"" update --yes --quiet"" /F"; Flags: runhidden; StatusMsg: "Configuring automatic updates..."; Check: IsTaskSelected('autoupdate')
 [UninstallRun]
 Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /TN ""Javser Automatic Update"" /F"; Flags: runhidden
 [Code]
