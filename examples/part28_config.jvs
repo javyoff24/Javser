@@ -1,0 +1,11 @@
+import config
+
+fn main() {
+    config.load("examples/javser.example.toml", "production")
+    output(config.profile())
+    output(config.get("app.name"))
+    output(config.get("server.port"))
+    output(config.get("server.host", "127.0.0.1"))
+    output(config.has("database.url"))
+}
+main()
