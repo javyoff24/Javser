@@ -3,7 +3,7 @@
 //! Supported source form:
 //! server 127.0.0.1:3000 {
 //!     get "/" => "Hello"
-//!     get "/health" => json "{\\"ok\\":true}"
+    get "/health" => json "{\"ok\":true}"
 //!     post "/echo" => echo
 //! }
 
@@ -308,9 +308,9 @@ mod tests {
 
     const SOURCE: &str = r#"server 127.0.0.1:3000 {
     get "/" => "Hello from Javser"
-    get "/health" => json "{\\"ok\\":true}"
+    get "/health" => json "{\"ok\":true}"
     post "/echo" => echo
-    post "/created" status 201 => json "{\\"created\\":true}"
+    post "/created" status 201 => json "{\"created\":true}"
 }"#;
 
     #[test]
