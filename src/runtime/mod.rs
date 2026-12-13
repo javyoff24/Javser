@@ -5,9 +5,11 @@
 
 mod context;
 mod value;
+mod variables;
 
 pub use context::{RuntimeContext, RuntimeResult, RuntimeValue};
 pub use value::{
     expect_bool, expect_float, expect_int, expect_number, expect_string, runtime_type,
     to_display_string,
 };
+pub use variables::execute_variable_declarations;
