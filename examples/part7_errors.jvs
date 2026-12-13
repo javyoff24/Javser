@@ -1,0 +1,15 @@
+// Part 7.1 — Error handling syntax proposal
+// This file documents a future language design and is not executable yet.
+
+fn load_user(id: int) -> string {
+    // Future milestones will define how errors are raised and caught.
+    return "user"
+}
+
+// Proposed future syntax (not implemented):
+//
+// try {
+//     let user: string = load_user(1)
+// } catch error {
+//     print(error)
+// }
