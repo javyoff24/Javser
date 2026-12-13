@@ -12,7 +12,7 @@ async fn main() -> int {
     output(http.body(response))
     output(http.header(response, "content-type"))
 
-    let payload: any = http.json(response)
+    let payload = http.json(response)
     output(typeof(payload))
     return 0
 }
