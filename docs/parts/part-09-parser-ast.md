@@ -153,3 +153,28 @@ fn main() -> string {
 The parser API remains `javser::parser::parse_blocks(source)`; it now parses function declarations together with control-flow blocks. Function calls are represented by `ExpressionKind::Call`. This milestone parses syntax only; it does not execute function calls.
 
 Run: `cargo test --lib parser`.
+
+
+## Part 9.8 — Syntax diagnostics and source locations
+
+Added `javser::parser::render_diagnostics(source, filename, errors)` to render parser errors as compiler-style diagnostics.
+
+- Shows the error message and source filename.
+- Displays one-based line and column coordinates.
+- Prints the relevant source line and a caret underline for the reported span.
+- Supports multiple diagnostics in one output.
+- Handles empty spans, end-of-file positions, and Unicode source columns.
+- Multi-line spans are marked at their starting line; the parser's original `SourceSpan` remains available for tooling.
+
+Example Rust usage:
+
+```rust
+use javser::parser::{parse_blocks, render_diagnostics};
+
+let source = "fn main() {\\n    let value = 1 +\\n}";
+if let Err(errors) = parse_blocks(source) {
+    eprintln!("{}", render_diagnostics(source, "main.jvs", &errors));
+}
+```
+
+Run focused tests with: `cargo test --lib parser::diagnostic`.
