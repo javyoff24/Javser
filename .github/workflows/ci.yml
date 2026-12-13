@@ -108,5 +108,9 @@ jobs:
           cargo run --quiet -- db-exec /tmp/javser-ci.sqlite "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL)"
           cargo run --quiet -- db-exec /tmp/javser-ci.sqlite "INSERT INTO users (name) VALUES ('CI')"
           cargo run --quiet -- db-query /tmp/javser-ci.sqlite "SELECT id, name FROM users"
+      - name: Run Part 16 built-in function tests
+        run: cargo test --lib builtins
+      - name: Execute Part 16 built-in function example
+        run: cargo run --quiet -- run-ast examples/part16_builtins.jvs
       - name: Build release binary
         run: cargo build --release
