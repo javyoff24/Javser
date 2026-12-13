@@ -398,3 +398,8 @@ Current boundaries: the server is still synchronous HTTP without native TLS. Use
 ## Part 16 — Built-in Functions
 
 Part 16 adds 33 built-in functions to the direct AST interpreter: console I/O (`output`, `input`, `print_error`, `clear`, `sleep`, `exit`), conversions and inspection (`typeof`, `to_string`, `to_int`, `to_float`, `to_bool`), string utilities, math helpers, file operations, environment access, and Unix time. All calls use `name(...)` syntax. See [Part 16 documentation](docs/parts/part-16-built-in-functions.md) and run `cargo run -- run-ast examples/part16_builtins.jvs`.
+
+
+## Part 17 — Async Runtime and Concurrency
+
+Part 17 introduces Tokio-backed asynchronous execution for Rust integrations. The `javser::async_runtime` module provides a multi-thread runtime, task spawning, task joining, non-blocking sleep, timeouts, and cancellation. Run `cargo test --lib async_runtime` and `cargo run --example part17_async_runtime`. Source-level `async fn` / `await` syntax and direct async execution inside `.jvs` programs are not connected yet; the synchronous AST interpreter still needs an async execution path. See [Part 17 documentation](docs/parts/part-17-async-await.md).
