@@ -113,3 +113,18 @@
   padding:14px 10px;font-size:12px;line-height:1.85
  }
 }
+
+
+/* Android/iOS touch-input hardening: the textarea must be the top hit target. */
+#code-editor-host.javser-native-editor{position:relative!important;display:block!important;min-height:0!important;height:100%!important;pointer-events:auto!important}
+#code-editor-host .javser-input-layer{
+  position:absolute!important;inset:0!important;z-index:20!important;
+  display:block!important;visibility:visible!important;opacity:1!important;
+  width:100%!important;height:100%!important;min-height:100%!important;
+  pointer-events:auto!important;touch-action:manipulation!important;
+  user-select:text!important;-webkit-user-select:text!important;
+  -webkit-appearance:none!important;appearance:none!important;
+  margin:0!important;border:0!important;border-radius:0!important;
+  outline:0!important;box-shadow:none!important;
+}
+#code-editor-host .javser-highlight-layer{z-index:1!important;pointer-events:none!important}
