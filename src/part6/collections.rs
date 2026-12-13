@@ -7,6 +7,7 @@ impl JavserList {
     pub fn new(items: Vec<JavserValue>) -> Self { Self { items } }
     pub fn len(&self) -> usize { self.items.len() }
     pub fn is_empty(&self) -> bool { self.items.is_empty() }
+    pub fn clear(&mut self) { self.items.clear(); }
     pub fn get(&self, index: usize) -> Option<&JavserValue> { self.items.get(index) }
     pub fn get_mut(&mut self, index: usize) -> Option<&mut JavserValue> { self.items.get_mut(index) }
     pub fn set(&mut self, index: usize, value: JavserValue) -> Result<JavserValue, String> {
@@ -31,6 +32,7 @@ impl JavserMap {
     pub fn new() -> Self { Self::default() }
     pub fn len(&self) -> usize { self.entries.len() }
     pub fn is_empty(&self) -> bool { self.entries.is_empty() }
+    pub fn clear(&mut self) { self.entries.clear(); }
     pub fn insert(&mut self, key: impl Into<String>, value: JavserValue) -> Option<JavserValue> { self.entries.insert(key.into(), value) }
     pub fn get(&self, key: &str) -> Option<&JavserValue> { self.entries.get(key) }
     pub fn get_mut(&mut self, key: &str) -> Option<&mut JavserValue> { self.entries.get_mut(key) }
@@ -44,6 +46,7 @@ impl JavserObject {
     pub fn new() -> Self { Self::default() }
     pub fn len(&self) -> usize { self.fields.len() }
     pub fn is_empty(&self) -> bool { self.fields.is_empty() }
+    pub fn clear(&mut self) { self.fields.clear(); }
     pub fn set(&mut self, name: impl Into<String>, value: JavserValue) -> Option<JavserValue> { self.fields.insert(name.into(), value) }
     pub fn get(&self, name: &str) -> Option<&JavserValue> { self.fields.get(name) }
     pub fn get_mut(&mut self, name: &str) -> Option<&mut JavserValue> { self.fields.get_mut(name) }
