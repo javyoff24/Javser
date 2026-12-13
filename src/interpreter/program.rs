@@ -83,6 +83,10 @@ impl AstInterpreter {
             ))
         })?;
 
+        crate::type_system::check_program(program).map_err(|errors| {
+            JavserError::type_error(errors.iter().map(ToString::to_string).collect::<Vec<_>>().join("\\n"))
+        })?;
+
         self.functions.clear();
         for statement in &program.statements {
             if let StatementKind::Function { name, parameters, return_type, body } = &statement.kind {
