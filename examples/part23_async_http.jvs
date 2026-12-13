@@ -1,0 +1,18 @@
+import http
+
+async fn fetch(url: string) -> object {
+    return http.get(url)
+}
+
+async fn main() -> int {
+    let task: Task<object> = fetch("http://127.0.0.1:0/")
+    let response: object = await task
+
+    output(http.status(response))
+    output(http.body(response))
+    output(http.header(response, "content-type"))
+
+    let payload: any = http.json(response)
+    output(typeof(payload))
+    return 0
+}
