@@ -307,6 +307,7 @@ fn print_help() {
     println!("  javser test [tests-directory | test-file.jvs]");
     println!("  javser debug <file.jvs>");
     println!("  javser range <start..end | start..=end>");
+    println!("  javser --version");
 }
 
 fn main() {
@@ -344,6 +345,10 @@ fn main() {
             }
             Err(error) => { eprintln!("Javser test error: {error}"); process::exit(1); }
         }
+        return;
+    }
+    if args.len() == 2 && (args[1] == "--version" || args[1] == "-V") {
+        println!("Javser {}", env!("CARGO_PKG_VERSION"));
         return;
     }
     if args.len() == 2 && (args[1] == "--help" || args[1] == "-h") {
