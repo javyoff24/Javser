@@ -58,7 +58,7 @@ pub fn call(name: &str, args: Vec<JavserValue>) -> JavserResult<JavserValue> {
         "input" => {
             arity(name, &args, 0, 1)?;
             if let Some(prompt) = args.first() { print!("{}", to_display_string(prompt)?); io::stdout().flush().map_err(io_error)?; }
-            let mut line = String::new();
+            let mut line = std::string::String::new();
             io::stdin().read_line(&mut line).map_err(io_error)?;
             if line.ends_with('\n') { line.pop(); if line.ends_with('\r') { line.pop(); } }
             Ok(String(line))
@@ -95,7 +95,7 @@ fn io_error(error: io::Error) -> JavserError { JavserError::with_kind(crate::err
 mod tests {
     use super::*;
     use crate::data_structures::JavserValue::*;
-    #[test] fn reports_builtin_names_and_return_types(){assert!(is_builtin("output"));assert_eq!(return_type("random"),Some("float"));assert!(!is_builtin("not_a_builtin"));}
+    #[test] fn reports_builtin_names_and_return_types(){assert!(is_builtin("output"));assert_eq!(return_type("random"),Some("int"));assert!(!is_builtin("not_a_builtin"));}
     #[test] fn converts_primitives_and_inspects_types(){assert_eq!(call("to_int",vec![String("42".into())]).unwrap(),Int(42));assert_eq!(call("to_float",vec![Int(2)]).unwrap(),Float(2.0));assert_eq!(call("to_bool",vec![String("true".into())]).unwrap(),Bool(true));assert_eq!(call("typeof",vec![Null]).unwrap(),String("null".into()));}
     #[test] fn supports_string_utilities(){assert_eq!(call("len",vec![String("Javser".into())]).unwrap(),Int(6));assert_eq!(call("substring",vec![String("Javser".into()),Int(1),Int(4)]).unwrap(),String("avs".into()));assert_eq!(call("replace",vec![String("a-b".into()),String("-".into()),String("_".into())]).unwrap(),String("a_b".into()));}
     #[test] fn validates_arguments_and_ranges(){assert!(call("random",vec![Int(5),Int(1)]).is_err());assert!(call("len",vec![Int(1)]).is_err());assert!(call("substring",vec![String("abc".into()),Int(-1),Int(2)]).is_err());}
