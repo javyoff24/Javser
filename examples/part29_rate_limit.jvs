@@ -1,0 +1,5 @@
+server 127.0.0.1:3000 {
+    rate_limit 5 per 60
+    get "/" => "Javser API"
+    get "/health" => json "{\"ok\":true}"
+}
