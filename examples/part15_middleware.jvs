@@ -1,0 +1,9 @@
+server 127.0.0.1:3000 {
+    middleware api_key "x-api-key" env JAVSER_API_KEY
+    middleware bearer env JAVSER_BEARER_TOKEN
+    middleware require_header "x-client" "web"
+
+    get "/" => "Javser authentication is working"
+    get "/health" => json "{\"ok\":true,\"authenticated\":true}"
+    post "/echo" => echo
+}
