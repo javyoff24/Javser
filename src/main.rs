@@ -302,6 +302,7 @@ fn print_help() {
     println!("  javser remove <name>");
     println!("  javser update");
     println!("  javser packages");
+    println!("  javser test [tests-directory | test-file.jvs]");
     println!("  javser range <start..end | start..=end>");
 }
 
@@ -325,6 +326,21 @@ fn main() {
     };
     if let Some(result) = pm_result {
         if let Err(error) = result { eprintln!("Javser package error: {error}"); process::exit(1); }
+        return;
+    }
+    if args.get(1).map(String::as_str) == Some("test") && args.len() <= 3 {
+        let test_path = args.get(2).map(std::path::PathBuf::from).unwrap_or_else(|| cwd.join("tests"));
+        match javser::testing::run_tests(&test_path) {
+            Ok(report) => {
+                for result in &report.results {
+                    if result.passed { println!("  PASS  {} ({})", result.name, result.file.display()); }
+                    else { println!("  FAIL  {} ({})", result.name, result.file.display()); if let Some(message) = &result.message { println!("        {message}"); } }
+                }
+                println!("\nJavser tests: {} passed, {} failed, {} total", report.passed(), report.failed(), report.results.len());
+                if !report.is_success() { process::exit(1); }
+            }
+            Err(error) => { eprintln!("Javser test error: {error}"); process::exit(1); }
+        }
         return;
     }
     if args.len() == 2 && (args[1] == "--help" || args[1] == "-h") {
