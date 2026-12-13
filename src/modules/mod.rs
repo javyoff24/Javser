@@ -164,7 +164,7 @@ fn parse_stdlib_import(line: &str) -> Option<&str> {
 }
 
 fn is_stdlib_module(name: &str) -> bool {
-    matches!(name, "string" | "math" | "datetime" | "collections" | "json" | "path" | "crypto" | "http")
+    matches!(name, "string" | "math" | "datetime" | "collections" | "json" | "path" | "crypto" | "http" | "database")
 }
 
 fn parse_import_path(line: &str) -> Result<&str, String> {
