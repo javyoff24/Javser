@@ -269,7 +269,7 @@ fn check_source(source: &str) -> Result<Vec<Variable>, String> {
 }
 
 fn print_help() {
-    println!("Javser 0.1.0 — experimental backend language");
+    println!("Javser {} — backend programming language", env!("CARGO_PKG_VERSION"));
     println!();
     println!("Usage:");
     println!("  javser check <file.jvs>");
@@ -334,7 +334,7 @@ fn main() {
         _ => None,
     };
     if let Some(result) = pm_result {
-        if let Err(error) = result { eprintln!("Javser package error: {error}"); process::exit(1); }
+        if let Err(error) = result { terminal::error(format!("Javser command failed: {error}")); process::exit(1); }
         return;
     }
     if args.get(1).map(String::as_str) == Some("test") && args.len() <= 3 {
