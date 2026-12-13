@@ -116,7 +116,7 @@ Run `cargo test --lib error_handling::integration_tests` to execute the Part 7.1
 
 ## Part 8 — Runtime
 
-Part 8.1 establishes `RuntimeContext` with lexical scopes; Part 8.2 adds runtime value helpers; Part 8.3 executes top-level literal `let` declarations through `javser run-vars <file.jvs>`. Expression evaluation and full `.jvs` execution remain in development. See `docs/parts/part-08-runtime.md`.
+Part 8.1 establishes `RuntimeContext` with lexical scopes; Part 8.2 adds runtime value helpers; Part 8.3 executes top-level literal `let` declarations; Part 8.4 executes conditional branches; Part 8.5 executes loops and assignments in loop bodies; Part 8.6 connects the Part 2 expression evaluator to runtime variables through `evaluate_runtime_expression`. See `docs/parts/part-08-runtime.md` for supported values and current boundaries.
 
 ## Current scope
 
