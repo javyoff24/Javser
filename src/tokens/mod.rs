@@ -11,8 +11,8 @@ mod tests {
 
     fn span() -> SourceSpan {
         SourceSpan::new(
-            SourcePosition::new(1, 1),
-            SourcePosition::new(1, 4),
+            SourcePosition { line: 1, column: 1 },
+            SourcePosition { line: 1, column: 4 },
         )
     }
 
