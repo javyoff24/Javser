@@ -12,11 +12,12 @@ fn main() {
 }`;
 
 window.javserEditorReady = (async () => {
-  const [{EditorView, keymap, lineNumbers, highlightActiveLine, drawSelection, highlightActiveLineGutter}, {EditorState}, {defaultKeymap, history, historyKeymap, indentWithTab}, {StreamLanguage}] = await Promise.all([
+  const [{EditorView, keymap, lineNumbers, highlightActiveLine, drawSelection, highlightActiveLineGutter}, {EditorState}, {defaultKeymap, history, historyKeymap, indentWithTab}, {StreamLanguage, HighlightStyle, syntaxHighlighting}, {tags}] = await Promise.all([
     import("https://esm.sh/@codemirror/view@6.36.5"),
     import("https://esm.sh/@codemirror/state@6.5.2"),
     import("https://esm.sh/@codemirror/commands@6.8.1"),
-    import("https://esm.sh/@codemirror/language@6.11.3")
+    import("https://esm.sh/@codemirror/language@6.11.3"),
+    import("https://esm.sh/@lezer/highlight@1.2.1")
   ]);
 
   const javserLanguage = StreamLanguage.define({
@@ -49,16 +50,16 @@ window.javserEditorReady = (async () => {
     ".cm-tooltip": {backgroundColor:"#101b2a", color:"#d5e0ed", border:"1px solid #2a3a50"}
   }, {dark:true});
 
-  const syntax = EditorView.theme({
-    ".tok-keyword": {color:"#c792ea"},
-    ".tok-typeName": {color:"#82aaff"},
-    ".tok-string": {color:"#c3e88d"},
-    ".tok-number": {color:"#f78c6c"},
-    ".tok-bool": {color:"#ff9cac"},
-    ".tok-comment": {color:"#63758b", fontStyle:"italic"},
-    ".tok-function": {color:"#82d9ee"},
-    ".tok-operator": {color:"#89ddff"}
-  }, {dark:true});
+  const javserHighlight = HighlightStyle.define([
+    {tag:tags.keyword,color:"#c792ea"},
+    {tag:tags.typeName,color:"#82aaff"},
+    {tag:tags.string,color:"#c3e88d"},
+    {tag:tags.number,color:"#f78c6c"},
+    {tag:tags.bool,color:"#ff9cac"},
+    {tag:tags.comment,color:"#63758b",fontStyle:"italic"},
+    {tag:tags.function,color:"#82d9ee"},
+    {tag:tags.operator,color:"#89ddff"}
+  ]);
 
   const host = document.querySelector("#code-editor-host");
   const fallback = document.querySelector("#code-editor");
@@ -73,7 +74,7 @@ window.javserEditorReady = (async () => {
       drawSelection(),
       history(),
       javserLanguage,
-      syntax,
+      syntaxHighlighting(javserHighlight),
       theme,
       keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
       EditorView.updateListener.of(update => {
