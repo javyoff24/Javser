@@ -107,7 +107,7 @@ Part 6 is complete as a Rust-side data-structures library milestone. This does n
 
 ## Part 7 — Error Handling
 
-Part 7.1 introduces the shared structured error foundation for Javser's Rust library: `JavserError`, source locations, diagnostic notes, and the `JavserResult<T>` alias. This is the base for later error categories and source-level `try` / `catch` / `throw` / `finally` support.
+Part 7.1 introduces `JavserError`, source locations, diagnostic notes, and `JavserResult<T>`. Part 7.2 adds categorized errors through `ErrorKind`, including stable diagnostic codes for syntax, type, runtime, name, import, I/O, and validation failures, plus custom categories.
 
 The current API is Rust-side only. The proposed syntax in `examples/part7_errors.jvs` is documentation and is not parsed or executed by the .jvs parser yet.
 
