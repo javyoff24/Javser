@@ -93,6 +93,8 @@ impl BlockParser<'_> {
 
         let start = first.span.start.column;
         let end_brace = significant.last().unwrap().span.start.column;
+        // Consume the header before recursively parsing its body.
+        self.current += 1;
         let kind = match first.kind {
             TokenKind::If => self.parse_if(line, line_number, &significant)?,
             TokenKind::While => {
