@@ -108,7 +108,7 @@ fn line_at(chars: &[char], index: usize) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::part7::ErrorKind;
+    use crate::error_handling::ErrorKind;
 
     #[test]
     fn validates_string_throw() {
