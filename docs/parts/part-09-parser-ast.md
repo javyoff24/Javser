@@ -190,3 +190,21 @@ Added two public AST utilities:
 Validation errors carry a stable diagnostic code, message, and original source span. Public exports are available from `javser::ast`.
 
 Run focused checks: `cargo test --lib ast::validate` and `cargo test --lib ast::format`.
+
+
+## Part 9.10 — AST runtime integration
+
+Added `runtime::execute_parsed_program(source, filename, context)` and the `run-ast` CLI command.
+
+Pipeline:
+
+1. `parse_blocks` converts source into a `Program`.
+2. `validate_program` checks AST structural invariants before execution.
+3. `format_program` renders canonical source from the validated AST.
+4. The existing runtime engine executes that canonical representation.
+
+Parser and validation errors include the filename and source line/column. Tests cover successful AST-backed execution, rejection of invalid AST structure before execution, and parser diagnostic context.
+
+This milestone establishes the AST as the front-end entry point, while retaining the existing runtime execution adapter. It does not yet implement direct AST-node evaluation; that migration and broader runtime syntax support are later work.
+
+Run `cargo test --lib runtime::ast_runtime` and `cargo run -- run-ast examples/part9_ast_runtime.jvs`.
