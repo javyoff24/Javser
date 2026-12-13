@@ -28,6 +28,44 @@ fn to_javser(value: serde_json::Value) -> JavserValue {
 
 pub(super) fn call(name: &str, args: Vec<JavserValue>) -> crate::error_handling::JavserResult<JavserValue> {
     use JavserValue::*;
+    if matches!(name, "http.status"|"http.body"|"http.json"|"http.header") {
+        let expected = if name == "http.header" { 2 } else { 1 };
+        if args.len() != expected {
+            return Err(JavserError::runtime(format!("{name}() expects {expected} argument(s)")));
+        }
+        let Object(response) = &args[0] else {
+            return Err(JavserError::type_error(format!("{name}() first argument must be an HTTP response object")));
+        };
+        return match name {
+            "http.status" => match response.get("status") {
+                Some(value @ Int(_)) => Ok(value.clone()),
+                _ => Err(JavserError::runtime("HTTP response has no status")),
+            },
+            "http.body" => match response.get("body") {
+                Some(value @ String(_)) => Ok(value.clone()),
+                _ => Err(JavserError::runtime("HTTP response has no body")),
+            },
+            "http.json" => match response.get("json") {
+                Some(value @ (Object(_) | Array(_) | String(_) | Int(_) | Float(_) | Bool(_) | Null)) => {
+                    if matches!(value, Null) { Err(JavserError::runtime("HTTP response body is not valid JSON")) }
+                    else { Ok(value.clone()) }
+                }
+                _ => Err(JavserError::runtime("HTTP response has no parsed JSON")),
+            },
+            "http.header" => {
+                let String(header_name) = &args[1] else { return Err(JavserError::type_error("http.header() name must be string")); };
+                match response.get("headers") {
+                    Some(Object(headers)) => match headers.get(&header_name.to_ascii_lowercase()) {
+                        Some(value @ String(_)) => Ok(value.clone()),
+                        _ => Ok(Null),
+                    },
+                    _ => Ok(Null),
+                }
+            }
+            _ => unreachable!(),
+        };
+    }
+
     let (method, url, body, content_type) = match name {
         "http.get" => {
             if args.len() != 1 { return Err(JavserError::runtime("http.get() expects 1 argument: url")); }
