@@ -1,0 +1,199 @@
+use crate::ast::{BinaryOperator, Expression, ExpressionKind, Literal, SourceSpan, UnaryOperator};
+use crate::lexer::{lex, LexError};
+use crate::tokens::{Token, TokenKind};
+
+/// A syntax error produced while parsing an expression.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ParseError {
+    pub message: String,
+    pub span: SourceSpan,
+}
+
+impl std::fmt::Display for ParseError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} at {}:{}", self.message, self.span.start.line, self.span.start.column)
+    }
+}
+
+impl std::error::Error for ParseError {}
+
+impl From<LexError> for ParseError {
+    fn from(error: LexError) -> Self {
+        Self { message: error.message, span: error.span }
+    }
+}
+
+/// Parses exactly one expression from source text.
+pub fn parse_expression(source: &str) -> Result<Expression, Vec<ParseError>> {
+    let tokens = lex(source).map_err(|errors| errors.into_iter().map(ParseError::from).collect())?;
+    Parser::new(tokens).parse()
+}
+
+struct Parser {
+    tokens: Vec<Token>,
+    current: usize,
+}
+
+impl Parser {
+    fn new(tokens: Vec<Token>) -> Self { Self { tokens, current: 0 } }
+
+    fn parse(mut self) -> Result<Expression, Vec<ParseError>> {
+        while self.matches(TokenKind::Newline) {}
+        let expression = self.parse_precedence(1)?;
+        while self.matches(TokenKind::Newline) {}
+        if !self.check(TokenKind::Eof) {
+            return Err(vec![self.error_here(format!("Unexpected token '{}'", self.peek().kind.as_str()))]);
+        }
+        Ok(expression)
+    }
+
+    // Precedence climbing: or < and < equality < comparison < additive < multiplicative.
+    fn parse_precedence(&mut self, min_precedence: u8) -> Result<Expression, Vec<ParseError>> {
+        let mut left = self.parse_unary()?;
+        loop {
+            let Some((precedence, operator)) = binary_operator(self.peek().kind) else { break };
+            if precedence < min_precedence { break; }
+            let operator_token = self.advance().clone();
+            let right = self.parse_precedence(precedence + 1)?;
+            let span = SourceSpan::new(left.span.start, right.span.end);
+            let _ = operator_token;
+            left = Expression::new(ExpressionKind::Binary {
+                left: Box::new(left),
+                operator,
+                right: Box::new(right),
+            }, span);
+        }
+        Ok(left)
+    }
+
+    fn parse_unary(&mut self) -> Result<Expression, Vec<ParseError>> {
+        if self.matches(TokenKind::Minus) || self.matches(TokenKind::Not) {
+            let token = self.previous().clone();
+            let operator = if token.kind == TokenKind::Minus { UnaryOperator::Negate } else { UnaryOperator::Not };
+            let operand = self.parse_unary()?;
+            let span = SourceSpan::new(token.span.start, operand.span.end);
+            return Ok(Expression::new(ExpressionKind::Unary { operator, operand: Box::new(operand) }, span));
+        }
+        self.parse_primary()
+    }
+
+    fn parse_primary(&mut self) -> Result<Expression, Vec<ParseError>> {
+        let token = self.advance().clone();
+        let kind = match token.kind {
+            TokenKind::Integer => {
+                let value = token.lexeme.parse::<i64>().map_err(|_| vec![ParseError {
+                    message: "Integer literal is outside the supported range".into(), span: token.span,
+                }])?;
+                ExpressionKind::Literal(Literal::Int(value))
+            }
+            TokenKind::Float => {
+                let value = token.lexeme.parse::<f64>().map_err(|_| vec![ParseError {
+                    message: "Invalid float literal".into(), span: token.span,
+                }])?;
+                ExpressionKind::Literal(Literal::Float(value))
+            }
+            TokenKind::String => ExpressionKind::Literal(Literal::String(token.lexeme)),
+            TokenKind::True => ExpressionKind::Literal(Literal::Bool(true)),
+            TokenKind::False => ExpressionKind::Literal(Literal::Bool(false)),
+            TokenKind::Null => ExpressionKind::Literal(Literal::Null),
+            TokenKind::Identifier => ExpressionKind::Identifier(token.lexeme),
+            TokenKind::LeftParen => {
+                let expression = self.parse_precedence(1)?;
+                if !self.matches(TokenKind::RightParen) {
+                    return Err(vec![self.error_here("Expected ')' after expression".into())]);
+                }
+                let end = self.previous().span.end;
+                return Ok(Expression::new(ExpressionKind::Group(Box::new(expression)), SourceSpan::new(token.span.start, end)));
+            }
+            TokenKind::Eof => return Err(vec![ParseError {
+                message: "Expected an expression, found end of file".into(), span: token.span,
+            }]),
+            _ => return Err(vec![ParseError {
+                message: format!("Expected an expression, found '{}'", token.kind.as_str()), span: token.span,
+            }]),
+        };
+        Ok(Expression::new(kind, token.span))
+    }
+
+    fn peek(&self) -> &Token { &self.tokens[self.current] }
+    fn previous(&self) -> &Token { &self.tokens[self.current - 1] }
+    fn check(&self, kind: TokenKind) -> bool { self.peek().kind == kind }
+    fn matches(&mut self, kind: TokenKind) -> bool {
+        if self.check(kind) { self.advance(); true } else { false }
+    }
+    fn advance(&mut self) -> &Token {
+        if !self.check(TokenKind::Eof) { self.current += 1; }
+        &self.tokens[self.current - 1]
+    }
+    fn error_here(&self, message: String) -> ParseError {
+        ParseError { message, span: self.peek().span }
+    }
+}
+
+fn binary_operator(kind: TokenKind) -> Option<(u8, BinaryOperator)> {
+    Some(match kind {
+        TokenKind::Or => (1, BinaryOperator::Or),
+        TokenKind::And => (2, BinaryOperator::And),
+        TokenKind::EqualEqual => (3, BinaryOperator::Equal),
+        TokenKind::BangEqual => (3, BinaryOperator::NotEqual),
+        TokenKind::Greater => (4, BinaryOperator::Greater),
+        TokenKind::GreaterEqual => (4, BinaryOperator::GreaterEqual),
+        TokenKind::Less => (4, BinaryOperator::Less),
+        TokenKind::LessEqual => (4, BinaryOperator::LessEqual),
+        TokenKind::Plus => (5, BinaryOperator::Add),
+        TokenKind::Minus => (5, BinaryOperator::Subtract),
+        TokenKind::Star => (6, BinaryOperator::Multiply),
+        TokenKind::Slash => (6, BinaryOperator::Divide),
+        TokenKind::Percent => (6, BinaryOperator::Remainder),
+        _ => return None,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_expression;
+    use crate::ast::{BinaryOperator as B, ExpressionKind as E, Literal, UnaryOperator};
+
+    #[test]
+    fn multiplication_has_higher_precedence_than_addition() {
+        let ast = parse_expression("10 + 5 * 2").unwrap();
+        let E::Binary { left, operator: B::Add, right } = ast.kind else { panic!("expected addition") };
+        assert_eq!(left.kind, E::Literal(Literal::Int(10)));
+        assert!(matches!(right.kind, E::Binary { operator: B::Multiply, .. }));
+    }
+
+    #[test]
+    fn parentheses_override_precedence() {
+        let ast = parse_expression("(10 + 5) * 2").unwrap();
+        let E::Binary { left, operator: B::Multiply, .. } = ast.kind else { panic!("expected multiplication") };
+        assert!(matches!(left.kind, E::Group(_)));
+    }
+
+    #[test]
+    fn parses_logical_and_comparison_precedence() {
+        let ast = parse_expression("age >= 18 and active or not blocked").unwrap();
+        let E::Binary { operator: B::Or, left, .. } = ast.kind else { panic!("expected or") };
+        assert!(matches!(left.kind, E::Binary { operator: B::And, .. }));
+    }
+
+    #[test]
+    fn parses_literals_and_unary_operators() {
+        assert!(matches!(parse_expression("-12").unwrap().kind, E::Unary { operator: UnaryOperator::Negate, .. }));
+        assert_eq!(parse_expression("true").unwrap().kind, E::Literal(Literal::Bool(true)));
+        assert_eq!(parse_expression("\"hi\"").unwrap().kind, E::Literal(Literal::String("hi".into())));
+    }
+
+    #[test]
+    fn rejects_missing_operands_and_trailing_tokens() {
+        assert!(parse_expression("1 +").is_err());
+        assert!(parse_expression("1 2").is_err());
+        assert!(parse_expression("(1 + 2").is_err());
+    }
+
+    #[test]
+    fn preserves_source_spans() {
+        let ast = parse_expression("10 + 2").unwrap();
+        assert_eq!(ast.span.start.column, 1);
+        assert_eq!(ast.span.end.column, 7);
+    }
+}
