@@ -1,43 +1,56 @@
 # Part 18 — Standard Library
 
-Part 18 adds reusable standard-library modules to the Javser Rust API.
+Javser source programs can import built-in standard-library modules by name. Imports are declarations and do not load files from disk.
 
-## Modules
+## Source syntax
 
-| Module | Useful APIs |
-|---|---|
-| `string` | Unicode-aware length/reverse/capitalize, words, repeat, padding |
-| `math` | clamp, lerp, checked factorial, gcd/lcm, primality, mean |
-| `datetime` | Unix seconds/milliseconds and UTC ISO-8601 formatting |
-| `collections` | unique, one-level flatten, chunk, zip, partition |
-| `json` | parse, compact/pretty stringify, validity check |
-| `path` | join, normalize, extension, filename, parent, absolute check |
-| `crypto` | SHA-256, SHA-512, OS-backed secure random bytes |
-| `http` | async GET and JSON POST, status/body/content-type |
+```javser
+import string
+import math
+import json
+import crypto
+import datetime
+import path
 
-## Rust example
-
-```rust
-use javser::stdlib::{crypto, datetime, math, string};
-
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    println!("{}", string::capitalize("javser"));
-    println!("{}", math::factorial(6)?);
-    println!("{}", datetime::format_utc(0));
-    println!("{}", crypto::sha256("hello"));
-    Ok(())
+fn main() -> string {
+    let title: string = string.capitalize("javser")
+    let root: float = math.sqrt(81)
+    let encoded: string = json.stringify(42)
+    let digest: string = crypto.sha256("hello")
+    output(title)
+    output(root)
+    output(encoded)
+    output(digest)
+    return datetime.now()
 }
 ```
+
+Run it with `javser run your_file.jvs` (or the project's source runner).
+
+## Available source-level calls
+
+| Module | Functions |
+|---|---|
+| `string` | `upper`, `lower`, `trim`, `reverse`, `capitalize`, `length`, `repeat`, `words` |
+| `math` | `sqrt`, `pow`, `clamp`, `factorial`, `gcd`, `lcm`, `is_prime`, `round`, `floor`, `ceil` |
+| `datetime` | `now`, `unix` |
+| `json` | `stringify`, `stringify_pretty`, `is_valid` |
+| `path` | `extension`, `file_name`, `parent` |
+| `crypto` | `sha256`, `sha512` |
+| `collections` | Rust API only for now |
+| `http` | Rust async API only for now |
+
+Dotted calls are parsed as namespaced function calls and checked by the static type checker. Standard-library functions execute through the AST interpreter. Invalid argument counts and types return runtime errors.
+
+## Rust API
+
+The full Rust API also provides Unicode string helpers, collection algorithms, UTC formatting, JSON parse/serialization, path utilities, secure OS random bytes, and an async HTTP client. See `examples/part18_standard_library.rs`.
+
+The HTTP client remains async and is currently used from Rust with Tokio; it is not synchronously callable from a regular `.jvs` function. `json.parse`, collection operations, and secure random bytes are Rust API features pending source-language value construction and async integration.
 
 ## Run checks
 
 ```sh
-cargo test --lib stdlib
+cargo test
 cargo run --example part18_standard_library
 ```
-
-The HTTP example only performs a network request when `JAVSER_EXAMPLE_HTTP_URL` is set.
-
-## Current boundary
-
-These modules are available to Rust host integrations and examples. The Javser source parser and AST interpreter do not yet support namespaced calls such as `string.capitalize(...)` or `http.get(...)`, and no automatic `import stdlib` syntax is provided yet. Part 19 can build the package/module integration needed to expose selected library functions to `.jvs` code.
