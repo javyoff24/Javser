@@ -26,3 +26,5 @@ pub mod http_client;
 pub mod security;
 
 pub mod logging;
+
+pub mod config;
