@@ -1,40 +1,21 @@
 # Javser for Windows
+Download JavserSetup.exe from https://github.com/javyoff24/Javser/releases and run it. Installation is per-user and does not require administrator rights. The wizard configures PATH, .jv/.jvs file associations, and optional daily automatic updates.
 
-The Windows installer is built by GitHub Actions from the Rust release binary.
-
-## Build locally
-
-1. Install the stable Rust toolchain.
-2. Install Inno Setup 6.
-3. Build the 64-bit Windows executable:
-
-   ```powershell
-   cargo build --release
-   ```
-
-4. Copy `target\release\javser.exe` to `installer\dist\javser.exe`.
-5. Compile the installer:
-
-   ```powershell
-   & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=0.1.0 installer\javser.iss
-   ```
-
-The output is `installer\output\JavserSetup.exe`.
-
-## Installer behavior
-
-- Installs per-user into `%LOCALAPPDATA%\Programs\Javser`; administrator rights are not required.
-- Optionally adds the install directory to the current user's PATH.
-- Optionally associates both `.jv` and the legacy `.jvs` extension with Javser.
-- Removes its PATH entry during uninstall.
-- Builds an x64 Windows installer.
-
-## Use after installation
-
+## CLI
 ```powershell
 javser --version
 javser run hello.jv
 javser check-types hello.jv
+javser update --check
+javser update --yes
+javser packages update
 ```
 
-The `.jv` and `.jvs` extensions are both accepted as source-file names. The CLI runs the same interpreter for either extension.
+## Update security
+The updater reads the latest stable GitHub Release, compares semantic versions, downloads the Windows runtime over HTTPS, and verifies its SHA-256 checksum before staging it. On Windows, a PowerShell helper replaces javser.exe only after the running CLI exits. The installer can create a daily scheduled task. A failed checksum prevents replacement.
+
+## Build locally
+1. Install stable Rust and Inno Setup 6.
+2. Run cargo build --release.
+3. Copy target\release\javser.exe to installer\dist\javser.exe.
+4. Run ISCC.exe /DAppVersion=0.1.0 installer\javser.iss.
