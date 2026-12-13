@@ -62,3 +62,20 @@ The new `src/tokens/` module provides the shared token representation used by th
 Part 9.2 defines token data only. It does not scan source text; that is Part 9.3.
 
 Run: `cargo test --lib tokens` and `cargo test --all-targets`.
+
+
+## Part 9.3 — Lexer
+
+Implemented `src/lexer/` with a public `lex(source)` function returning tokens or a collection of location-aware `LexError` values.
+
+- Scans identifiers and all reserved words defined by the token model.
+- Scans integer and decimal float literals; unary minus remains its own operator token.
+- Scans quoted strings and decodes common escapes.
+- Uses longest-match scanning for compound operators and comparisons.
+- Preserves newlines, one-based line/column positions, and an explicit EOF token.
+- Skips `//` line comments while retaining the newline after the comment.
+- Reports unexpected characters and unterminated strings.
+
+This stage tokenizes source only; grammar parsing follows in Part 9.4 and 9.5.
+
+Run: `cargo test --lib lexer`.
