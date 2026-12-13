@@ -1,0 +1,5 @@
+fn main() -> int {
+    let message = "Hello from Javser!"
+    output(message)
+    return 0
+}
