@@ -427,7 +427,10 @@ mod tests {
 
     #[test]
     fn parses_rate_limit_declaration() {
-        let config = parse_server("server 127.0.0.1:3000 {\n rate_limit 50 per 60\n get \\\"/\\\" => \\\"ok\\\"\n}").unwrap();
+        let config = parse_server(r#"server 127.0.0.1:3000 {
+ rate_limit 50 per 60
+ get "/" => "ok"
+}"#).unwrap();
         let limit = config.rate_limit.unwrap();
         assert_eq!(limit.max_requests, 50);
         assert_eq!(limit.window, Duration::from_secs(60));
@@ -435,8 +438,14 @@ mod tests {
 
     #[test]
     fn rejects_invalid_rate_limit_declarations() {
-        assert!(parse_server("server 127.0.0.1:3000 {\n rate_limit 0 per 60\n get \\\"/\\\" => \\\"ok\\\"\n}").is_err());
-        assert!(parse_server("server 127.0.0.1:3000 {\n rate_limit 10 every 60\n get \\\"/\\\" => \\\"ok\\\"\n}").is_err());
+        assert!(parse_server(r#"server 127.0.0.1:3000 {
+ rate_limit 0 per 60
+ get "/" => "ok"
+}"#).is_err());
+        assert!(parse_server(r#"server 127.0.0.1:3000 {
+ rate_limit 10 every 60
+ get "/" => "ok"
+}"#).is_err());
     }
 
     #[test]
