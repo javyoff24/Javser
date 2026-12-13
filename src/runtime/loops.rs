@@ -199,7 +199,7 @@ fn parse_if_chain<'a>(
     Ok((branches, cursor))
 }
 
-fn header_condition(line: &str, keyword: &str) -> Option<&str> {
+fn header_condition<'a>(line: &'a str, keyword: &str) -> Option<&'a str> {
     let rest = line.strip_prefix(keyword)?.trim_start();
     let brace = rest.rfind('{')?;
     if !rest[brace + 1..].trim().is_empty() { return None; }
