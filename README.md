@@ -411,3 +411,8 @@ Part 18 adds reusable standard-library modules under `javser::stdlib`: Unicode s
 
 
 Part 18 source-level standard library calls are available through `import string`, `import math`, `import json`, `import crypto`, `import datetime`, and `import path`; run these programs with `javser run-ast <file.jvs>`. See [`examples/part18_stdlib.jvs`](examples/part18_stdlib.jvs).
+
+
+## Part 19 — Package Manager
+
+Part 19 adds `javser init`, local and registry `javser install`, `javser remove`, `javser update`, and `javser packages`. Projects use `javser.toml` and a committed `javser.lock`. Local packages are copied into the project; remote packages require an explicitly configured HTTPS registry and are checksum-verified. No public registry is assumed or bundled. See [Part 19 documentation](docs/parts/part-19-package-manager.md).
