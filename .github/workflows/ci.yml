@@ -50,5 +50,9 @@ jobs:
         run: cargo test --lib runtime::function_body
       - name: Run Part 8.9 runtime exception tests
         run: cargo test --lib runtime::exceptions
+      - name: Run Part 8.10 program runner tests
+        run: cargo test --lib runtime::program
+      - name: Execute Part 8.10 integrated runtime example
+        run: cargo run --quiet -- run examples/part8_runtime.jvs
       - name: Build release binary
         run: cargo build --release
