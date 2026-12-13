@@ -39,7 +39,9 @@ cargo run -- eval "10 + 5 * 2"
 cargo run -- condition "18 >= 18 and true"
 cargo run -- validate-flow examples/part3_conditions.jvs
 cargo run -- validate-loops examples/part4_loops.jvs
-cargo run -- validate-all-functions examples/part5_functions.jvs\ncargo run -- run-vars examples/part8_variables.jvs\ncargo run -- run-if examples/part8_conditionals.jvs
+cargo run -- validate-all-functions examples/part5_functions.jvs
+cargo run -- run-vars examples/part8_variables.jvs
+cargo run -- run-if examples/part8_conditionals.jvs
 ```
 
 ## Part 3 — Conditions
