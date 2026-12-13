@@ -285,3 +285,20 @@ let result = interpreter.execute_source(source)?;
 ```
 
 See [the direct AST interpreter guide](docs/parts/part-10-direct-ast-interpreter.md) for supported constructs, runtime behavior, API details, and current boundaries. Collection literals, indexing/member expressions, built-in I/O, imports, async tasks, and backend/database APIs are not yet part of the AST interpreter.
+
+
+## Part 11 — Static Type System
+
+Part 11 adds a static AST type checker and a public type model. The checker infers variable types, validates explicit annotations, assignments, function defaults and arguments, return values, arithmetic/logical operators, conditions, and loop ranges. It tracks lexical scopes and resolves function overloads before execution.
+
+Primitive types are `string`, `int`, `float`, `bool`, `null`, and `any`. Integer-to-float widening is allowed; implicit narrowing is rejected. The Rust type API also models nullable, union, array, list, map, and object types. Collection literal syntax and collection execution remain outside the current AST interpreter.
+
+The AST interpreter runs type checking before executing a parsed program. Use:
+
+```sh
+cargo run -- check-types examples/part11_types.jvs
+cargo run -- run-ast examples/part11_types.jvs
+cargo test --lib type_system
+```
+
+See [Part 11 — Static Type System](docs/parts/part-11-type-system.md) for the type rules, diagnostic codes, and current boundaries.
