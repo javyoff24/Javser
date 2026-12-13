@@ -45,7 +45,9 @@ After installation, open PowerShell or Command Prompt. Javser includes a colored
 
 ```powershell
 javser --version
-javser run hello.jv\njavser update --check\njavser update --yes
+javser run hello.jv
+javser update --check
+javser update --yes
 ```
 
 A starter program is available at [examples/hello.jv](examples/hello.jv).
@@ -162,7 +164,7 @@ Issues, bug reports, ideas, and pull requests are welcome.
 
 ## Release
 
-The current release is **[Javser v0.1.1](https://github.com/javyoff24/Javser/releases/tag/v0.1.0)**.
+The current release is **[Javser v0.1.1](https://github.com/javyoff24/Javser/releases/tag/v0.1.1)**.
 
 ## License
 
