@@ -81,7 +81,7 @@ pub fn call(name: &str, args: Vec<JavserValue>) -> JavserResult<JavserValue> {
         "round"|"floor"|"ceil" => { arity(name,&args,1,1)?; let v=number(name,&args[0],0)?; let n=match name {"round"=>v.round(),"floor"=>v.floor(),_=>v.ceil()}; if !n.is_finite() || n<i64::MIN as f64 || n>i64::MAX as f64 {return Err(JavserError::runtime("numeric result is outside int range"));} Ok(Int(n as i64)) }
         "random" => { arity(name,&args,2,2)?; let a=integer(name,&args[0],0)?; let b=integer(name,&args[1],1)?; if a>b{return Err(JavserError::runtime("random() minimum cannot exceed maximum"));} let mut x=RANDOM_STATE.fetch_add(0x9e3779b97f4a7c15,Ordering::Relaxed) ^ SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos() as u64; x^=x>>12;x^=x<<25;x^=x>>27; let span=(b as i128-a as i128+1) as u128; Ok(Int((a as i128+(x as u128%span) as i128) as i64)) }
         "read_file" => { arity(name,&args,1,1)?; Ok(String(fs::read_to_string(string(name,&args[0],0)?).map_err(io_error)?)) }
-        "write_file"|"append_file" => { arity(name,&args,2,2)?; let path=string(name,&args[0],0)?; let data=string(name,&args[1],1)?; if name=="write_file"{fs::write(path,data)}else{use std::io::Write;let mut f=fs::OpenOptions::new().create(true).append(true).open(path)?;f.write_all(data.as_bytes())}.map_err(io_error)?; Ok(null()) }
+        "write_file"|"append_file" => { arity(name,&args,2,2)?; let path=string(name,&args[0],0)?; let data=string(name,&args[1],1)?; if name=="write_file"{fs::write(path,data)}else{use std::io::Write;let mut f=fs::OpenOptions::new().create(true).append(true).open(path).map_err(io_error)?;f.write_all(data.as_bytes())}.map_err(io_error)?; Ok(null()) }
         "file_exists" => { arity(name,&args,1,1)?; Ok(Bool(Path::new(string(name,&args[0],0)?).is_file())) }
         "delete_file" => { arity(name,&args,1,1)?; fs::remove_file(string(name,&args[0],0)?).map_err(io_error)?; Ok(null()) }
         "get_env" => { arity(name,&args,1,1)?; let key=string(name,&args[0],0)?; Ok(String(std::env::var(key).unwrap_or_default())) }
@@ -94,6 +94,7 @@ fn io_error(error: io::Error) -> JavserError { JavserError::with_kind(crate::err
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::data_structures::JavserValue::*;
     #[test] fn reports_builtin_names_and_return_types(){assert!(is_builtin("output"));assert_eq!(return_type("random"),Some("float"));assert!(!is_builtin("not_a_builtin"));}
     #[test] fn converts_primitives_and_inspects_types(){assert_eq!(call("to_int",vec![String("42".into())]).unwrap(),Int(42));assert_eq!(call("to_float",vec![Int(2)]).unwrap(),Float(2.0));assert_eq!(call("to_bool",vec![String("true".into())]).unwrap(),Bool(true));assert_eq!(call("typeof",vec![Null]).unwrap(),String("null".into()));}
     #[test] fn supports_string_utilities(){assert_eq!(call("len",vec![String("Javser".into())]).unwrap(),Int(6));assert_eq!(call("substring",vec![String("Javser".into()),Int(1),Int(4)]).unwrap(),String("avs".into()));assert_eq!(call("replace",vec![String("a-b".into()),String("-".into()),String("_".into())]).unwrap(),String("a_b".into()));}
