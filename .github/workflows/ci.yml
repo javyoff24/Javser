@@ -164,5 +164,9 @@ jobs:
         run: cargo test --lib backend::websocket
       - name: Build Part 25 WebSocket echo server example
         run: cargo build --example part25_websocket
+      - name: Run Part 27 logging and metrics tests
+        run: cargo test --lib logging
+      - name: Build and run Part 27 example
+        run: cargo run --quiet --example part27_logging
       - name: Build release binary
         run: cargo build --release
