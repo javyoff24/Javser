@@ -230,3 +230,26 @@ Run:
 cargo test --lib runtime::function_body
 cargo test --lib runtime
 ```
+
+
+## Part 8.9 — Runtime exception handling
+
+Part 8.9 adds reusable runtime semantics for `throw`, typed `catch` matching, custom diagnostic codes, and guaranteed `finally` execution.
+
+Public Rust APIs:
+
+- `execute_throw(expression, context)` throws a quoted string or a string-valued variable as a structured RuntimeError (`E003`). Non-string values produce TypeError (`E002`).
+- `CatchMatcher::Any`, `Kind`, `Code`, and `Custom` select which errors a handler catches.
+- `execute_try_catch(try_block, matcher, catch_block, finally_block)` runs the matching catch handler and always invokes finally, including when an error remains uncaught.
+- `custom_runtime_error(name, message, registry)` creates a custom error and applies its registered `E100–E998` code.
+
+If the finally closure itself fails, that cleanup error takes precedence over the pending success or earlier error. This rule is explicit and covered by tests.
+
+Current boundary: these are runtime Rust APIs. Source-level `.jvs` `try/catch/throw/finally` blocks are still not executed by the function-body parser, and catch variables are passed as structured errors to the Rust catch closure rather than bound in a `.jvs` scope. End-to-end source execution is reserved for Part 8.10.
+
+Run:
+
+```sh
+cargo test --lib runtime::exceptions
+cargo test --lib runtime
+```
