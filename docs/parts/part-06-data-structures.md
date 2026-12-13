@@ -131,4 +131,16 @@ The validation module provides reusable checks for values before application cod
 
 Object schemas validate one level of fields. Nested objects can be checked by applying another schema to the nested value. These validation functions are Rust library APIs; the proposed syntax in `examples/part6_validation.jvs` is documentation only and is not yet parsed or executed by the language runtime.
 
-Run the complete suite with `cargo test`.
+## Part 6.10: Integration and completion
+
+The cross-module integration tests exercise combinations of the public APIs rather than testing each module in isolation:
+
+- Validate object fields, read and update nested paths, then serialize and parse the complete object.
+- Validate collection element types, sort values, calculate sum and average, run predicates, slice, and fold.
+- Verify that object and map distinctions behave as expected in memory and normalize to objects after JSON parsing.
+- Iterate lists and apply filtering and reversing while preserving order and collection kind.
+- Combine indexed mutation, removal, clearing, and validation, including safe failure on invalid indexes.
+
+Run the complete suite with `cargo test --all-targets`, or only the integration tests with `cargo test --lib part6::integration_tests`.
+
+Part 6 is complete as a Rust-side data-structures library milestone. Collection syntax in the .jvs examples remains documentation only; the source parser/runtime does not yet parse or execute these collection expressions. Runtime integration is a separate future compiler milestone.
