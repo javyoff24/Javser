@@ -1,4 +1,5 @@
 use std::{collections::HashMap, env, fs, process};
+use javser::{ast, parser};
 
 mod operators;
 mod conditions;
@@ -267,7 +268,8 @@ fn print_help() {
     println!();
     println!("Usage:");
     println!("  javser check <file.jvs>");
-    println!("  javser run <file.jvs>");\n    println!("  javser run-ast <file.jvs>");
+    println!("  javser run <file.jvs>");
+    println!("  javser run-ast <file.jvs>");
     println!("  javser run-vars <file.jvs>");
     println!("  javser run-if <file.jvs>");
     println!("  javser run-loops <file.jvs>");
