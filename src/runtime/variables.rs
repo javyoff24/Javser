@@ -21,9 +21,7 @@ pub fn execute_variable_declarations(source: &str, context: &mut RuntimeContext)
         }
 
         let initializer = initializer.trim();
-        let (explicit_type, literal) = if let Some((type_name, value)) = initializer.split_once('=') {
-            (Some(type_name.trim()), value.trim())
-        } else { (None, initializer) };
+        let (explicit_type, literal) = split_type_and_value(initializer);
         if literal.is_empty() { return Err(syntax_at("Expected a literal value after ':'", line_number)); }
 
         let value = parse_literal(literal).map_err(|message| {
@@ -68,6 +66,22 @@ fn strip_comment(line: &str) -> &str {
         else if ch == '/' && line[index..].starts_with("//") { return &line[..index]; }
     }
     line
+}
+
+fn split_type_and_value(initializer: &str) -> (Option<&str>, &str) {
+    let mut in_string = false;
+    let mut escaped = false;
+    for (index, ch) in initializer.char_indices() {
+        if in_string {
+            if escaped { escaped = false; }
+            else if ch == '\\\\' { escaped = true; }
+            else if ch == '"' { in_string = false; }
+        } else if ch == '"' { in_string = true; }
+        else if ch == '=' {
+            return (Some(initializer[..index].trim()), initializer[index + 1..].trim());
+        }
+    }
+    (None, initializer)
 }
 
 fn parse_literal(source: &str) -> Result<JavserValue, String> {
