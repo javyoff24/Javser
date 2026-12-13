@@ -281,6 +281,7 @@ fn print_help() {
     println!("  javser validate-throw <file.jvs>");
     println!("  javser validate-finally <file.jvs>");
     println!("  javser validate-custom-errors <file.jvs>");
+    println!("  javser validate-error-codes <file.jvs>");
     println!("  javser range <start..end | start..=end>");
 }
 
@@ -322,6 +323,17 @@ fn main() {
         };
         match part7::validate_throw(&source) {
             Ok(statements) => println!("Javser: valid throw statements — {} statement(s)", statements.len()),
+            Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
+        }
+        return;
+    }
+    if args.len() == 3 && args[1] == "validate-error-codes" {
+        let source = match fs::read_to_string(&args[2]) {
+            Ok(source) => source,
+            Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
+        };
+        match part7::validate_error_code_declarations(&source) {
+            Ok(codes) => println!("Javser: valid custom diagnostic codes — {} code(s)", codes.len()),
             Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
         }
         return;
