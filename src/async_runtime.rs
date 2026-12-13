@@ -1,8 +1,8 @@
 //! Tokio-backed asynchronous execution primitives for Javser host integrations.
 //!
 //! This module provides a real multi-thread Tokio runtime, task spawning,
-//! joining, non-blocking sleeps, and timeouts. Source-level async syntax is
-//! wired into the Javser AST interpreter in a later integration milestone.
+//! joining, non-blocking sleeps, and timeouts. The AST interpreter also uses
+//! Tokio's blocking worker pool to schedule source-level `async fn` tasks.
 use std::{future::Future, time::Duration};
 use tokio::{runtime::{Builder, Runtime}, task::{JoinError, JoinHandle}, time::error::Elapsed};
 
