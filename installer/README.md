@@ -18,4 +18,4 @@ The updater reads the latest stable GitHub Release, compares semantic versions, 
 1. Install stable Rust and Inno Setup 6.
 2. Run cargo build --release.
 3. Copy target\release\javser.exe to installer\dist\javser.exe.
-4. Run ISCC.exe /DAppVersion=0.1.0 installer\javser.iss.
+4. Run ISCC.exe /DAppVersion=0.1.1 installer\javser.iss.
