@@ -40,12 +40,12 @@ jobs:
         shell: pwsh
         run: |
           $version = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
-          if ($env:GITHUB_REF_TYPE -eq "tag" -and $env:GITHUB_REF_NAME -ne "v$version") { throw "Tag must match Cargo.toml version: v$version" }
+          if ($env:GITHUB_REF_TYPE -eq "tag" -and $env:GITHUB_REF_NAME -ne "v$version") { throw "Tag must match Cargo.toml version: v$version" }\n          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           & $compiler "/DAppVersion=$version" installer/javser.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (!(Test-Path installer/output/JavserSetup.exe)) { throw "Installer was not created" }
-      - name: Upload build artifact
+      - name: Read package version\n        id: package-version\n        shell: pwsh\n        run: |\n          $version = (Select-String -Path Cargo.toml -Pattern '^version\\s*=\\s*\"([^\"]+)\"').Matches[0].Groups[1].Value\n          if ($env:GITHUB_REF_TYPE -eq \"tag\" -and $env:GITHUB_REF_NAME -ne \"v$version\") { throw \"Tag must match Cargo.toml version: v$version\" }\n          \"version=$version\" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8\n      - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: Javser-Windows-x64
