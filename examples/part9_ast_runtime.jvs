@@ -1,0 +1,5 @@
+// Part 9.10: source -> AST -> validation -> runtime
+fn main() {
+    let total: int = 40
+    total += 2
+}
