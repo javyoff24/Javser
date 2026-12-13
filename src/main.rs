@@ -2,6 +2,7 @@ use std::{collections::HashMap, env, fs, process};
 use javser::{ast, parser};
 
 mod operators;
+pub mod backend;
 mod conditions;
 pub mod loops;
 pub mod functions;
@@ -271,6 +272,7 @@ fn print_help() {
     println!("  javser check-types <file.jvs>");
     println!("  javser run <file.jvs>");
     println!("  javser run-ast <file.jvs>");
+    println!("  javser serve <server.jvs>");
     println!("  javser run-vars <file.jvs>");
     println!("  javser run-if <file.jvs>");
     println!("  javser run-loops <file.jvs>");
@@ -298,6 +300,13 @@ fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() == 2 && (args[1] == "--help" || args[1] == "-h") {
         print_help();
+        return;
+    }
+    if args.len() == 3 && args[1] == "serve" {
+        if let Err(error) = backend::serve_file(&args[2]) {
+            eprintln!("Javser server error: {}", error);
+            process::exit(1);
+        }
         return;
     }
     if args.len() == 3 && args[1] == "range" {
