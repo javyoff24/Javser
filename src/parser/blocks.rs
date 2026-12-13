@@ -1,0 +1,272 @@
+use crate::ast::{IfBranch, Program, SourcePosition, SourceSpan, Statement, StatementKind};
+use crate::lexer::lex;
+use crate::parser::{parse_expression, parse_statements, ParseError};
+use crate::tokens::{Token, TokenKind};
+
+/// Parses line-oriented Javser statements together with nested control-flow blocks.
+/// A closing brace must be on its own line; opening braces may follow a header.
+pub fn parse_blocks(source: &str) -> Result<Program, Vec<ParseError>> {
+    let lines: Vec<&str> = source.lines().collect();
+    let mut parser = BlockParser { lines, current: 0, errors: Vec::new() };
+    let statements = parser.parse_body(false);
+    if !parser.errors.is_empty() {
+        return Err(parser.errors);
+    }
+    Ok(Program::new(statements))
+}
+
+struct BlockParser<'a> {
+    lines: Vec<&'a str>,
+    current: usize,
+    errors: Vec<ParseError>,
+}
+
+impl BlockParser<'_> {
+    fn parse_body(&mut self, expect_close: bool) -> Vec<Statement> {
+        let mut statements = Vec::new();
+        while self.current < self.lines.len() {
+            let line_number = self.current + 1;
+            let line = self.lines[self.current];
+            let trimmed = line.trim();
+            if trimmed.is_empty() || trimmed.starts_with("//") {
+                self.current += 1;
+                continue;
+            }
+            if trimmed == "}" {
+                self.current += 1;
+                if expect_close { return statements; }
+                self.errors.push(error("Unexpected closing '}'".into(), line_number, 1, line.len() + 1));
+                continue;
+            }
+
+            match self.parse_control_header(line, line_number) {
+                Ok(Some(statement)) => statements.push(statement),
+                Ok(None) => match parse_statements(line) {
+                    Ok(program) => {
+                        if let Some(mut statement) = program.statements.into_iter().next() {
+                            shift_statement_line(&mut statement, line_number);
+                            statements.push(statement);
+                        }
+                        self.current += 1;
+                    }
+                    Err(errors) => {
+                        self.errors.extend(errors.into_iter().map(|mut e| {
+                            shift_error_line(&mut e, line_number);
+                            e
+                        }));
+                        self.current += 1;
+                    }
+                },
+                Err(errors) => {
+                    self.errors.extend(errors);
+                    self.current += 1;
+                }
+            }
+        }
+        if expect_close {
+            let line = self.lines.len().max(1);
+            self.errors.push(error("Unclosed block; expected '}'".into(), line, 1, 1));
+        }
+        statements
+    }
+
+    fn parse_control_header(
+        &mut self,
+        line: &str,
+        line_number: usize,
+    ) -> Result<Option<Statement>, Vec<ParseError>> {
+        let tokens = lex(line).map_err(|errors| errors.into_iter().map(|e| ParseError {
+            message: e.message,
+            span: shift_span_line(e.span, line_number),
+        }).collect::<Vec<_>>())?;
+        let significant: Vec<&Token> = tokens.iter()
+            .filter(|t| !matches!(t.kind, TokenKind::Newline | TokenKind::Eof))
+            .collect();
+        if significant.is_empty() { return Ok(None); }
+        let first = significant[0];
+        if !matches!(first.kind, TokenKind::If | TokenKind::While | TokenKind::Loop | TokenKind::For | TokenKind::Else) {
+            return Ok(None);
+        }
+        if significant.last().map(|t| t.kind) != Some(TokenKind::LeftBrace) {
+            return Err(vec![error("Expected '{' at the end of control-flow header".into(), line_number, first.span.start.column, line.len() + 1)]);
+        }
+
+        let start = first.span.start.column;
+        let end_brace = significant.last().unwrap().span.start.column;
+        let kind = match first.kind {
+            TokenKind::If => self.parse_if(line, line_number, &significant)?,
+            TokenKind::While => {
+                let condition = parse_expression_slice(line, first.span.end.column, end_brace, line_number)?;
+                let body = self.parse_body(true);
+                StatementKind::While { condition, body }
+            }
+            TokenKind::Loop => {
+                if significant.len() != 2 {
+                    return Err(vec![error("The 'loop' header does not take a condition".into(), line_number, first.span.end.column, end_brace)]);
+                }
+                let body = self.parse_body(true);
+                StatementKind::Loop { body }
+            }
+            TokenKind::For => {
+                let (variable, from, to, step) = parse_for_header(line, line_number, &significant)?;
+                let body = self.parse_body(true);
+                StatementKind::For { variable, start: from, end: to, step, body }
+            }
+            TokenKind::Else => {
+                return Err(vec![error("'else' must immediately follow an 'if' block".into(), line_number, start, end_brace)]);
+            }
+            _ => unreachable!(),
+        };
+        let finish_line = self.current.max(line_number);
+        let span = SourceSpan::new(
+            SourcePosition { line: line_number, column: start },
+            SourcePosition { line: finish_line, column: self.lines.get(finish_line.saturating_sub(1)).map_or(1, |s| s.len() + 1) },
+        );
+        Ok(Some(Statement::new(kind, span)))
+    }
+
+    fn parse_if(
+        &mut self,
+        line: &str,
+        line_number: usize,
+        tokens: &[&Token],
+    ) -> Result<StatementKind, Vec<ParseError>> {
+        let brace_col = tokens.last().unwrap().span.start.column;
+        let condition = parse_expression_slice(line, tokens[0].span.end.column, brace_col, line_number)?;
+        let body = self.parse_body(true);
+        let mut branches = vec![IfBranch {
+            condition,
+            body,
+            span: SourceSpan::new(tokens[0].span.start, SourcePosition { line: self.current.max(line_number), column: 1 }),
+        }];
+        let mut else_branch = None;
+
+        loop {
+            let Some(next) = self.lines.get(self.current).copied() else { break };
+            let trimmed = next.trim();
+            if !trimmed.starts_with("else") { break; }
+            let else_tokens = lex(next).map_err(|errors| errors.into_iter().map(|e| ParseError {
+                message: e.message, span: shift_span_line(e.span, self.current + 1),
+            }).collect::<Vec<_>>())?;
+            let sig: Vec<&Token> = else_tokens.iter().filter(|t| !matches!(t.kind, TokenKind::Newline | TokenKind::Eof)).collect();
+            let current_line = self.current + 1;
+            if sig.last().map(|t| t.kind) != Some(TokenKind::LeftBrace) {
+                return Err(vec![error("Expected '{' after else header".into(), current_line, 1, next.len() + 1)]);
+            }
+            self.current += 1;
+            if sig.first().map(|t| t.kind) == Some(TokenKind::Else) && sig.get(1).map(|t| t.kind) == Some(TokenKind::If) {
+                let cond = parse_expression_slice(next, sig[1].span.end.column, sig.last().unwrap().span.start.column, current_line)?;
+                let branch_body = self.parse_body(true);
+                branches.push(IfBranch {
+                    condition: cond,
+                    body: branch_body,
+                    span: SourceSpan::new(sig[1].span.start, SourcePosition { line: self.current.max(current_line), column: 1 }),
+                });
+            } else if sig.len() == 2 && sig[0].kind == TokenKind::Else {
+                else_branch = Some(self.parse_body(true));
+                break;
+            } else {
+                return Err(vec![error("Invalid else header; use 'else if condition {' or 'else {'".into(), current_line, 1, next.len() + 1)]);
+            }
+        }
+        Ok(StatementKind::If { branches, else_branch })
+    }
+}
+
+fn parse_for_header(line: &str, line_number: usize, tokens: &[&Token]) -> Result<(String, crate::ast::Expression, crate::ast::Expression, Option<crate::ast::Expression>), Vec<ParseError>> {
+    if tokens.len() < 6 || tokens[1].kind != TokenKind::Identifier || tokens[2].kind != TokenKind::From {
+        return Err(vec![error("Expected 'for name from start to end {'".into(), line_number, tokens[0].span.start.column, line.len() + 1)]);
+    }
+    let to_index = tokens.iter().position(|t| t.kind == TokenKind::To)
+        .ok_or_else(|| vec![error("Expected 'to' in for range".into(), line_number, 1, line.len() + 1)])?;
+    let step_index = tokens.iter().position(|t| t.kind == TokenKind::Step);
+    let brace_index = tokens.len() - 1;
+    let start = parse_expression_slice(line, tokens[2].span.end.column, tokens[to_index].span.start.column, line_number)?;
+    let end_limit = step_index.map(|i| tokens[i].span.start.column).unwrap_or(tokens[brace_index].span.start.column);
+    let end = parse_expression_slice(line, tokens[to_index].span.end.column, end_limit, line_number)?;
+    let step = if let Some(i) = step_index {
+        Some(parse_expression_slice(line, tokens[i].span.end.column, tokens[brace_index].span.start.column, line_number)?)
+    } else { None };
+    Ok((tokens[1].lexeme.clone(), start, end, step))
+}
+
+fn parse_expression_slice(line: &str, start_column: usize, end_column: usize, line_number: usize) -> Result<crate::ast::Expression, Vec<ParseError>> {
+    let chars: Vec<char> = line.chars().collect();
+    let start = start_column.saturating_sub(1).min(chars.len());
+    let end = end_column.saturating_sub(1).min(chars.len());
+    if start >= end {
+        return Err(vec![error("Expected an expression".into(), line_number, start_column, end_column)]);
+    }
+    let source: String = chars[start..end].iter().collect();
+    parse_expression(source.trim()).map_err(|errors| errors.into_iter().map(|mut e| {
+        e.span.start.line = line_number;
+        e.span.end.line = line_number;
+        e.span.start.column += start_column - 1;
+        e.span.end.column += start_column - 1;
+        e
+    }).collect())
+}
+
+fn shift_statement_line(statement: &mut Statement, line: usize) {
+    statement.span.start.line += line - 1;
+    statement.span.end.line += line - 1;
+}
+
+fn shift_span_line(mut span: SourceSpan, line: usize) -> SourceSpan {
+    span.start.line += line - 1;
+    span.end.line += line - 1;
+    span
+}
+
+fn shift_error_line(error: &mut ParseError, line: usize) {
+    error.span = shift_span_line(error.span, line);
+}
+
+fn error(message: String, line: usize, start: usize, end: usize) -> ParseError {
+    ParseError {
+        message,
+        span: SourceSpan::new(
+            SourcePosition { line, column: start },
+            SourcePosition { line, column: end.max(start) },
+        ),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_blocks;
+    use crate::ast::StatementKind;
+
+    #[test]
+    fn parses_nested_blocks_and_if_else_chain() {
+        let source = "if age >= 18 {\n    if active {\n        let status = 1\n    }\n} else if age >= 13 {\n    let status = 2\n} else {\n    let status = 3\n}";
+        let program = parse_blocks(source).unwrap();
+        assert_eq!(program.statements.len(), 1);
+        let StatementKind::If { branches, else_branch } = &program.statements[0].kind else { panic!("expected if"); };
+        assert_eq!(branches.len(), 2);
+        assert!(else_branch.is_some());
+        assert!(matches!(branches[0].body[0].kind, StatementKind::If { .. }));
+    }
+
+    #[test]
+    fn parses_while_loop_and_for_range_with_step() {
+        let source = "while count < 5 {\n    count += 1\n}\nloop {\n    break\n}\nfor i from 5 to 1 step -1 {\n    continue\n}";
+        let program = parse_blocks(source).unwrap();
+        assert_eq!(program.statements.len(), 3);
+        assert!(matches!(program.statements[0].kind, StatementKind::While { .. }));
+        assert!(matches!(program.statements[1].kind, StatementKind::Loop { .. }));
+        assert!(matches!(program.statements[2].kind, StatementKind::For { step: Some(_), .. }));
+    }
+
+    #[test]
+    fn reports_unclosed_and_unexpected_braces() {
+        assert!(parse_blocks("if true {\nlet x = 1").is_err());
+        assert!(parse_blocks("}\nlet x = 1").is_err());
+    }
+
+    #[test]
+    fn reports_missing_control_flow_expressions() {
+        assert!(parse_blocks("if {\n}\n").is_err());
+        assert!(parse_blocks("for i from 1 {\n}\n").is_err());
+    }
+}
