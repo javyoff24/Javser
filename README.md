@@ -113,7 +113,7 @@ Run `cargo test --lib error_handling::integration_tests` to execute the Part 7.1
 
 ## Part 8 — Runtime
 
-Part 8.1 establishes `RuntimeContext` with lexical scopes and variable lookup/assignment. Part 8.2 reuses `JavserValue` as the canonical runtime value type and adds strict primitive accessors, runtime type inspection, and display formatting for structured values. These are Rust APIs; end-to-end `.jvs` execution is still under development. See `docs/parts/part-08-runtime.md`.
+Part 8.1 establishes `RuntimeContext` with lexical scopes; Part 8.2 adds runtime value helpers; Part 8.3 executes top-level literal `let` declarations through `javser run-vars <file.jvs>`. Expression evaluation and full `.jvs` execution remain in development. See `docs/parts/part-08-runtime.md`.
 
 ## Current scope
 
