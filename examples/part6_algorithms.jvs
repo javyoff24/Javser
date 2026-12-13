@@ -1,0 +1,15 @@
+// Part 6.8 — Collection algorithms.
+// Proposed Javser syntax for documentation; not executable in the parser yet.
+
+let scores = [10, 20, 30, 40]
+
+let total = sum(scores)                    // 100
+let mean = average(scores)                 // 25.0
+let has_large_score = any(scores, score > 25) // true
+let all_positive = all(scores, score > 0)  // true
+
+let first_two = take(scores, 2)            // [10, 20]
+let after_two = skip(scores, 2)             // [30, 40]
+
+// fold demonstrates left-to-right accumulation.
+let combined = fold(scores, 0, (total, score) => total + score) // 100
