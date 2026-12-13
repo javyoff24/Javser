@@ -128,3 +128,35 @@ cargo run -- validate-finally examples/part7_errors.jvs
 ```
 
 This is static validation only. The language runtime does not yet guarantee cleanup execution or implement source-level exception propagation.
+
+## Part 7.6: custom errors
+
+Custom error types use a named declaration:
+
+```javser
+error DatabaseError
+error AuthenticationError
+error PaymentError
+```
+
+Names must be unique PascalCase identifiers. Built-in names such as Error, String, Int, Float, Bool, and Null are reserved.
+
+Rust API:
+
+```rust
+use javser::part7::CustomError;
+
+let error = CustomError::new("DatabaseError", "connection refused")?;
+let diagnostic = error.into_javser_error();
+assert_eq!(diagnostic.code(), "E999");
+```
+
+CustomError stores a name and non-empty message, then converts into JavserError with ErrorKind::Custom(name). Custom categories currently share the general custom code E999; dedicated custom code registration is the next milestone.
+
+Validate declarations with:
+
+```sh
+cargo run -- validate-custom-errors examples/part7_errors.jvs
+```
+
+The source declaration validator is static only. Custom error values can currently be constructed through the Rust API, but .jvs source-level construction, matching, and runtime propagation are not implemented yet.
