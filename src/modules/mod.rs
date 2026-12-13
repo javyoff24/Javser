@@ -159,6 +159,7 @@ fn parse_stdlib_import(line: &str) -> Option<&str> {
     let rest = line.strip_prefix("import")?.trim();
     if rest.starts_with('"') { return None; }
     let name = rest.split_whitespace().next()?;
+    if name.contains('.') || name.contains('/') { return None; }
     if rest[name.len()..].trim().is_empty() || rest[name.len()..].trim_start().starts_with("//") { Some(name) } else { None }
 }
 
