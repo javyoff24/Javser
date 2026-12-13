@@ -118,10 +118,6 @@ impl ServerConfig {
                 closed = true;
                 continue;
             }
-            if line.contains('{') || line.contains('}') {
-                return Err(format!("Unexpected brace in route declaration at line {}", line_number));
-            }
-
             let (left, right) = line.split_once("=>")
                 .ok_or_else(|| format!("Expected '=>' in route declaration at line {}", line_number))?;
             let mut parts = left.split_whitespace();
