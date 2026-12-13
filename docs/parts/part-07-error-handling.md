@@ -35,4 +35,41 @@ let custom_error = JavserError::with_kind(
 
 Use `error.kind()`, `error.code()`, and `error.message()` to inspect a diagnostic. Existing `JavserError::new` remains backward compatible and creates a `General` error.
 
-These are Rust-side diagnostic types. They do not yet create source-level catchable exceptions in .jvs programs; that is planned for later milestones.
+## Part 7.3: try/catch structure
+
+Javser's proposed syntax:
+
+```javser
+try {
+    let user: string = load_user(1)
+} catch error {
+    print(error)
+}
+```
+
+Nested try/catch blocks are allowed. The catch clause requires an identifier and a braced body. A try block must be followed by its catch block; orphan catch clauses and unclosed braces are rejected.
+
+Rust API:
+
+```rust
+use javser::part7::validate_try_catch;
+
+let source = r#"
+try {
+    risky_operation()
+} catch error {
+    recover(error)
+}
+"#;
+
+let blocks = validate_try_catch(source)?;
+assert_eq!(blocks.len(), 1);
+```
+
+CLI:
+
+```sh
+cargo run -- validate-try-catch examples/part7_errors.jvs
+```
+
+This milestone performs static structural validation only. It does not execute try/catch bodies, raise source-level exceptions, or bind a runtime error value to the catch variable. Those capabilities require the future Javser runtime.
