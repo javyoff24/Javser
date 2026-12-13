@@ -74,7 +74,7 @@ fn get_child_mut<'a>(value: &'a mut JavserValue, segment: &PathSegment) -> Resul
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::part6::{JavserArray, JavserList, JavserMap, JavserObject};
+    use crate::data_structures::{JavserArray, JavserList, JavserMap, JavserObject};
 
     fn sample() -> JavserValue {
         let mut profile = JavserObject::new();
