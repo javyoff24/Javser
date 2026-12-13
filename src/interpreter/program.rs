@@ -84,7 +84,12 @@ impl AstInterpreter {
         })?;
 
         crate::type_system::check_program(program).map_err(|errors| {
-            JavserError::type_error(errors.iter().map(ToString::to_string).collect::<Vec<_>>().join("\\n"))
+            let message = errors.iter().map(ToString::to_string).collect::<Vec<_>>().join("\\n");
+            if errors.iter().all(|error| matches!(error.code, "T002" | "T006")) {
+                JavserError::with_kind(ErrorKind::Name, message)
+            } else {
+                JavserError::type_error(message)
+            }
         })?;
 
         self.functions.clear();
