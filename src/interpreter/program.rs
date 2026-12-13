@@ -126,11 +126,57 @@ impl AstInterpreter {
 
     pub fn evaluate(&mut self, expression: &Expression) -> JavserResult<RuntimeValue> {
         self.consume_step()?;
-        let snapshot = self.context.clone();
-        let mut handler = |name: &str, arguments: Vec<RuntimeValue>| {
-            self.call_function(name, arguments)
-        };
-        evaluate_expression_with(expression, &snapshot, &mut handler)
+        match &expression.kind {
+            ExpressionKind::Literal(_) | ExpressionKind::Identifier(_) => {
+                super::expressions::evaluate_expression(expression, &self.context)
+            }
+            ExpressionKind::Group(inner) => self.evaluate(inner),
+            ExpressionKind::Call { callee, arguments } => {
+                let ExpressionKind::Identifier(name) = &callee.kind else {
+                    return Err(JavserError::runtime("Only named functions can be called"));
+                };
+                let mut values = Vec::with_capacity(arguments.len());
+                for argument in arguments {
+                    values.push(self.evaluate(argument)?);
+                }
+                self.call_function(name, values)
+            }
+            ExpressionKind::Unary { operator, operand } => {
+                let value = self.evaluate(operand)?;
+                let literal = Expression::new(
+                    ExpressionKind::Literal(to_literal(&value)?),
+                    operand.span,
+                );
+                let resolved = Expression::new(ExpressionKind::Unary {
+                    operator: *operator,
+                    operand: Box::new(literal),
+                }, expression.span);
+                super::expressions::evaluate_expression(&resolved, &self.context)
+            }
+            ExpressionKind::Binary { left, operator, right } => {
+                let left_value = self.evaluate(left)?;
+                // Preserve short-circuit behavior and observe side effects from
+                // a function call before evaluating the right-hand expression.
+                match (operator, &left_value) {
+                    (BinaryOperator::And, JavserValue::Bool(false)) => return Ok(JavserValue::Bool(false)),
+                    (BinaryOperator::Or, JavserValue::Bool(true)) => return Ok(JavserValue::Bool(true)),
+                    _ => {}
+                }
+                let right_value = self.evaluate(right)?;
+                let left_literal = Expression::new(
+                    ExpressionKind::Literal(to_literal(&left_value)?), left.span
+                );
+                let right_literal = Expression::new(
+                    ExpressionKind::Literal(to_literal(&right_value)?), right.span
+                );
+                let resolved = Expression::new(ExpressionKind::Binary {
+                    left: Box::new(left_literal),
+                    operator: *operator,
+                    right: Box::new(right_literal),
+                }, expression.span);
+                super::expressions::evaluate_expression(&resolved, &self.context)
+            }
+        }
     }
 
     fn execute_statements(&mut self, statements: &[Statement]) -> JavserResult<Flow> {
@@ -532,6 +578,13 @@ mod tests {
         let mut interpreter = AstInterpreter::new();
         let result = interpreter.execute_source("fn choose(value: int) -> int {\n return 1\n}\nfn choose(value: string) -> int {\n return 2\n}\nfn main() -> int {\n return choose(\"hello\") + choose(7)\n}").unwrap();
         assert_eq!(result, Some(JavserValue::Int(3)));
+    }
+
+    #[test]
+    fn function_side_effects_are_visible_to_later_expression_operands() {
+        let mut interpreter = AstInterpreter::new();
+        let result = interpreter.execute_source("let counter: int = 0\nfn increment() -> int {\n counter += 1\n return counter\n}\nfn main() -> int {\n return increment() + counter\n}").unwrap();
+        assert_eq!(result, Some(JavserValue::Int(2)));
     }
 
 
