@@ -113,7 +113,7 @@ Run `cargo test --lib error_handling::integration_tests` to execute the Part 7.1
 
 ## Part 8 — Runtime
 
-Part 8.1 introduces the runtime module, RuntimeContext, lexical scope stack, variable declaration, lookup, assignment, and structured runtime results. It establishes the execution-state foundation; source-level .jvs execution is implemented in subsequent milestones. See docs/parts/part-08-runtime.md.
+Part 8.1 establishes `RuntimeContext` with lexical scopes and variable lookup/assignment. Part 8.2 reuses `JavserValue` as the canonical runtime value type and adds strict primitive accessors, runtime type inspection, and display formatting for structured values. These are Rust APIs; end-to-end `.jvs` execution is still under development. See `docs/parts/part-08-runtime.md`.
 
 ## Current scope
 
@@ -141,6 +141,7 @@ src/
   runtime/
     mod.rs
     context.rs
+    value.rs
 examples/
   variables.jvs
   part2_operators.jvs
