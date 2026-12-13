@@ -405,7 +405,10 @@ impl TypeChecker {
                         && argument_types.iter().zip(&signature.parameters).all(|(actual, expected)| expected.accepts(actual))
                 });
                 if let Some(signature) = matching { signature.return_type.clone() }
-                else if candidates.is_empty() {
+                else if candidates.is_empty() && crate::builtins::is_builtin(name) {
+                    let expected = crate::builtins::return_type(name).unwrap_or("any");
+                    match Type::parse(expected) { Ok(ty) => ty, Err(_) => Type::Any }
+                } else if candidates.is_empty() {
                     self.diagnostic("T006", format!("Unknown function '{name}'"), expression.span); Type::Any
                 } else {
                     self.diagnostic("T007", format!("No overload of '{name}' accepts ({})", argument_types.iter().map(Type::name).collect::<Vec<_>>().join(", ")), expression.span); Type::Any
