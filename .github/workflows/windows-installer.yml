@@ -23,6 +23,13 @@ jobs:
       - name: Build Javser for Windows x64
         run: cargo build --release
 
+      - name: Smoke-test the Windows CLI
+        shell: pwsh
+        run: |
+          target/release/javser.exe --version
+          target/release/javser.exe run examples/hello.jv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Prepare installer files
         shell: pwsh
         run: |
