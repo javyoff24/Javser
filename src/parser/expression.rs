@@ -67,6 +67,12 @@ impl Parser {
     }
 
     fn parse_unary(&mut self) -> Result<Expression, Vec<ParseError>> {
+        if self.matches(TokenKind::Await) {
+            let token = self.previous().clone();
+            let operand = self.parse_unary()?;
+            let span = SourceSpan::new(token.span.start, operand.span.end);
+            return Ok(Expression::new(ExpressionKind::Await(Box::new(operand)), span));
+        }
         if self.matches(TokenKind::Minus) || self.matches(TokenKind::Not) {
             let token = self.previous().clone();
             let operator = if token.kind == TokenKind::Minus { UnaryOperator::Negate } else { UnaryOperator::Not };
@@ -238,6 +244,12 @@ mod tests {
         let E::Call { callee, arguments } = ast.kind else { panic!("expected call") };
         assert!(matches!(callee.kind, E::Identifier(ref name) if name == "string.upper"));
         assert_eq!(arguments.len(), 1);
+    }
+
+    #[test]
+    fn parses_await_prefix_expression() {
+        let ast = parse_expression("await load_data()").unwrap();
+        assert!(matches!(ast.kind, E::Await(inner) if matches!(inner.kind, E::Call { .. })));
     }
 
     #[test]
