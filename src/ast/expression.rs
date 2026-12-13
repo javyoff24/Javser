@@ -33,6 +33,11 @@ pub enum BinaryOperator {
     LessEqual,
     And,
     Or,
+    BitAnd,
+    BitOr,
+    BitXor,
+    ShiftLeft,
+    ShiftRight,
 }
 
 /// An expression node with its original source range.
