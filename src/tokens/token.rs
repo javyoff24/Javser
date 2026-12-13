@@ -36,6 +36,7 @@ pub enum TokenKind {
     Catch,
     Finally,
     Error,
+    Const, Mut, In, Is, Match, Struct, Enum, Trait, Impl, Import, Export, Pub, Defer,
 
     // Arithmetic operators
     Plus,
@@ -59,6 +60,8 @@ pub enum TokenKind {
     GreaterEqual,
     Less,
     LessEqual,
+    Question, QuestionQuestion, OptionalDot,
+    Amp, Pipe, Caret, ShiftLeft, ShiftRight, Range, RangeInclusive,
 
     // Punctuation and delimiters
     Colon,
@@ -107,6 +110,11 @@ impl TokenKind {
             "catch" => Self::Catch,
             "finally" => Self::Finally,
             "error" => Self::Error,
+            "const" => Self::Const, "mut" => Self::Mut, "in" => Self::In,
+            "is" => Self::Is, "match" => Self::Match, "struct" => Self::Struct,
+            "enum" => Self::Enum, "trait" => Self::Trait, "impl" => Self::Impl,
+            "import" => Self::Import, "export" => Self::Export, "pub" => Self::Pub,
+            "defer" => Self::Defer,
             _ => return None,
         })
     }
@@ -144,6 +152,10 @@ impl TokenKind {
             Self::Catch => "catch",
             Self::Finally => "finally",
             Self::Error => "error",
+            Self::Const => "const", Self::Mut => "mut", Self::In => "in", Self::Is => "is",
+            Self::Match => "match", Self::Struct => "struct", Self::Enum => "enum",
+            Self::Trait => "trait", Self::Impl => "impl", Self::Import => "import",
+            Self::Export => "export", Self::Pub => "pub", Self::Defer => "defer",
             Self::Plus => "+",
             Self::Minus => "-",
             Self::Star => "*",
@@ -161,6 +173,10 @@ impl TokenKind {
             Self::GreaterEqual => ">=",
             Self::Less => "<",
             Self::LessEqual => "<=",
+            Self::Question => "?", Self::QuestionQuestion => "??", Self::OptionalDot => "?.",
+            Self::Amp => "&", Self::Pipe => "|", Self::Caret => "^",
+            Self::ShiftLeft => "<<", Self::ShiftRight => ">>",
+            Self::Range => "..", Self::RangeInclusive => "..=",
             Self::Colon => ":",
             Self::Comma => ",",
             Self::Dot => ".",
