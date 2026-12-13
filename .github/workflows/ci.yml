@@ -48,5 +48,7 @@ jobs:
         run: cargo run --quiet -- eval-runtime "10 + 5 * 2"
       - name: Run Part 8.8 function body tests
         run: cargo test --lib runtime::function_body
+      - name: Run Part 8.9 runtime exception tests
+        run: cargo test --lib runtime::exceptions
       - name: Build release binary
         run: cargo build --release
