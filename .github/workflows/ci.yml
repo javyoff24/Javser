@@ -139,7 +139,7 @@ jobs:
           test -f javser.lock
           test -f src/main.jvs
       - name: Run Part 22 HTTP client tests
-        run: cargo test --lib http_client
+        run: cargo test --lib http_client -- --test-threads=1
       - name: Build Part 22 HTTP client example
         run: cargo run --quiet --example part22_http_client
       - name: Run Part 21 debugger tests
