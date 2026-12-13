@@ -8,3 +8,4 @@ pub mod error_handling;
 pub mod runtime;
 pub mod ast;
 pub mod tokens;
+pub mod lexer;
