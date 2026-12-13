@@ -444,3 +444,8 @@ Commands: `break <line>`, `delete <line>`, `breakpoints`, `step`, `continue`, `v
 ## Part 22 — HTTP Client
 
 Part 22 adds a synchronous HTTP client Rust API at `javser::http_client` with GET/POST/PUT/PATCH/DELETE/HEAD/OPTIONS, JSON POST, response metadata, configurable timeouts, redirect limits, and an 8 MiB response limit. Run `cargo test --lib http_client` or `cargo run --example part22_http_client -- https://example.com`. Source-level async networking is planned for Part 23. See [Part 22 documentation](docs/parts/part-22-http-client.md).
+
+
+## Part 23 — Source-level Async HTTP
+
+Javser source programs can now call `http.get(url)`, `http.post_json(url, json_text)`, and `http.request(method, url, body?)` from async functions. Each call returns a response object. Use `http.status(response)`, `http.body(response)`, `http.json(response)`, and `http.header(response, name)` to inspect the result without object-member syntax. Await the async function's `Task<object>` to obtain the response. Requests run on Tokio's blocking-worker pool, allowing independent tasks to run concurrently; the underlying HTTP transport is currently blocking, not a fully non-blocking socket client. See [Part 23 documentation](docs/parts/part-23-async-http.md) and run `cargo run --example part23_async_http` for a local-fixture integration example.
