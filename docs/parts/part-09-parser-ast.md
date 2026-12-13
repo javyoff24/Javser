@@ -178,3 +178,15 @@ if let Err(errors) = parse_blocks(source) {
 ```
 
 Run focused tests with: `cargo test --lib parser::diagnostic`.
+
+
+## Part 9.9 — AST validation and formatting
+
+Added two public AST utilities:
+
+- `validate_program(&Program)` checks structural invariants without pretending to perform type checking or name resolution. It detects empty declaration names, duplicate parameters, duplicate function signatures, required parameters after defaults, returns outside functions, loop-control statements outside loops, duplicate catch bindings, and try statements without catch/finally.
+- `format_program(&Program)` renders canonical Javser source with four-space indentation, normalized spacing, escaped strings, and precedence-aware expression parentheses.
+
+Validation errors carry a stable diagnostic code, message, and original source span. Public exports are available from `javser::ast`.
+
+Run focused checks: `cargo test --lib ast::validate` and `cargo test --lib ast::format`.
