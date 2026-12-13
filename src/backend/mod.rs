@@ -369,7 +369,10 @@ mod tests {
 
     #[test]
     fn middleware_declarations_are_rejected_when_malformed() {
-        let source = "server 127.0.0.1:3000 {\\n middleware api_key x-api-key env SECRET\\n get \"/\" => \"ok\"\\n}";
+        let source = r#"server 127.0.0.1:3000 {
+    middleware api_key x-api-key env SECRET
+    get "/" => "ok"
+}"#;
         assert!(parse_server(source).unwrap_err().contains("quoted strings"));
     }
 
