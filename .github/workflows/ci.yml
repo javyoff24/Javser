@@ -60,5 +60,9 @@ jobs:
         run: cargo test --lib tokens
       - name: Run Part 9.3 lexer tests
         run: cargo test --lib lexer
+      - name: Run Part 9.4 expression parser tests
+        run: cargo test --lib parser::expression
+      - name: Run Part 9.5 statement parser tests
+        run: cargo test --lib parser::statements
       - name: Build release binary
         run: cargo build --release
