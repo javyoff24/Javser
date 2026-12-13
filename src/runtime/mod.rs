@@ -4,12 +4,14 @@
 //! and diagnostics. Statement evaluation is added in later runtime milestones.
 
 mod context;
+mod expressions;
 mod conditionals;
 mod loops;
 mod value;
 mod variables;
 
 pub use context::{RuntimeContext, RuntimeResult, RuntimeValue};
+pub use expressions::evaluate_runtime_expression;
 pub use conditionals::execute_conditionals;
 pub use loops::execute_loops;
 pub use value::{
