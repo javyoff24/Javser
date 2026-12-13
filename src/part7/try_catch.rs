@@ -1,7 +1,5 @@
 //! Part 7.3: static validation for try/catch blocks.
 
-use std::collections::HashSet;
-
 /// A validated source-level try/catch block.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TryCatchBlock {
@@ -16,7 +14,6 @@ pub fn validate_try_catch(source: &str) -> Result<Vec<TryCatchBlock>, String> {
     let chars: Vec<char> = source.chars().collect();
     let mut blocks = Vec::new();
     let mut index = 0;
-    let mut seen_catches = HashSet::new();
 
     while index < chars.len() {
         if starts_comment(&chars, index) {
@@ -40,9 +37,6 @@ pub fn validate_try_catch(source: &str) -> Result<Vec<TryCatchBlock>, String> {
                 return Err(format!("Expected catch block after try at line {}", line_at(&chars, try_start)));
             }
             let catch_start = index;
-            if !seen_catches.insert(catch_start) {
-                return Err(format!("Duplicate catch block at line {}", line_at(&chars, catch_start)));
-            }
             index += 5;
             index = skip_space_and_comments(&chars, index)?;
             let name_start = index;
@@ -87,7 +81,7 @@ fn starts_comment(chars: &[char], index: usize) -> bool {
 }
 
 fn skip_line(chars: &[char], mut index: usize) -> usize {
-    while index < chars.len() && chars[index] != '\\n' { index += 1; }
+    while index < chars.len() && chars[index] != '\n' { index += 1; }
     index
 }
 
@@ -95,7 +89,7 @@ fn skip_string(chars: &[char], start: usize) -> Result<usize, String> {
     let quote = chars[start];
     let mut index = start + 1;
     while index < chars.len() {
-        if chars[index] == '\\\\' { index = (index + 2).min(chars.len()); continue; }
+        if chars[index] == '\\' { index = (index + 2).min(chars.len()); continue; }
         if chars[index] == quote { return Ok(index + 1); }
         index += 1;
     }
@@ -130,7 +124,7 @@ fn matching_brace(chars: &[char], open: usize) -> Result<usize, String> {
 }
 
 fn line_at(chars: &[char], index: usize) -> usize {
-    chars[..index.min(chars.len())].iter().filter(|c| **c == '\\n').count() + 1
+    chars[..index.min(chars.len())].iter().filter(|c| **c == '\n').count() + 1
 }
 
 #[cfg(test)]
@@ -139,7 +133,7 @@ mod tests {
 
     #[test]
     fn validates_basic_try_catch() {
-        let blocks = validate_try_catch("try {\\n  risky()\\n} catch error {\\n  recover()\\n}").unwrap();
+        let blocks = validate_try_catch("try {\n  risky()\n} catch error {\n  recover()\n}").unwrap();
         assert_eq!(blocks.len(), 1);
         assert_eq!(blocks[0].error_name, "error");
         assert_eq!((blocks[0].try_line, blocks[0].catch_line), (1, 3));
@@ -147,7 +141,7 @@ mod tests {
 
     #[test]
     fn supports_nested_try_catch_blocks() {
-        let source = "try {\\n try { work() } catch inner { recover() }\\n} catch outer { fallback() }";
+        let source = "try {\n try { work() } catch inner { recover() }\n} catch outer { fallback() }";
         assert_eq!(validate_try_catch(source).unwrap().len(), 2);
     }
 
@@ -169,7 +163,7 @@ mod tests {
 
     #[test]
     fn ignores_keywords_inside_comments_and_strings() {
-        let source = "// try {} catch fake {}\\nlet note = \\\"try { catch }\\\"\\ntry {} catch err {}";
+        let source = "// try {} catch fake {}\nlet note = \"try { catch }\"\ntry {} catch err {}";
         assert_eq!(validate_try_catch(source).unwrap().len(), 1);
     }
 }
