@@ -74,7 +74,7 @@ fn split_type_and_value(initializer: &str) -> (Option<&str>, &str) {
     for (index, ch) in initializer.char_indices() {
         if in_string {
             if escaped { escaped = false; }
-            else if ch == '\\\\' { escaped = true; }
+            else if ch == char::from(92) { escaped = true; }
             else if ch == '"' { in_string = false; }
         } else if ch == '"' { in_string = true; }
         else if ch == '=' {
