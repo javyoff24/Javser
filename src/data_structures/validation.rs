@@ -220,7 +220,7 @@ pub fn validate_object(value: &JavserValue, schema: &ObjectSchema) -> Result<(),
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::part6::{JavserArray, JavserList};
+    use crate::data_structures::{JavserArray, JavserList};
 
     #[test]
     fn identifies_all_runtime_types() {
@@ -233,7 +233,7 @@ mod tests {
             (JavserValue::Array(JavserArray::default()), ValueType::Array),
             (JavserValue::List(JavserList::default()), ValueType::List),
             (JavserValue::Object(JavserObject::new()), ValueType::Object),
-            (JavserValue::Map(crate::part6::JavserMap::new()), ValueType::Map),
+            (JavserValue::Map(crate::data_structures::JavserMap::new()), ValueType::Map),
         ];
         for (value, expected) in cases {
             assert_eq!(value_type(&value), expected);
