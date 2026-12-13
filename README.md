@@ -231,3 +231,10 @@ fn main() -> string {
 ```
 
 Run focused tests with: `cargo test --lib parser`.
+
+
+### Part 9.8 — Syntax diagnostics and source locations
+
+The public `javser::parser::render_diagnostics(source, filename, errors)` helper formats parser errors with the filename, one-based line and column, source excerpt, and caret underline. It supports multiple errors and preserves the underlying source spans for editor integrations.
+
+Run: `cargo test --lib parser::diagnostic`.
