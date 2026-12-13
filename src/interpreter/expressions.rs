@@ -49,6 +49,7 @@ where
         }),
         ExpressionKind::Identifier(name) => context.get_variable(name).cloned(),
         ExpressionKind::Group(inner) => evaluate_inner(inner, context, call_handler),
+        ExpressionKind::Await(_) => Err(JavserError::runtime("await requires the full AstInterpreter; standalone expression evaluation cannot wait for async tasks")),
         ExpressionKind::Unary { operator, operand } => {
             let value = evaluate_inner(operand, context, call_handler)?;
             evaluate_unary(*operator, value)
