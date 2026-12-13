@@ -138,5 +138,9 @@ jobs:
           test -f javser.toml
           test -f javser.lock
           test -f src/main.jvs
+      - name: Run Part 20 testing framework tests
+        run: cargo test --lib testing
+      - name: Run Part 20 Javser source tests
+        run: cargo run --quiet -- test examples/part20_tests.jvs
       - name: Build release binary
         run: cargo build --release
