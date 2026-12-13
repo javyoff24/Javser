@@ -466,3 +466,8 @@ A dependency-free RFC 6455 WebSocket server API is available under `javser::back
 Part 27 adds a cloneable logger with DEBUG/INFO/WARN/ERROR levels, console and file output, newline-safe records, and single-backup file rotation. The `Metrics` API tracks total HTTP requests, 2xx/4xx/5xx responses, and errors using atomic counters. The backend server logs startup, request status, and connection failures; use `backend::serve_with_observability` to provide a file logger and retain a shared metrics instance.
 
 See [Part 27 documentation](docs/parts/part-27-logging-monitoring.md). Run `cargo test --lib logging` and `cargo run --example part27_logging`.
+
+
+## Part 28 — Configuration Management
+
+Javser supports layered TOML configuration, `.env` overrides, named profiles, and process environment overrides. Source programs use `import config`, then `config.load`, `config.get`, `config.has`, and `config.profile`. See [Part 28 documentation](docs/parts/part-28-configuration-management.md) and run `cargo run --quiet -- run-ast examples/part28_config.jvs`.
