@@ -17,4 +17,5 @@ pub use function_integration::{call_with_error_context, catch_function_error, pr
 pub mod diagnostics;
 pub use diagnostics::render_diagnostic;
 
-pub mod integration_tests;
+#[cfg(test)]
+mod integration_tests;
