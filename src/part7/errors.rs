@@ -70,6 +70,7 @@ pub struct JavserError {
     message: String,
     location: Option<SourceLocation>,
     notes: Vec<String>,
+    helps: Vec<String>,
     custom_code: Option<String>,
 }
 
@@ -79,7 +80,7 @@ impl JavserError {
     }
 
     pub fn with_kind(kind: ErrorKind, message: impl Into<String>) -> Self {
-        Self { kind, message: message.into(), location: None, notes: Vec::new(), custom_code: None }
+        Self { kind, message: message.into(), location: None, notes: Vec::new(), helps: Vec::new(), custom_code: None }
     }
 
     pub fn syntax(message: impl Into<String>) -> Self {
@@ -130,6 +131,12 @@ impl JavserError {
         self
     }
 
+    /// Attach actionable guidance to the diagnostic.
+    pub fn with_help(mut self, help: impl Into<String>) -> Self {
+        self.helps.push(help.into());
+        self
+    }
+
     pub fn message(&self) -> &str {
         &self.message
     }
@@ -140,6 +147,10 @@ impl JavserError {
 
     pub fn notes(&self) -> &[String] {
         &self.notes
+    }
+
+    pub fn helps(&self) -> &[String] {
+        &self.helps
     }
 }
 
