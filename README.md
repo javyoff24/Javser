@@ -33,7 +33,7 @@ Requires Rust and Cargo.
 
 ```sh
 cargo build
-cargo test
+cargo test --all-targets
 cargo run -- check examples/variables.jvs
 cargo run -- eval "10 + 5 * 2"
 cargo run -- condition "18 >= 18 and true"
@@ -56,7 +56,7 @@ Part 5 adds function declarations, typed parameters, return annotations, call va
 
 ## Part 6 — Data Structures
 
-Part 6.1 introduces arrays, lists, objects, maps, and the JavserValue model. Part 6.2 adds indexed/keyed get, set, and remove operations. Part 6.3 adds deep path access and mutation. Part 6.4 adds sort, reverse, contains, find, filter, map, and clear. Part 6.5 adds borrowing iterators and indexed iteration. Part 6.6 adds JSON serialization, pretty serialization, JSON parsing, and JSON validation. Part 6.7 adds collection search, counting, min/max, unique values, and length. Part 6.8 adds numeric aggregation, predicate checks, slicing, and folding. Part 6.9 adds runtime type inspection, exact type checks, numeric and string constraints, homogeneous collection checks, and object schema validation.
+Part 6.1 introduces arrays, lists, objects, maps, and the JavserValue model. Part 6.2 adds indexed/keyed get, set, and remove operations. Part 6.3 adds deep path access and mutation. Part 6.4 adds sort, reverse, contains, find, filter, map, and clear. Part 6.5 adds borrowing iterators and indexed iteration. Part 6.6 adds JSON serialization, pretty serialization, JSON parsing, and JSON validation. Part 6.7 adds collection search, counting, min/max, unique values, and length. Part 6.8 adds numeric aggregation, predicate checks, slicing, and folding. Part 6.9 adds runtime type inspection, exact type checks, numeric and string constraints, homogeneous collection checks, and object schema validation. Part 6.10 adds cross-module integration tests and consolidates the public Rust API.
 
 Example Rust API:
 
@@ -94,6 +94,17 @@ JSON arrays restore as JavserArray; JSON objects restore as JavserObject. Standa
 
 All Part 6 APIs currently operate on Rust values. The proposed collection syntax in examples/part6_*.jvs is documentation only; the source parser/runtime does not yet parse or execute those collection expressions.
 
+## Part 6.10 — Integration and completion
+
+The integration suite checks that nested objects, maps, arrays, schemas, JSON conversion, collection operations, algorithms, iterators, and mutation APIs work together. Run it with:
+
+```sh
+cargo test --all-targets
+cargo test --lib part6::integration_tests
+```
+
+Part 6 is complete as a Rust-side data-structures library milestone. This does not mean collection syntax is executable in .jvs yet; connecting the modules to the source parser and runtime is a later compiler milestone.
+
 ## Current scope
 
 Part 1 implements variable declarations, primitive type inference, explicit type checking, and the check CLI command. Part 2 adds arithmetic, comparison, logical operators, precedence, parentheses, and an expression evaluator. Source-level expressions inside let declarations will be connected in a later integration step.
@@ -110,6 +121,7 @@ Part 1 implements variable declarations, primitive type inference, explicit type
 ```text
 src/
   main.rs
+  lib.rs
   part2/
   part3/
   part4/
@@ -125,6 +137,7 @@ src/
     advanced.rs
     algorithms.rs
     validation.rs
+    integration_tests.rs
 examples/
   variables.jvs
   part2_operators.jvs
