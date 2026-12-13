@@ -175,7 +175,7 @@ impl BlockParser<'_> {
             match significant[0].kind {
                 TokenKind::Catch => {
                     let (error_name, error_type) = match significant.as_slice() {
-                        [_, open, close] if open.kind == TokenKind::LeftBrace && close.kind == TokenKind::LeftBrace => (None, None),
+                        [_, brace] if brace.kind == TokenKind::LeftBrace => (None, None),
                         [_, open, name, close, brace]
                             if open.kind == TokenKind::LeftParen
                                 && name.kind == TokenKind::Identifier
