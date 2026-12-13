@@ -519,9 +519,9 @@ fn main() {
         return;
     }
     if args.len() == 3 && args[1] == "check-types" {
-        let source = match fs::read_to_string(&args[2]) {
+        let source = match javser::modules::resolve_file(&args[2]) {
             Ok(source) => source,
-            Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
+            Err(error) => { eprintln!("Javser import error: {}", error); process::exit(1); }
         };
         match javser::type_system::check_source(&source) {
             Ok(report) => println!(
