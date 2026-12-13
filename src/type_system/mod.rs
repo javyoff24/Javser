@@ -194,11 +194,15 @@ impl TypeChecker {
                     Some(name) => Type::parse(&name.0).unwrap_or_else(|message| { self.diagnostic("T001", message, statement.span); Type::Any }),
                     None => Type::Any,
                 };
-                let signatures = self.functions.entry(name.clone()).or_default();
-                if signatures.iter().any(|sig| sig.parameters == parameter_types && sig.required == required) {
+                let duplicate = self.functions.get(name).is_some_and(|signatures| {
+                    signatures.iter().any(|sig| sig.parameters == parameter_types && sig.required == required)
+                });
+                if duplicate {
                     self.diagnostic("T008", format!("Duplicate function signature '{name}'"), statement.span);
                 } else {
-                    signatures.push(FunctionSignature { parameters: parameter_types, required, return_type: result, span: statement.span });
+                    self.functions.entry(name.clone()).or_default().push(FunctionSignature {
+                        parameters: parameter_types, required, return_type: result, span: statement.span
+                    });
                 }
                 self.report.functions += 1;
             }
