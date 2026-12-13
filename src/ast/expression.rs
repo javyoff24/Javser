@@ -67,4 +67,5 @@ pub enum ExpressionKind {
         arguments: Vec<Expression>,
     },
     Group(Box<Expression>),
+    Await(Box<Expression>),
 }
