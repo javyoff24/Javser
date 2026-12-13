@@ -64,7 +64,7 @@ fn validate_statements(
                 validate_statements(body, function_depth, loop_depth + 1, signatures, errors);
             }
             StatementKind::Loop { body } => validate_statements(body, function_depth, loop_depth + 1, signatures, errors),
-            StatementKind::Function { name, parameters, body, .. } => {
+            StatementKind::Function { name, parameters, body, .. } | StatementKind::AsyncFunction { name, parameters, body, .. } => {
                 if name.trim().is_empty() { push(errors, "A003", "Function name cannot be empty", statement.span); }
                 let mut parameter_names = HashSet::new();
                 let mut optional_seen = false;
@@ -125,7 +125,7 @@ fn validate_statements(
 
 fn validate_expression(expression: &Expression, errors: &mut Vec<AstValidationError>) {
     match &expression.kind {
-        ExpressionKind::Unary { operand, .. } | ExpressionKind::Group(operand) => validate_expression(operand, errors),
+        ExpressionKind::Unary { operand, .. } | ExpressionKind::Group(operand) | ExpressionKind::Await(operand) => validate_expression(operand, errors),
         ExpressionKind::Binary { left, right, .. } => {
             validate_expression(left, errors);
             validate_expression(right, errors);
