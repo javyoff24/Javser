@@ -2,6 +2,7 @@ use std::{collections::HashMap, env, fs, process};
 use javser::{ast, parser};
 
 mod security;
+mod logging;
 mod operators;
 pub mod backend;
 mod conditions;
