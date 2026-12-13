@@ -61,7 +61,7 @@ Part 6.1 introduces arrays, lists, objects, maps, and the JavserValue model. Par
 Example Rust API:
 
 ```rust
-use javser::part6::{average, sum, take, JavserValue};
+use javser::data_structures::{average, sum, take, JavserValue};
 
 let values = JavserValue::Array(/* array values */);
 let total = sum(&values)?;
@@ -72,7 +72,7 @@ let first_three = take(&values, 3)?;
 Validation API:
 
 ```rust
-use javser::part6::{
+use javser::data_structures::{
     validate_number_range, validate_string_length, validate_type,
     FieldRule, ObjectSchema, ValueType, JavserValue,
 };
@@ -100,7 +100,7 @@ The integration suite checks that nested objects, maps, arrays, schemas, JSON co
 
 ```sh
 cargo test --all-targets
-cargo test --lib part6::integration_tests
+cargo test --lib data_structures::integration_tests
 ```
 
 Part 6 is complete as a Rust-side data-structures library milestone. This does not mean collection syntax is executable in .jvs yet; connecting the modules to the source parser and runtime is a later compiler milestone.
@@ -109,7 +109,11 @@ Part 6 is complete as a Rust-side data-structures library milestone. This does n
 
 Part 7.1 introduces `JavserError`, source locations, diagnostic notes, and `JavserResult<T>`. Part 7.2 adds categorized errors through `ErrorKind`, including stable diagnostic codes for syntax, type, runtime, name, import, I/O, and validation failures, plus custom categories. Part 7.3 adds static validation for nested `try` / `catch` blocks. Part 7.4 adds static validation for `throw` statements and a Rust helper that constructs structured runtime errors (`E003`). Part 7.5 adds static validation for nested `try` / `catch` / `finally` structures. Part 7.6 adds named custom error declarations and a Rust API that converts them into structured Javser errors. Part 7.7 adds unique E100–E998 codes for custom errors through an error-code registry. Part 7.8 adds compiler-style diagnostics with source excerpts, caret markers, notes, and help hints. Part 7.9 integrates structured error propagation and catching helpers with functions, plus static validation of function error constructs. Part 7.10 adds cross-module integration tests for custom error registration, diagnostic rendering, nested function propagation, catch recovery, and source validators. Run `cargo run -- validate-try-catch examples/part7_errors.jvs`, `cargo run -- validate-throw examples/part7_errors.jvs`, and `cargo run -- validate-finally examples/part7_errors.jvs`, and `cargo run -- validate-custom-errors examples/part7_errors.jvs`, and `cargo run -- validate-error-codes examples/part7_errors.jvs` to validate the examples.
 
-Run `cargo test --lib part7::integration_tests` to execute the Part 7.10 cross-module test suite. These are Rust-side APIs and validators. They do not yet execute `.jvs` code, evaluate thrown expressions, propagate source-level exceptions, guarantee finally cleanup execution, bind catch variables at runtime, or register and propagate custom diagnostic codes from `.jvs` source code.
+Run `cargo test --lib error_handling::integration_tests` to execute the Part 7.10 cross-module test suite. These are Rust-side APIs and validators. They do not yet execute `.jvs` code, evaluate thrown expressions, propagate source-level exceptions, guarantee finally cleanup execution, bind catch variables at runtime, or register and propagate custom diagnostic codes from `.jvs` source code.
+
+## Part 8 — Runtime
+
+Part 8.1 introduces the runtime module, RuntimeContext, lexical scope stack, variable declaration, lookup, assignment, and structured runtime results. It establishes the execution-state foundation; source-level .jvs execution is implemented in subsequent milestones. See docs/parts/part-08-runtime.md.
 
 ## Current scope
 
@@ -134,17 +138,9 @@ src/
   functions/
   data_structures/
   error_handling/
-    values.rs
-    collections.rs
-    operations.rs
-    nested.rs
-    utilities.rs
-    iterators.rs
-    serialization.rs
-    advanced.rs
-    algorithms.rs
-    validation.rs
-    integration_tests.rs
+  runtime/
+    mod.rs
+    context.rs
 examples/
   variables.jvs
   part2_operators.jvs
