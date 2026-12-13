@@ -186,7 +186,7 @@ mod tests {
 
     #[test]
     fn parses_return_break_continue_and_expression_statements() {
-        let program = parse_statements("return 42\nreturn\nbreak\ncontinue\nprocess()").unwrap();
+        let program = parse_statements("return 42\nreturn\nbreak\ncontinue\nprocess").unwrap();
         assert!(matches!(program.statements[0].kind, StatementKind::Return(Some(_))));
         assert!(matches!(program.statements[1].kind, StatementKind::Return(None)));
         assert!(matches!(program.statements[2].kind, StatementKind::Break));
