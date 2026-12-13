@@ -5,7 +5,8 @@ const PARTS = [
   ["Part 32","CLI Reference","part-32-cli-reference.md"],
   ["Part 33","Backend Development","part-33-backend-development.md"],
   ["Part 34","Project Structure","part-34-project-structure.md"],
-  ["Part 35","Troubleshooting","part-35-troubleshooting.md"]
+  ["Part 35","Troubleshooting","part-35-troubleshooting.md"],
+  ["Part 36","Complete Language Grammar","part-36-language-grammar.md"]
 ];
 
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
