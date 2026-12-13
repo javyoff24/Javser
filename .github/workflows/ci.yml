@@ -56,5 +56,7 @@ jobs:
         run: cargo run --quiet -- run examples/part8_runtime.jvs
       - name: Run Part 9.1 AST tests
         run: cargo test --lib ast
+      - name: Run Part 9.2 token model tests
+        run: cargo test --lib tokens
       - name: Build release binary
         run: cargo build --release
