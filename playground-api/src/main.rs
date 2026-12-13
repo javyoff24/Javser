@@ -53,7 +53,13 @@ fn handle(mut stream: TcpStream) -> std::io::Result<()> {
     }
 
     if method == "OPTIONS" {
-        return response(&mut stream, "204 No Content", &json!({}));
+        // A 204 response must not contain a response body. Browsers reject
+        // malformed preflight responses and surface the fetch failure as TypeError.
+        write!(
+            stream,
+            "HTTP/1.1 204 No Content\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: POST, GET, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type\r\nAccess-Control-Max-Age: 86400\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+        )?;
+        return stream.flush();
     }
     if method == "GET" && (path == "/health" || path == "/") {
         return response(&mut stream, "200 OK", &json!({"ok":true,"runtime":"Javser Rust AST interpreter","version":"0.1.0"}));
