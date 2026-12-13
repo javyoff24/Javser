@@ -59,6 +59,21 @@ fn format_statement(statement: &Statement, depth: usize, output: &mut String) {
             let result = return_type.as_ref().map(|ty| format!(" -> {}", ty.0)).unwrap_or_default();
             block(&format!("fn {name}({params}){result}"), body, depth, output);
         }
+        StatementKind::AsyncFunction { name, parameters, return_type, body } => {
+            let params = parameters.iter().map(|parameter| {
+                let default = parameter.default_value.as_ref().map(|value| format!(" = {}", format_expression(value, 0))).unwrap_or_default();
+                format!("{}: {}{}", parameter.name, parameter.parameter_type.0, default)
+            }).collect::<Vec<_>>().join(", ");
+            let result = return_type.as_ref().map(|ty| format!(" -> {}", ty.0)).unwrap_or_default();
+            block(&format!("async fn {name}({params}){result}"), body, depth, output);
+        }
+            let params = parameters.iter().map(|parameter| {
+                let default = parameter.default_value.as_ref().map(|value| format!(" = {}", format_expression(value, 0))).unwrap_or_default();
+                format!("{}: {}{}", parameter.name, parameter.parameter_type.0, default)
+            }).collect::<Vec<_>>().join(", ");
+            let result = return_type.as_ref().map(|ty| format!(" -> {}", ty.0)).unwrap_or_default();
+            block(&format!("fn {name}({params}){result}"), body, depth, output);
+        }
         StatementKind::Return(value) => {
             let suffix = value.as_ref().map(|value| format!(" {}", format_expression(value, 0))).unwrap_or_default();
             line(output, depth, &format!("return{suffix}"));
@@ -93,6 +108,7 @@ fn format_expression(expression: &Expression, parent_precedence: u8) -> String {
         }, 10),
         ExpressionKind::Identifier(name) => (name.clone(), 10),
         ExpressionKind::Group(inner) => (format!("({})", format_expression(inner, 0)), 10),
+        ExpressionKind::Await(inner) => (format!("await {}", format_expression(inner, 8)), 8),
         ExpressionKind::Call { callee, arguments } => {
             let args = arguments.iter().map(|arg| format_expression(arg, 0)).collect::<Vec<_>>().join(", ");
             (format!("{}({args})", format_expression(callee, 9)), 9)
