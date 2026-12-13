@@ -1,0 +1,21 @@
+// Part 8.4 — runtime conditional execution
+let age: int = 20
+let score: int = 75
+
+if age >= 18 {
+    let access: true
+} else {
+    let access: false
+}
+
+if score >= 90 {
+    let grade: "A"
+} else if score >= 70 {
+    let grade: "B"
+} else {
+    let grade: "C"
+}
+
+if false {
+    let never_created: 1
+}
