@@ -10,10 +10,35 @@ pub fn evaluate_expression(
     expression: &Expression,
     context: &RuntimeContext,
 ) -> JavserResult<RuntimeValue> {
-    evaluate_inner(expression, context)
+    let mut unavailable = |name: &str, _arguments: Vec<RuntimeValue>| {
+        Err(JavserError::runtime(format!(
+            "Function '{}' cannot be called by the standalone expression evaluator; use AstInterpreter",
+            name
+        )))
+    };
+    evaluate_expression_with(expression, context, &mut unavailable)
 }
 
-fn evaluate_inner(expression: &Expression, context: &RuntimeContext) -> JavserResult<RuntimeValue> {
+/// Evaluate an expression and delegate named function calls to the supplied handler.
+pub fn evaluate_expression_with<F>(
+    expression: &Expression,
+    context: &RuntimeContext,
+    call_handler: &mut F,
+) -> JavserResult<RuntimeValue>
+where
+    F: FnMut(&str, Vec<RuntimeValue>) -> JavserResult<RuntimeValue>,
+{
+    evaluate_inner(expression, context, call_handler)
+}
+
+fn evaluate_inner<F>(
+    expression: &Expression,
+    context: &RuntimeContext,
+    call_handler: &mut F,
+) -> JavserResult<RuntimeValue>
+where
+    F: FnMut(&str, Vec<RuntimeValue>) -> JavserResult<RuntimeValue>,
+{
     let result = match &expression.kind {
         ExpressionKind::Literal(literal) => Ok(match literal {
             Literal::String(value) => JavserValue::String(value.clone()),
@@ -23,20 +48,20 @@ fn evaluate_inner(expression: &Expression, context: &RuntimeContext) -> JavserRe
             Literal::Null => JavserValue::Null,
         }),
         ExpressionKind::Identifier(name) => context.get_variable(name).cloned(),
-        ExpressionKind::Group(inner) => evaluate_inner(inner, context),
+        ExpressionKind::Group(inner) => evaluate_inner(inner, context, call_handler),
         ExpressionKind::Unary { operator, operand } => {
-            let value = evaluate_inner(operand, context)?;
+            let value = evaluate_inner(operand, context, call_handler)?;
             evaluate_unary(*operator, value)
         }
         ExpressionKind::Binary { left, operator, right } => {
-            let left_value = evaluate_inner(left, context)?;
+            let left_value = evaluate_inner(left, context, call_handler)?;
             // Logical operators short-circuit: the right side is evaluated only
             // when its value is needed to determine the result.
             match operator {
                 BinaryOperator::And => match expect_bool(left_value, "left operand of 'and'")? {
                     false => Ok(JavserValue::Bool(false)),
                     true => Ok(JavserValue::Bool(expect_bool(
-                        evaluate_inner(right, context)?, "right operand of 'and'"
+                        evaluate_inner(right, context, call_handler)?, "right operand of 'and'"
                     )?)),
                 },
                 BinaryOperator::Or => match expect_bool(left_value, "left operand of 'or'")? {
@@ -51,9 +76,16 @@ fn evaluate_inner(expression: &Expression, context: &RuntimeContext) -> JavserRe
                 }
             }
         }
-        ExpressionKind::Call { .. } => Err(JavserError::runtime(
-            "Function calls in AST expressions are not available until Part 10.7",
-        )),
+        ExpressionKind::Call { callee, arguments } => {
+            let ExpressionKind::Identifier(name) = &callee.kind else {
+                return Err(JavserError::runtime("Only named functions can be called"));
+            };
+            let mut values = Vec::with_capacity(arguments.len());
+            for argument in arguments {
+                values.push(evaluate_inner(argument, context, call_handler)?);
+            }
+            call_handler(name, values)
+        },
     };
     result.map_err(|error| attach_location(error, expression))
 }
