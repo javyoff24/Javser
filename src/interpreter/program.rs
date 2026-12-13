@@ -416,6 +416,9 @@ impl AstInterpreter {
         if self.call_stack.len() >= MAX_CALL_DEPTH {
             return Err(JavserError::runtime(format!("Maximum function call depth ({MAX_CALL_DEPTH}) exceeded")));
         }
+        if crate::builtins::is_builtin(name) {
+            return crate::builtins::call(name, arguments);
+        }
         let candidates = self.functions.get(name).cloned().ok_or_else(|| {
             JavserError::with_kind(ErrorKind::Name, format!("Undefined function '{}'", name))
         })?;
