@@ -147,8 +147,11 @@ impl BlockParser<'_> {
         }];
         let mut else_branch = None;
 
+        let header_indent = line.len() - line.trim_start().len();
         loop {
             let Some(next) = self.lines.get(self.current).copied() else { break };
+            let next_indent = next.len() - next.trim_start().len();
+            if next_indent != header_indent { break; }
             let trimmed = next.trim();
             let header = if trimmed.starts_with("} else") {
                 trimmed.strip_prefix('}').unwrap().trim_start()
