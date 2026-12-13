@@ -69,6 +69,7 @@ pub struct AstInterpreter {
     executed_steps: u64,
     functions: HashMap<String, Vec<FunctionDefinition>>,
     call_stack: Vec<String>,
+    debugger: Option<crate::debugger::Debugger>,
 }
 
 impl AstInterpreter {
@@ -83,6 +84,7 @@ impl AstInterpreter {
             executed_steps: 0,
             functions: HashMap::new(),
             call_stack: Vec::new(),
+            debugger: None,
         }
     }
 
@@ -90,6 +92,11 @@ impl AstInterpreter {
     pub fn context_mut(&mut self) -> &mut RuntimeContext { &mut self.context }
     pub fn step_limit(&self) -> u64 { self.step_limit }
     pub fn executed_steps(&self) -> u64 { self.executed_steps }
+
+    /// Attach an interactive debugger. Statements pause before execution.
+    pub fn set_debugger(&mut self, debugger: crate::debugger::Debugger) {
+        self.debugger = Some(debugger);
+    }
 
     pub fn consume_step(&mut self) -> JavserResult<()> {
         if self.executed_steps >= self.step_limit {
@@ -268,6 +275,20 @@ impl AstInterpreter {
 
     fn execute_statements(&mut self, statements: &[Statement]) -> JavserResult<Flow> {
         for statement in statements {
+            if let Some(debugger) = &self.debugger {
+                let mut variables = Vec::new();
+                for name in self.context.visible_variable_names() {
+                    if let Ok(value) = self.context.get_variable(&name) {
+                        variables.push((name, to_display_string(value).unwrap_or_else(|_| format!("{:?}", value))));
+                    }
+                }
+                debugger.before_statement(crate::debugger::DebugEvent {
+                    line: statement.span.start.line,
+                    column: statement.span.start.column,
+                    variables,
+                    call_stack: self.call_stack.clone(),
+                }).map_err(|error| self.at_statement(error, statement))?;
+            }
             self.consume_step().map_err(|error| self.at_statement(error, statement))?;
             let flow = self.execute_statement(statement)
                 .map_err(|error| self.at_statement(error, statement))?;
