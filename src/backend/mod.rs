@@ -15,6 +15,8 @@ use crate::logging::{Logger, LoggerConfig, Metrics};
 
 pub mod middleware;
 pub mod websocket;
+pub mod rate_limit;
+use rate_limit::{RateLimitConfig, RateLimiter};
 use middleware::{Middleware, MiddlewareChain};
 
 const MAX_REQUEST_BYTES: usize = 1024 * 1024;
@@ -39,6 +41,7 @@ pub struct ServerConfig {
     pub address: String,
     pub routes: Vec<Route>,
     pub middlewares: MiddlewareChain,
+    pub rate_limit: Option<RateLimitConfig>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -94,6 +97,7 @@ impl ServerConfig {
         let mut address = None;
         let mut routes = Vec::new();
         let mut middlewares = MiddlewareChain::new();
+        let mut rate_limit = None;
         let mut inside = false;
         let mut closed = false;
 
@@ -130,6 +134,17 @@ impl ServerConfig {
             if line == "}" {
                 inside = false;
                 closed = true;
+                continue;
+            }
+            if line.starts_with("rate_limit ") {
+                if rate_limit.is_some() { return Err(format!("Only one rate_limit declaration is allowed (line {})", line_number)); }
+                let parts = line.split_whitespace().collect::<Vec<_>>();
+                let ["rate_limit", max, "per", seconds] = parts.as_slice() else {
+                    return Err(format!("Expected 'rate_limit <requests> per <seconds>' at line {}", line_number));
+                };
+                let max = max.parse::<u32>().map_err(|_| format!("Invalid rate-limit request count at line {}", line_number))?;
+                let seconds = seconds.parse::<u64>().map_err(|_| format!("Invalid rate-limit window at line {}", line_number))?;
+                rate_limit = Some(RateLimitConfig::new(max, Duration::from_secs(seconds)).map_err(|e| format!("{} at line {}", e, line_number))?);
                 continue;
             }
             if line.starts_with("middleware ") {
@@ -194,7 +209,7 @@ impl ServerConfig {
         if routes.is_empty() {
             return Err("Server must declare at least one route".to_owned());
         }
-        Ok(Self { address, routes, middlewares })
+        Ok(Self { address, routes, middlewares, rate_limit })
     }
 
     pub fn handle(&self, request: &HttpRequest) -> HttpResponse {
@@ -260,10 +275,11 @@ pub fn serve_with_observability(config: ServerConfig, logger: Logger, metrics: A
         .map_err(|error| format!("Could not bind {}: {}", config.address, error))?;
     let address = listener.local_addr().map_err(|error| error.to_string())?;
     let _ = logger.info(format!("HTTP server listening on http://{address}"));
+    let limiter = config.rate_limit.map(RateLimiter::new);
     for incoming in listener.incoming() {
         match incoming {
             Ok(mut stream) => {
-                if let Err(error) = handle_connection(&mut stream, &config, &logger, &metrics) {
+                if let Err(error) = handle_connection(&mut stream, &config, &logger, &metrics, limiter.as_ref()) {
                     metrics.record_error();
                     let _ = logger.warn(format!("HTTP request failed: {error}"));
                 }
@@ -277,10 +293,21 @@ pub fn serve_with_observability(config: ServerConfig, logger: Logger, metrics: A
     Ok(())
 }
 
-fn handle_connection(stream: &mut TcpStream, config: &ServerConfig, logger: &Logger, metrics: &Metrics) -> Result<(), String> {
+fn handle_connection(stream: &mut TcpStream, config: &ServerConfig, logger: &Logger, metrics: &Metrics, limiter: Option<&RateLimiter>) -> Result<(), String> {
     stream.set_read_timeout(Some(Duration::from_secs(5))).map_err(|e| e.to_string())?;
     let request = read_request(stream)?;
-    let response = config.handle(&request);
+    let response = if let Some(limiter) = limiter {
+        let client = stream.peer_addr().map_err(|e| e.to_string())?.ip();
+        let decision = limiter.check(client);
+        if decision.allowed { config.handle(&request) } else {
+            let mut response = HttpResponse::new(429, "application/json; charset=utf-8", br#"{"error":"Too Many Requests"}"#.to_vec());
+            let seconds = decision.retry_after.as_secs().saturating_add(u64::from(decision.retry_after.subsec_nanos() > 0));
+            response.headers.push(("Retry-After".into(), seconds.to_string()));
+            response.headers.push(("X-RateLimit-Limit".into(), limiter.config().max_requests.to_string()));
+            response.headers.push(("X-RateLimit-Remaining".into(), "0".into()));
+            response
+        }
+    } else { config.handle(&request) };
     metrics.record_request(response.status);
     let _ = logger.info(format!("{} {} -> {}", request.method, request.path, response.status));
     stream.write_all(&response.to_bytes()).map_err(|e| e.to_string())
