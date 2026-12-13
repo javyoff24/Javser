@@ -477,14 +477,22 @@ mod tests {
     }
     #[test]
     fn checks_async_task_and_await_types() {
-        let source = "async fn load(id: int) -> int {\\n    return id\\n}\\nfn main() -> int {\\n    let task: Task<int> = load(7)\\n    return await task\\n}";
+        let source = r#"async fn load(id: int) -> int {
+    return id
+}
+fn main() -> int {
+    let task: Task<int> = load(7)
+    return await task
+}"#;
         let report = check_source(source).unwrap();
         assert_eq!(report.functions, 2);
     }
 
     #[test]
     fn rejects_await_on_non_task_type() {
-        let errors = check_source("fn main() {\\n    let value = await 7\\n}").unwrap_err();
+        let errors = check_source(r#"fn main() {
+    let value = await 7
+}"#).unwrap_err();
         assert!(errors.iter().any(|error| error.contains("T011")));
     }
 
