@@ -25,7 +25,7 @@ impl From<LexError> for ParseError {
 
 /// Parses exactly one expression from source text.
 pub fn parse_expression(source: &str) -> Result<Expression, Vec<ParseError>> {
-    let tokens = lex(source).map_err(|errors| errors.into_iter().map(ParseError::from).collect())?;
+    let tokens = lex(source).map_err(|errors| errors.into_iter().map(ParseError::from).collect::<Vec<_>>())?;
     Parser::new(tokens).parse()
 }
 
