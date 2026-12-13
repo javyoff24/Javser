@@ -46,3 +46,9 @@
 @media(max-width:800px){.playground-workspace{grid-template-columns:1fr}.editor-wrap,#code-editor{min-height:320px}.line-numbers{min-height:320px}#output{min-height:190px}.support-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.playground-main{padding-top:35px}.playground-intro h1{letter-spacing:-3px}.playground-actions{align-items:stretch;flex-direction:column}.action-left,.action-right{display:grid;grid-template-columns:1fr 1fr}.action-right #run-code{grid-column:span 2}.support-grid{grid-template-columns:1fr 1fr}.editor-wrap{grid-template-columns:34px minmax(0,1fr)}#code-editor{padding:14px 10px;font-size:12px}.line-numbers{font-size:12px;padding-right:7px}}
 @media(prefers-reduced-motion:reduce){.playground-main *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* CodeMirror 6 editor */
+#code-editor-host{height:370px;max-height:620px;overflow:hidden;background:#080e18}
+#code-editor-host .cm-editor{height:100%}
+#code-editor-host .cm-scroller{min-height:100%}
+@media(max-width:800px){#code-editor-host{height:320px}}
