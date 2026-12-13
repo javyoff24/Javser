@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220"><meta name="description" content="Javser is a Rust-powered, backend-focused programming language. Build APIs, work with databases and write server-side programs."><meta property="og:title" content="Javser — Backend, built with clarity"><meta property="og:description" content="A Rust-powered backend programming language."><meta property="og:image" content="assets/javser-banner.svg"><title>Javser — Backend, built with clarity</title><link rel="icon" href="assets/javser-icon.svg"><link rel="stylesheet" href="styles.css"></head>
+<body><header class="topbar"><div class="wrap nav"><a class="brand" href="./"><img src="assets/javser-icon.svg" alt="">Javser</a><nav class="navlinks"><a class="active" href="./">Home</a><a href="docs.html">Documentation</a><a href="https://github.com/javyoff24/Javser">GitHub ↗</a></nav><a class="nav-cta" href="https://github.com/javyoff24/Javser/releases">Get v0.1.0 ↗</a></div></header>
+<main><section class="hero"><div class="wrap"><div class="eyebrow"><i class="dot"></i> OPEN SOURCE · RUST POWERED</div><h1>Backend,<br>built with <span>clarity.</span></h1><p class="hero-copy">Meet Javser — an experimental programming language designed around the things backend developers build every day: APIs, data, services, and reliable server-side systems.</p><div class="actions"><a class="button primary" href="docs.html">Explore documentation <span>→</span></a><a class="button secondary" href="https://github.com/javyoff24/Javser">View on GitHub ↗</a></div><div class="hero-meta"><span>Rust implementation</span><span>MIT licensed</span><span>First release · v0.1.0</span></div><img class="hero-art" src="assets/javser-icon.svg" alt="Javser mascot mark">
+<div class="terminal"><div class="terminal-head"><i class="traffic"></i><i class="traffic"></i><i class="traffic"></i><span style="margin-left:8px">hello.jvs</span></div><pre><span class="kw">fn</span> greet(name: string) -> string {
+    <span class="kw">return</span> <span class="str">"Hello, "</span> + name
+}
+
+<span class="kw">fn</span> main() -> int {
+    <span class="kw">let</span> message = greet(<span class="str">"backend"</span>)
+    output(message)
+    <span class="kw">return</span> 0
+}</pre></div></div></section>
+<section class="section"><div class="wrap"><div class="section-head"><div class="kicker">01 / The language</div><h2>Everything starts with a clear foundation.</h2><p>Readable syntax backed by a real Rust implementation. Learn the language progressively, from variables and functions to a working backend toolkit.</p></div><div class="grid">
+<article class="feature"><div class="feature-icon">01 — CORE</div><h3>Expressive language</h3><p>Variables, operators, functions, control flow, parsing, AST interpretation, and static type checking.</p></article>
+<article class="feature"><div class="feature-icon">02 — RUNTIME</div><h3>Runtime & concurrency</h3><p>Scoped execution, structured errors, async functions, tasks, and a growing standard library.</p></article>
+<article class="feature"><div class="feature-icon">03 — BACKEND</div><h3>Build server APIs</h3><p>HTTP routes, middleware, request limits, a WebSocket host API, and an HTTP client.</p></article>
+<article class="feature"><div class="feature-icon">04 — DATA</div><h3>Work with data</h3><p>SQLite integration, parameterized queries, transactions, JSON utilities, and configuration.</p></article>
+<article class="feature"><div class="feature-icon">05 — TOOLING</div><h3>Developer experience</h3><p>Package manager, source-level tests, interactive debugger, logs, and monitoring primitives.</p></article>
+<article class="feature"><div class="feature-icon">06 — SAFETY</div><h3>Security foundations</h3><p>Token generation, safe path resolution, header validation, and secret comparison helpers.</p></article>
+</div></div></section>
+<section class="section"><div class="wrap"><div class="section-head"><div class="kicker">02 / Get started</div><h2>From repository to first run.</h2><p>Javser is open source. Build it locally with the Rust toolchain and explore the included examples.</p></div><div class="steps"><article class="step"><b>STEP 01</b><h3>Clone the project</h3><p>Get the source code and move into the repository.</p></article><article class="step"><b>STEP 02</b><h3>Build with Cargo</h3><p>Compile the CLI and run the full Rust test suite.</p></article><article class="step"><b>STEP 03</b><h3>Run an example</h3><p>Execute a sample Javser program with the AST interpreter.</p></article></div><div class="terminal"><div class="terminal-head"><i class="traffic"></i><i class="traffic"></i><i class="traffic"></i><span style="margin-left:8px">terminal</span></div><pre>git clone https://github.com/javyoff24/Javser.git
+cd Javser
+cargo build --release
+cargo test --all-targets
+cargo run -- run-ast examples/part16_builtins.jvs</pre></div></div></section>
+<section class="section"><div class="wrap"><div class="callout"><div><div class="kicker">03 / Learn Javser</div><h2>Start with the docs. Build something real.</h2><p>Follow the 29 completed development parts and their examples.</p></div><a class="button primary" href="docs.html">Read the docs →</a></div></div></section></main>
+<footer class="footer"><div class="wrap footer-inner"><span>© 2026 Javser · Open source under MIT</span><span>Built with Rust. Designed for backend development.</span><span><a href="https://github.com/javyoff24/Javser">GitHub ↗</a> · <a href="docs.html">Docs</a></span></div></footer></body></html>
