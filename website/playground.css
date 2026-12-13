@@ -68,3 +68,11 @@
 #code-editor-host .cm-cursor{border-left-width:2px}
 @media(max-width:800px){.editor-wrap{height:360px;min-height:360px}#code-editor-host{height:100%}}
 @media(max-width:560px){.editor-wrap{height:340px;min-height:340px}#code-editor-host .cm-content{padding:14px 10px;font-size:12px}}
+
+
+/* Keep the legacy textarea hidden while CodeMirror is active.
+   The ID selector above otherwise overrides the browser's [hidden] rule. */
+#code-editor[hidden]{display:none!important}
+#code-editor-host .cm-content[contenteditable="true"]{cursor:text;caret-color:#2dd4bf}
+#code-editor-host .cm-editor.cm-focused{outline:0}
+#code-editor-host .cm-content{user-select:text;-webkit-user-select:text;touch-action:pan-y}
