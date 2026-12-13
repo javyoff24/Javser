@@ -100,7 +100,7 @@ fn null() -> JavserValue { JavserValue::Null }
 pub fn call(name: &str, args: Vec<JavserValue>) -> JavserResult<JavserValue> {
     use JavserValue::*;
     if playground_capture_active() && (
-        matches!(name, "input" | "read_file" | "write_file" | "append_file" | "file_exists" | "delete_file" | "get_env" | "sleep" | "exit" | "clear")
+        matches!(name, "input" | "print_error" | "read_file" | "write_file" | "append_file" | "file_exists" | "delete_file" | "get_env" | "sleep" | "exit" | "clear")
         || name.starts_with("http.")
         || name.starts_with("database.")
         || name.starts_with("config.")
