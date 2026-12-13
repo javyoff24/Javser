@@ -172,3 +172,18 @@ Run:
 cargo run -- run-loops examples/part8_loops.jvs
 cargo test --lib runtime
 ```
+
+## Part 8.6 — Operator runtime integration
+
+Part 8.6 connects the existing Part 2 expression evaluator to RuntimeContext through evaluate_runtime_expression(expression, context). The bridge reads visible runtime variables, respects nearest-scope shadowing, evaluates arithmetic, comparisons, logical operators, unary operators, and string concatenation, then converts the result back to JavserValue.
+
+Supported runtime expression values are int, float, bool, and string. Null and collection values are rejected explicitly until the expression language defines their literal and operator semantics. Type errors use E002; evaluation failures such as division by zero and unresolved identifiers use E003.
+
+The CLI also provides javser eval-runtime <expression> for expressions without preloaded variables. This milestone exposes the runtime expression API; it does not yet make expression initializers, assignments, or arbitrary expression statements executable in .jvs source files.
+
+Run:
+
+```sh
+cargo run -- eval-runtime "10 + 5 * 2"
+cargo test --lib runtime
+```
