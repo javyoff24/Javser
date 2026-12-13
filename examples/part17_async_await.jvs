@@ -1,0 +1,18 @@
+async fn square(value: int) -> int {
+    return value * value
+}
+
+async fn main() -> int {
+    let first: Task<int> = square(5)
+    let second: Task<int> = square(6)
+    let third: Task<int> = square(7)
+
+    let a: int = await first
+    let b: int = await second
+    let c: int = await third
+
+    output(a)
+    output(b)
+    output(c)
+    return a + b + c
+}
