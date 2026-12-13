@@ -2,31 +2,37 @@
 
 ## Part 7.1: Error foundation
 
-This milestone introduces a shared, structured error representation for future Javser compiler and runtime components.
+Part 7.1 introduced `JavserError`, `SourceLocation`, diagnostic notes, and the `JavserResult<T>` alias. Errors implement Rust's `std::error::Error` and `Display`.
 
-The public Rust API is exported from `javser::part7`:
+## Part 7.2: Error types
 
-- `JavserError::new(message)` — create an error with a human-readable message.
-- `SourceLocation::new(line, column)` — attach a source line and column.
-- `SourceLocation::in_file(file, line, column)` — attach a file path and source position.
-- `JavserError::at(location)` — associate an error with its source location.
-- `JavserError::with_note(note)` — add explanatory notes.
-- `JavserResult<T>` — common `Result<T, JavserError>` alias.
+Part 7.2 classifies diagnostics using `ErrorKind`:
 
-Errors implement Rust's `std::error::Error` and `Display`. Display output includes the source location when available and prints notes below the main message.
+| Kind | Code | Purpose |
+|---|---|---|
+| `General` | `E000` | Unclassified errors |
+| `Syntax` | `E001` | Invalid source syntax |
+| `Type` | `E002` | Type mismatches |
+| `Runtime` | `E003` | Execution-time failures |
+| `Name` | `E004` | Unknown or unresolved names |
+| `Import` | `E005` | Module/import failures |
+| `Io` | `E006` | Input/output failures |
+| `Validation` | `E007` | Invalid values or constraints |
+| `Custom(name)` | `E999` | User or library-defined category |
 
-Example Rust usage:
+Rust API:
 
 ```rust
-use javser::part7::{JavserError, JavserResult, SourceLocation};
+use javser::part7::{ErrorKind, JavserError};
 
-fn compile_name() -> JavserResult<()> {
-    Err(
-        JavserError::new("unknown name")
-            .at(SourceLocation::in_file("app.jvs", 3, 8))
-            .with_note("declare the variable before using it"),
-    )
-}
+let syntax_error = JavserError::syntax("unexpected token");
+let typed_error = JavserError::type_error("expected int, found string");
+let custom_error = JavserError::with_kind(
+    ErrorKind::Custom("DatabaseError".into()),
+    "connection refused",
+);
 ```
 
-Part 7.1 provides the shared Rust-side error foundation only. It does not yet parse or execute `try`, `catch`, `throw`, or `finally` in .jvs source. Error categories and catchable control flow are planned for later milestones.
+Use `error.kind()`, `error.code()`, and `error.message()` to inspect a diagnostic. Existing `JavserError::new` remains backward compatible and creates a `General` error.
+
+These are Rust-side diagnostic types. They do not yet create source-level catchable exceptions in .jvs programs; that is planned for later milestones.
