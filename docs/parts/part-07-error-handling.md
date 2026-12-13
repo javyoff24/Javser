@@ -96,3 +96,35 @@ cargo run -- validate-throw examples/part7_errors.jvs
 ```
 
 This milestone validates the throw statement shape and constructs Rust-side errors. It does not yet execute .jvs statements, evaluate thrown expressions, or propagate source-level exceptions into catch blocks. Runtime propagation will be implemented when the Javser interpreter is available.
+
+## Part 7.5: finally clauses
+
+A finally clause follows the catch block and is intended for cleanup that must happen regardless of whether the protected operation succeeds or fails:
+
+```javser
+try {
+    risky_operation()
+} catch error {
+    recover(error)
+} finally {
+    close_resources()
+}
+```
+
+The current grammar requires a catch clause; finally is optional and may appear once after catch. Nested try/catch/finally structures are supported by the static validator. Orphan finally clauses, missing bodies, and unclosed blocks are rejected.
+
+Rust API:
+
+```rust
+use javser::part7::validate_finally;
+
+let blocks = validate_finally(source)?;
+```
+
+CLI:
+
+```sh
+cargo run -- validate-finally examples/part7_errors.jvs
+```
+
+This is static validation only. The language runtime does not yet guarantee cleanup execution or implement source-level exception propagation.
