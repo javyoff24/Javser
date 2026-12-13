@@ -475,4 +475,24 @@ mod tests {
         assert!(parse_blocks("if {\n}\n").is_err());
         assert!(parse_blocks("for i from 1 {\n}\n").is_err());
     }
+
+    #[test]
+    fn parses_try_catch_and_finally_blocks() {
+        let source = "try {\n    throw \"failed\"\n} catch (error: RuntimeError) {\n    let handled = true\n} finally {\n    let cleaned = true\n}";
+        let program = parse_blocks(source).unwrap();
+        let StatementKind::Try { body, catches, finally_body } = &program.statements[0].kind else {
+            panic!("expected try statement");
+        };
+        assert_eq!(body.len(), 1);
+        assert_eq!(catches.len(), 1);
+        assert_eq!(catches[0].error_name.as_deref(), Some("error"));
+        assert_eq!(catches[0].error_type.as_ref().map(|ty| ty.0.as_str()), Some("RuntimeError"));
+        assert!(finally_body.is_some());
+    }
+
+    #[test]
+    fn parses_try_with_finally_without_catch() {
+        let program = parse_blocks("try {\n    let value = 1\n} finally {\n    let cleaned = true\n}").unwrap();
+        assert!(matches!(&program.statements[0].kind, StatementKind::Try { catches, finally_body: Some(_), .. } if catches.is_empty()));
+    }
 }
