@@ -17,8 +17,8 @@ pub fn return_type(name: &str) -> Option<&'static str> {
         "output"|"print_error"|"clear"|"sleep"|"exit"|"write_file"|"append_file"|"delete_file" => "null",
         "input"|"to_string"|"upper"|"lower"|"trim"|"replace"|"substring"|"read_file"|"get_env" => "string",
         "typeof" => "string",
-        "to_int"|"len"|"abs"|"min"|"max"|"round"|"floor"|"ceil"|"current_time" => "int",
-        "to_float"|"random" => "float",
+        "to_int"|"len"|"abs"|"min"|"max"|"round"|"floor"|"ceil"|"current_time"|"random" => "int",
+        "to_float" => "float",
         "to_bool"|"contains"|"starts_with"|"ends_with"|"file_exists" => "bool",
         _ => return None,
     })
