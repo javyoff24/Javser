@@ -174,5 +174,11 @@ jobs:
         run: cargo test --lib builtins::config
       - name: Execute Part 28 configuration example
         run: cargo run --quiet -- run-ast examples/part28_config.jvs
+      - name: Run Part 29 rate limiter tests
+        run: cargo test --lib backend::rate_limit
+      - name: Validate Part 29 rate-limit server example
+        run: cargo run --quiet -- check-server examples/part29_rate_limit.jvs
+      - name: Run Part 29 backend integration tests
+        run: cargo test --lib backend
       - name: Build release binary
         run: cargo build --release
