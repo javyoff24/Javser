@@ -154,5 +154,11 @@ jobs:
         run: cargo run --quiet -- check-types examples/part23_async_http.jvs
       - name: Execute Part 23 source-level async HTTP integration example
         run: cargo run --quiet --example part23_async_http
+      - name: Run Part 24 source-level database tests
+        run: cargo test --lib builtins::database
+      - name: Type-check Part 24 database example
+        run: cargo run --quiet -- check-types examples/part24_database.jvs
+      - name: Execute Part 24 database example
+        run: cargo run --quiet -- run-ast examples/part24_database.jvs
       - name: Build release binary
         run: cargo build --release
