@@ -1,9 +1,10 @@
-//! Part 6: data structures foundation.
+//! Part 6: data structures foundation and utilities.
 pub mod collections;
 pub mod nested;
 pub mod operations;
 pub mod utilities;
 pub mod iterators;
+pub mod serialization;
 pub mod values;
 #[cfg(test)]
 mod tests;
@@ -13,3 +14,4 @@ pub use operations::{get_index, get_key, remove_index, remove_key, set_index, se
 pub use nested::{get_path, remove_path, set_path, PathSegment};
 pub use utilities::{clear, contains, filter, find, map, reverse, sort};
 pub use iterators::{for_each, iter, iter_enumerate, JavserIter};
+pub use serialization::{from_json, to_json, to_json_pretty, validate_json};
