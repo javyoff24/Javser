@@ -12,6 +12,8 @@ pub enum TokenKind {
     // Keywords
     Let,
     Fn,
+    Async,
+    Await,
     If,
     Else,
     For,
@@ -81,6 +83,8 @@ impl TokenKind {
         Some(match word {
             "let" => Self::Let,
             "fn" => Self::Fn,
+            "async" => Self::Async,
+            "await" => Self::Await,
             "if" => Self::If,
             "else" => Self::Else,
             "for" => Self::For,
@@ -116,6 +120,8 @@ impl TokenKind {
             Self::String => "string",
             Self::Let => "let",
             Self::Fn => "fn",
+            Self::Async => "async",
+            Self::Await => "await",
             Self::If => "if",
             Self::Else => "else",
             Self::For => "for",
