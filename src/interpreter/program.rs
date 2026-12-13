@@ -1,7 +1,7 @@
 //! Complete direct AST interpreter execution engine.
 use std::collections::HashMap;
 use std::sync::{atomic::{AtomicU64, Ordering}, mpsc::{self, Receiver}, Mutex, OnceLock};
-use std::thread;
+
 
 use crate::ast::{
     validate_program, AssignmentOperator, BinaryOperator, CatchClause, Expression,
@@ -17,6 +17,19 @@ use super::expressions::evaluate_expression_with;
 const MAX_CALL_DEPTH: usize = 256;
 static NEXT_ASYNC_TASK_ID: AtomicU64 = AtomicU64::new(1);
 static ASYNC_TASKS: OnceLock<Mutex<HashMap<u64, Receiver<JavserResult<RuntimeValue>>>>> = OnceLock::new();
+static LANGUAGE_ASYNC_RUNTIME: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
+
+fn language_async_runtime() -> &'static tokio::runtime::Runtime {
+    LANGUAGE_ASYNC_RUNTIME.get_or_init(|| {
+        tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .max_blocking_threads(256)
+            .thread_name("javser-async")
+            .enable_all()
+            .build()
+            .expect("Javser async runtime could not be initialized")
+    })
+}
 
 fn async_tasks() -> &'static Mutex<HashMap<u64, Receiver<JavserResult<RuntimeValue>>>> {
     ASYNC_TASKS.get_or_init(|| Mutex::new(HashMap::new()))
@@ -486,10 +499,10 @@ impl AstInterpreter {
                 .insert(task_id, receiver);
             let mut task_interpreter = self.clone();
             let task_name = name.to_owned();
-            thread::Builder::new().name(format!("javser-async-{task_id}")).spawn(move || {
+            language_async_runtime().spawn_blocking(move || {
                 let result = task_interpreter.call_function_body(&task_name, definition, arguments);
                 let _ = sender.send(result);
-            }).map_err(|error| JavserError::runtime(format!("Could not start async task: {error}")))?;
+            });
             Ok(JavserValue::Int(task_id as i64))
         } else {
             self.call_function_body(name, definition, arguments)
@@ -607,6 +620,7 @@ fn value_matches_type(value: &RuntimeValue, expected: &str) -> bool {
         "list" => matches!(value, JavserValue::List(_)),
         "object" => matches!(value, JavserValue::Object(_)),
         "map" => matches!(value, JavserValue::Map(_)),
+        task if task.starts_with("Task<") && task.ends_with(">") => matches!(value, JavserValue::Int(id) if *id > 0),
         _ => false,
     }
 }
@@ -785,7 +799,7 @@ fn main() -> int {
         let error = interpreter.execute_source(r#"fn main() {
     let result = await 42
 }"#).unwrap_err();
-        assert!(error.message().contains("async task handle"));
+        assert_eq!(error.code(), "E002");
     }
 
     #[test]
