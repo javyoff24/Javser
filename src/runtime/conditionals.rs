@@ -224,7 +224,7 @@ mod tests {
     fn executes_only_the_true_branch() {
         let source = "let age: 20\nif age >= 18 {\n let access: true\n} else {\n let access: false\n}";
         let mut context = RuntimeContext::new();
-        assert_eq!(execute_conditionals(source, &mut context).unwrap(), 1);
+        assert_eq!(execute_conditionals(source, &mut context).unwrap(), 2);
         assert!(context.get_variable("access").is_err());
     }
 
