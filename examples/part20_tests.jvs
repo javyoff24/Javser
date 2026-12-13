@@ -1,0 +1,13 @@
+test "integer arithmetic" {
+    let result: int = 10 + 5 * 2
+    assert_eq(result, 20)
+}
+
+test "string standard library" {
+    assert_eq(string.upper("javser"), "JAVSER")
+}
+
+test "boolean conditions" {
+    assert(5 > 2)
+    assert_ne(10, 11)
+}
