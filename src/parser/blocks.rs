@@ -32,6 +32,10 @@ impl BlockParser<'_> {
                 self.current += 1;
                 continue;
             }
+            if expect_close && trimmed.starts_with("} else") {
+                // Leave the combined closing-brace/else header for parse_if.
+                return statements;
+            }
             if trimmed == "}" {
                 self.current += 1;
                 if expect_close { return statements; }
@@ -146,29 +150,42 @@ impl BlockParser<'_> {
         loop {
             let Some(next) = self.lines.get(self.current).copied() else { break };
             let trimmed = next.trim();
-            if !trimmed.starts_with("else") { break; }
-            let else_tokens = lex(next).map_err(|errors| errors.into_iter().map(|e| ParseError {
-                message: e.message, span: shift_span_line(e.span, self.current + 1),
+            let header = if trimmed.starts_with("} else") {
+                trimmed.strip_prefix('}').unwrap().trim_start()
+            } else if trimmed.starts_with("else") {
+                trimmed
+            } else {
+                break;
+            };
+            let header_offset = next.find(header).unwrap_or(0);
+            let else_tokens = lex(header).map_err(|errors| errors.into_iter().map(|e| ParseError {
+                message: e.message,
+                span: shift_span_line(e.span, self.current + 1),
             }).collect::<Vec<_>>())?;
-            let sig: Vec<&Token> = else_tokens.iter().filter(|t| !matches!(t.kind, TokenKind::Newline | TokenKind::Eof)).collect();
+            let sig: Vec<&Token> = else_tokens.iter()
+                .filter(|t| !matches!(t.kind, TokenKind::Newline | TokenKind::Eof))
+                .collect();
             let current_line = self.current + 1;
             if sig.last().map(|t| t.kind) != Some(TokenKind::LeftBrace) {
-                return Err(vec![error("Expected '{' after else header".into(), current_line, 1, next.len() + 1)]);
+                return Err(vec![error("Expected '{' after else header".into(), current_line, header_offset + 1, next.len() + 1)]);
             }
             self.current += 1;
             if sig.first().map(|t| t.kind) == Some(TokenKind::Else) && sig.get(1).map(|t| t.kind) == Some(TokenKind::If) {
-                let cond = parse_expression_slice(next, sig[1].span.end.column, sig.last().unwrap().span.start.column, current_line)?;
+                let cond = parse_expression_slice(header, sig[1].span.end.column, sig.last().unwrap().span.start.column, current_line)?;
                 let branch_body = self.parse_body(true);
                 branches.push(IfBranch {
                     condition: cond,
                     body: branch_body,
-                    span: SourceSpan::new(sig[1].span.start, SourcePosition { line: self.current.max(current_line), column: 1 }),
+                    span: SourceSpan::new(
+                        SourcePosition { line: current_line, column: header_offset + sig[1].span.start.column },
+                        SourcePosition { line: self.current.max(current_line), column: 1 },
+                    ),
                 });
             } else if sig.len() == 2 && sig[0].kind == TokenKind::Else {
                 else_branch = Some(self.parse_body(true));
                 break;
             } else {
-                return Err(vec![error("Invalid else header; use 'else if condition {' or 'else {'".into(), current_line, 1, next.len() + 1)]);
+                return Err(vec![error("Invalid else header; use 'else if condition {' or 'else {'".into(), current_line, header_offset + 1, next.len() + 1)]);
             }
         }
         Ok(StatementKind::If { branches, else_branch })
