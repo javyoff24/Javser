@@ -156,8 +156,11 @@ impl ServerConfig {
                 }
                 ResponseBody::Echo
             } else if let Some(json) = response.strip_prefix("json ") {
-                ResponseBody::Json(serde_json::from_str::<String>(json.trim())
-                    .map_err(|_| format!("json response must contain a quoted JSON string at line {}", line_number))?)
+                let json = serde_json::from_str::<String>(json.trim())
+                    .map_err(|_| format!("json response must contain a quoted JSON string at line {}", line_number))?;
+                serde_json::from_str::<serde_json::Value>(&json)
+                    .map_err(|_| format!("json response contains invalid JSON at line {}", line_number))?;
+                ResponseBody::Json(json)
             } else {
                 ResponseBody::Text(serde_json::from_str::<String>(response)
                     .map_err(|_| format!("Route response must be a quoted string, json string, or echo (line {})", line_number))?)
