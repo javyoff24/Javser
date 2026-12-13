@@ -116,7 +116,7 @@ Run `cargo test --lib error_handling::integration_tests` to execute the Part 7.1
 
 ## Part 8 — Runtime
 
-Part 8.1 establishes `RuntimeContext` with lexical scopes; Part 8.2 adds runtime value helpers; Part 8.3 executes top-level literal `let` declarations; Part 8.4 executes conditional branches; Part 8.5 executes loops and assignments in loop bodies; Part 8.6 connects the Part 2 expression evaluator to runtime variables through `evaluate_runtime_expression`. See `docs/parts/part-08-runtime.md` for supported values and current boundaries.
+Part 8.1 establishes `RuntimeContext` with lexical scopes; Part 8.2 adds runtime value helpers; Part 8.3 executes top-level literal `let` declarations; Part 8.4 executes conditional branches; Part 8.5 executes loops and assignments in loop bodies; Part 8.6 connects the Part 2 expression evaluator to runtime variables through `evaluate_runtime_expression`; Part 8.7 adds typed source-level function invocation through `execute_function_call`. See `docs/parts/part-08-runtime.md` for supported values and current boundaries.
 
 ## Current scope
 
@@ -164,4 +164,4 @@ Each milestone gets its own module or documentation/example file to keep the com
 
 ## Part 8 — Runtime
 
-Part 8 builds Javser's Rust runtime incrementally. It now includes runtime scopes and values, literal variable execution, and executable `if / else if / else` branches. Conditional execution can be tested with `cargo run -- run-if examples/part8_conditionals.jvs`. Full expression statements, assignments, loops, function execution, and a unified source runner remain upcoming runtime milestones.
+Part 8 builds Javser's Rust runtime incrementally. It now includes runtime scopes and values, literal variable execution, and executable `if / else if / else` branches. Conditional execution can be tested with `cargo run -- run-if examples/part8_conditionals.jvs`. Full expression statements, assignments, loops, advanced function-body execution, and a unified source runner remain upcoming runtime milestones.
