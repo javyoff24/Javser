@@ -128,3 +128,10 @@
   outline:0!important;box-shadow:none!important;
 }
 #code-editor-host .javser-highlight-layer{z-index:1!important;pointer-events:none!important}
+
+
+/* Mobile-first stable input: keep real textarea text visible and editable. */
+#code-editor-host.javser-native-editor{position:relative!important;height:100%!important;min-height:0!important;pointer-events:auto!important}
+#code-editor-host .javser-input-layer{position:absolute!important;inset:0!important;z-index:20!important;display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;min-height:100%!important;pointer-events:auto!important;touch-action:auto!important;user-select:text!important;-webkit-user-select:text!important;color:#d5e0ed!important;-webkit-text-fill-color:#d5e0ed!important;background:#080e18!important;caret-color:#2dd4bf!important;padding:17px 16px!important;font:13px/1.85 'DM Mono',ui-monospace,monospace!important;white-space:pre!important;overflow:auto!important;}
+#code-editor-host .javser-highlight-layer{display:none!important}
+@media(max-width:560px){#code-editor-host .javser-input-layer{padding:14px 10px!important;font-size:12px!important}}
