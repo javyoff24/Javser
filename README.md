@@ -1,6 +1,10 @@
 # Javser
 
 <p align="center">
+  <a href="https://javyoff24.github.io/Javser/">🌐 Visit the Javser website</a> · <a href="https://javyoff24.github.io/Javser/docs.html">Read the documentation</a>
+</p>
+
+<p align="center">
   <img src="assets/javser-banner.svg" alt="Javser — Backend programming language" width="100%" />
 </p>
 
