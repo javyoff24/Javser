@@ -11,6 +11,8 @@ pub mod validation;
 pub mod values;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod integration_tests;
 pub use algorithms::{all, any, average, fold, skip, sum, take};
 pub use advanced::{count, index_of, last_index_of, length, max, min, unique};
 pub use collections::{JavserList, JavserMap, JavserObject};
