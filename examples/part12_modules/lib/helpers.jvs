@@ -1,0 +1,4 @@
+// Internal helper module.
+fn double(value: int) -> int {
+    return value * 2
+}
