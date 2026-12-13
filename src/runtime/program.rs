@@ -1,6 +1,6 @@
 use crate::data_structures::JavserValue;
 use crate::error_handling::{JavserError, JavserResult};
-use crate::functions::{parse_functions, Function};
+use crate::functions::parse_functions;
 
 use super::{execute_function_call, execute_loops, to_display_string, RuntimeContext};
 
