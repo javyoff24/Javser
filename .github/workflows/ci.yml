@@ -64,5 +64,7 @@ jobs:
         run: cargo test --lib parser::expression
       - name: Run Part 9.5 statement parser tests
         run: cargo test --lib parser::statements
+      - name: Run Part 9.6 block and control-flow parser tests
+        run: cargo test --lib parser::blocks
       - name: Build release binary
         run: cargo build --release
