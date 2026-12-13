@@ -41,8 +41,15 @@ fn object_schema_nested_paths_and_json_round_trip_work_together() {
     let json = to_json_pretty(&user).unwrap();
     validate_json(&json).unwrap();
     let decoded = from_json(&json).unwrap();
-    assert_eq!(decoded, user);
+    // JSON normalizes Map to Object, so compare the values that must survive
+    // exactly and verify the documented container normalization separately.
     assert_eq!(get_path(&decoded, &name_path).unwrap(), &JavserValue::String("Javser".into()));
+    let decoded_theme = [
+        PathSegment::from("settings"),
+        PathSegment::from("theme"),
+    ];
+    assert_eq!(get_path(&decoded, &decoded_theme).unwrap(), &JavserValue::String("dark".into()));
+    assert!(matches!(get_key(&decoded, "settings").unwrap(), JavserValue::Object(_)));
 }
 
 #[test]
