@@ -203,9 +203,17 @@ impl TypeChecker {
                 self.report.functions += 1;
             }
         }
+        // Check module-level declarations first so functions can reference globals
+        // regardless of whether the function appears before or after the declaration.
         for statement in &program.statements {
-            if let StatementKind::Function { .. } = statement.kind { self.check_function(statement); }
-            else { self.check_statement(statement); }
+            if !matches!(&statement.kind, StatementKind::Function { .. }) {
+                self.check_statement(statement);
+            }
+        }
+        for statement in &program.statements {
+            if matches!(&statement.kind, StatementKind::Function { .. }) {
+                self.check_function(statement);
+            }
         }
     }
     fn check_function(&mut self, statement: &Statement) {
@@ -248,7 +256,13 @@ impl TypeChecker {
                 if *operator == AssignmentOperator::Assign {
                     self.require_assignable(&expected, &actual, value.span, "assignment");
                 } else {
-                    let target = if *operator == AssignmentOperator::Add && expected == Type::String { Type::String } else { Type::Int };
+                    let target = if *operator == AssignmentOperator::Add && expected == Type::String {
+                        Type::String
+                    } else if expected == Type::Float {
+                        Type::Float
+                    } else {
+                        Type::Int
+                    };
                     if !matches!(expected, Type::Int | Type::Float | Type::Any) && target != Type::String {
                         self.diagnostic("T003", format!("Compound assignment is not supported for {}", expected.name()), statement.span);
                     }
