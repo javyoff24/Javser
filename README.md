@@ -428,3 +428,14 @@ Part 20 adds source-level test blocks and assertions. Create files under tests/ 
     }
 
 Run all .jvs test files recursively with javser test, or pass a directory/file with javser test tests/unit. Available assertions: assert(condition), assert_eq(actual, expected), assert_ne(actual, expected), and fail(message?). Failed tests are reported individually and produce a non-zero exit code. See docs/parts/part-20-testing-framework.md.
+
+
+## Part 21 — Debugger
+
+Run a Javser program with the interactive source debugger:
+
+```bash
+javser debug examples/part21_debugger.jvs
+```
+
+Commands: `break <line>`, `delete <line>`, `breakpoints`, `step`, `continue`, `vars`, `where`, and `quit`. The debugger pauses before statements, shows source locations and call stacks, and lets you inspect visible variables.
