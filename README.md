@@ -37,28 +37,28 @@ Javser is an experimental language project focused on practical backend developm
 
 ## Quick start
 
-### Requirements
+### Windows installer
 
-- Rust toolchain and Cargo
-- Git
+Download the latest `JavserSetup.exe` from [GitHub Releases](https://github.com/javyoff24/Javser/releases) and run it. The installer can add Javser to your user PATH and associate `.jv` / `.jvs` files with Javser.
 
-### Get the source
+After installation, open PowerShell or Command Prompt:
+
+```powershell
+javser --version
+javser run hello.jv
+```
+
+A starter program is available at [examples/hello.jv](examples/hello.jv).
+
+### Build from source
+
+Requirements: stable Rust toolchain, Cargo, and Git.
 
 ```bash
 git clone https://github.com/javyoff24/Javser.git
 cd Javser
-```
-
-### Build and test
-
-```bash
 cargo build --release
 cargo test --all-targets
-```
-
-### Run a Javser program
-
-```bash
 cargo run -- run-ast examples/part16_builtins.jvs
 ```
 
