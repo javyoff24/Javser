@@ -536,16 +536,9 @@ fn main() {
         return;
     }
     if args.len() == 3 && args[1] == "run-ast" {
-        let source = match fs::read_to_string(&args[2]) {
-            Ok(source) => source,
-            Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
-        };
-        match javser::interpreter::execute_ast_source(
-            &source,
-            javser::runtime::RuntimeContext::new(),
-            javser::interpreter::DEFAULT_STEP_LIMIT,
-        ) {
-            Ok((interpreter, result)) => {
+        let mut interpreter = javser::interpreter::AstInterpreter::new();
+        match interpreter.execute_file(&args[2]) {
+            Ok(result) => {
                 println!("Javser: direct AST program executed successfully");
                 println!("Interpreter steps: {}", interpreter.executed_steps());
                 if let Some(value) = result {
