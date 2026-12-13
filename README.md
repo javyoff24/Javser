@@ -39,7 +39,7 @@ cargo run -- eval "10 + 5 * 2"
 cargo run -- condition "18 >= 18 and true"
 cargo run -- validate-flow examples/part3_conditions.jvs
 cargo run -- validate-loops examples/part4_loops.jvs
-cargo run -- validate-all-functions examples/part5_functions.jvs
+cargo run -- validate-all-functions examples/part5_functions.jvs\ncargo run -- run-vars examples/part8_variables.jvs\ncargo run -- run-if examples/part8_conditionals.jvs
 ```
 
 ## Part 3 — Conditions
@@ -157,3 +157,8 @@ docs/
   parts/
 
 Each milestone gets its own module or documentation/example file to keep the compiler organized.
+
+
+## Part 8 — Runtime
+
+Part 8 builds Javser's Rust runtime incrementally. It now includes runtime scopes and values, literal variable execution, and executable `if / else if / else` branches. Conditional execution can be tested with `cargo run -- run-if examples/part8_conditionals.jvs`. Full expression statements, assignments, loops, function execution, and a unified source runner remain upcoming runtime milestones.
