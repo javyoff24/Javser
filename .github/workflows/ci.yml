@@ -82,6 +82,12 @@ jobs:
         run: cargo run --quiet -- check-types examples/part11_types.jvs
       - name: Execute Part 11 typed program through AST interpreter
         run: cargo run --quiet -- run-ast examples/part11_types.jvs
+      - name: Run Part 12 module resolver tests
+        run: cargo test --lib modules
+      - name: Type-check Part 12 multi-file example
+        run: cargo run --quiet -- check-types examples/part12_modules/main.jvs
+      - name: Execute Part 12 multi-file example
+        run: cargo run --quiet -- run-ast examples/part12_modules/main.jvs
       - name: Execute complete AST interpreter example
         run: cargo run --quiet -- run-ast examples/part10_interpreter.jvs
       - name: Build release binary
