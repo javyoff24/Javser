@@ -46,20 +46,7 @@ pub fn execute_function_call(
         local.define_variable(parameter.name.clone(), value)?;
     }
 
-    let return_expression = function
-        .body
-        .lines()
-        .map(strip_comment)
-        .map(str::trim)
-        .find_map(|line| line.strip_prefix("return")
-            .filter(|rest| rest.is_empty() || rest.starts_with(char::is_whitespace))
-            .map(str::trim)
-            .filter(|expression| !expression.is_empty()));
-
-    let result = match return_expression {
-        Some(expression) => evaluate_runtime_expression(expression, &local)?,
-        None => RuntimeValue::Null,
-    };
+    let result = super::execute_function_body(&function.body, &mut local)?;
 
     if let Some(expected) = function.return_type.as_deref() {
         validate_type(expected, &result).map_err(|message| {
