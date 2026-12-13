@@ -64,11 +64,8 @@ fn execute_block(
             return Err(at_line("Unexpected else without a matching if", index + 1));
         }
 
-        context.push_scope();
-        let result = execute_variable_declarations(lines[index], context);
-        let pop_result = context.pop_scope();
-        executed += result.map_err(|error| error.at(SourceLocation::new(index + 1, 1)))?;
-        pop_result?;
+        executed += execute_variable_declarations(lines[index], context)
+            .map_err(|error| error.at(SourceLocation::new(index + 1, 1)))?;
         index += 1;
     }
     if stop_at_brace { return Err(JavserError::syntax("Unclosed conditional block")); }
