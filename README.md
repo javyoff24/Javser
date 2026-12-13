@@ -41,11 +41,11 @@ Javser is an experimental language project focused on practical backend developm
 
 Download the latest `JavserSetup.exe` from [GitHub Releases](https://github.com/javyoff24/Javser/releases) and run it. The installer can add Javser to your user PATH and associate `.jv` / `.jvs` files with Javser.
 
-After installation, open PowerShell or Command Prompt:
+After installation, open PowerShell or Command Prompt. Javser includes a colored terminal interface and a verified self-updater. The installer can enable automatic update checks at Windows sign-in:
 
 ```powershell
 javser --version
-javser run hello.jv
+javser run hello.jv\njavser update --check\njavser update --yes
 ```
 
 A starter program is available at [examples/hello.jv](examples/hello.jv).
