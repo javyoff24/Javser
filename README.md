@@ -1,7 +1,7 @@
 # Javser
 
 <p align="center">
-  <a href="https://javyoff24.github.io/Javser/">🌐 Visit the Javser website</a> · <a href="https://javyoff24.github.io/Javser/docs.html">Read the documentation</a>
+  <a href="https://javser.vercel.app/">🌐 Visit the Javser website</a> · <a href="https://javser.vercel.app/docs.html">Read the documentation</a>
 </p>
 
 <p align="center">
