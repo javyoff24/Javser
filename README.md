@@ -238,3 +238,15 @@ Run focused tests with: `cargo test --lib parser`.
 The public `javser::parser::render_diagnostics(source, filename, errors)` helper formats parser errors with the filename, one-based line and column, source excerpt, and caret underline. It supports multiple errors and preserves the underlying source spans for editor integrations.
 
 Run: `cargo test --lib parser::diagnostic`.
+
+
+### Part 9.9 — AST validation and formatting
+
+The AST module now exposes `validate_program(&Program)` for structural checks and `format_program(&Program)` for canonical source formatting. Validation reports stable A001–A011 codes for malformed names, duplicate parameters/signatures, invalid default-parameter ordering, return outside functions, loop control outside loops, and incomplete try structures. Formatting normalizes indentation, spacing, blocks, function declarations, statements, and expression precedence.
+
+Run focused tests with:
+
+```sh
+cargo test --lib ast::validate
+cargo test --lib ast::format
+```
