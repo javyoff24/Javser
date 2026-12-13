@@ -70,6 +70,12 @@ fn parse_line_statement(
             };
             StatementKind::Return(expression)
         }
+        TokenKind::Throw if tokens.len() > 1 => {
+            StatementKind::Throw(parse_expression_from(line, line_number, tokens[1].span.start.column)?)
+        }
+        TokenKind::Throw => {
+            return Err(vec![error_at("Expected an expression after 'throw'".into(), line_number, first.span)]);
+        }
         TokenKind::Break if tokens.len() == 1 => StatementKind::Break,
         TokenKind::Continue if tokens.len() == 1 => StatementKind::Continue,
         TokenKind::Identifier if tokens.len() >= 3 => {
