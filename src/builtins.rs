@@ -10,6 +10,24 @@ use crate::{data_structures::JavserValue, error_handling::{JavserError, JavserRe
 
 static RANDOM_STATE: AtomicU64 = AtomicU64::new(0x9e3779b97f4a7c15);
 
+thread_local! {
+    static OUTPUT_CAPTURE: std::cell::RefCell<Option<Vec<String>>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Capture output() calls made during one interpreter execution.
+/// While capture is active, filesystem, environment, input, network, and database
+/// built-ins are disabled for untrusted browser Playground programs.
+pub fn with_playground_output<T>(run: impl FnOnce() -> T) -> (T, Vec<String>) {
+    let previous = OUTPUT_CAPTURE.with(|slot| slot.replace(Some(Vec::new())));
+    let result = run();
+    let captured = OUTPUT_CAPTURE.with(|slot| slot.replace(previous).unwrap_or_default());
+    (result, captured)
+}
+
+fn playground_capture_active() -> bool {
+    OUTPUT_CAPTURE.with(|slot| slot.borrow().is_some())
+}
+
 pub fn is_builtin(name: &str) -> bool {
     if matches!(name.split('.').next(), Some("string"|"math"|"datetime"|"collections"|"json"|"path"|"crypto"|"http"|"database"|"config")) {
         return matches!(name, "string.upper"|"string.lower"|"string.trim"|"string.reverse"|"string.capitalize"|"string.length"|"string.repeat"|"string.words"|
@@ -81,6 +99,15 @@ fn null() -> JavserValue { JavserValue::Null }
 
 pub fn call(name: &str, args: Vec<JavserValue>) -> JavserResult<JavserValue> {
     use JavserValue::*;
+    if playground_capture_active() && (
+        matches!(name, "input" | "read_file" | "write_file" | "append_file" | "file_exists" | "delete_file" | "get_env" | "sleep" | "exit" | "clear")
+        || name.starts_with("http.")
+        || name.starts_with("database.")
+        || name.starts_with("config.")
+        || name.starts_with("path.")
+    ) {
+        return Err(JavserError::runtime(format!("Built-in '{name}' is disabled in the online Playground sandbox")));
+    }
     match name {
         "assert" => {
             arity(name, &args, 1, 1)?;
@@ -109,7 +136,18 @@ pub fn call(name: &str, args: Vec<JavserValue>) -> JavserResult<JavserValue> {
         "output" | "print_error" => {
             arity(name, &args, 1, 1)?;
             let text = to_display_string(&args[0])?;
-            if name == "output" { println!("{text}"); } else { eprintln!("{text}"); }
+            if name == "output" {
+                let captured = OUTPUT_CAPTURE.with(|slot| {
+                    let mut slot = slot.borrow_mut();
+                    if let Some(lines) = slot.as_mut() {
+                        lines.push(text.clone());
+                        true
+                    } else { false }
+                });
+                if !captured { println!("{text}"); }
+            } else {
+                eprintln!("{text}");
+            }
             Ok(null())
         }
         "input" => {
