@@ -32,7 +32,7 @@ pub fn resolve_overload<'a>(name: &str, arguments: &[String], functions: &'a [Fu
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::part5::parse_functions;
+    use crate::functions::parse_functions;
 
     #[test]
     fn infers_literal_types() {
