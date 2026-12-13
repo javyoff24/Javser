@@ -302,3 +302,34 @@ cargo test --lib type_system
 ```
 
 See [Part 11 — Static Type System](docs/parts/part-11-type-system.md) for the type rules, diagnostic codes, and current boundaries.
+
+
+## Part 12 — Modules and Imports
+
+Part 12 adds file-based modules to the direct AST execution pipeline. A source file can import another `.jvs` file using a path relative to the importing file:
+
+```javser
+import "lib/math.jvs"
+
+fn main() -> int {
+    return add(10, 20)
+}
+```
+
+A module exports functions with `export fn`:
+
+```javser
+export fn add(a: int, b: int) -> int {
+    return a + b
+}
+```
+
+The module resolver loads dependencies before their importers, resolves nested relative imports, avoids loading the same canonical file twice, and reports missing files and circular imports. Both `check-types` and `run-ast` resolve imports. Run the complete example:
+
+```sh
+cargo run -- check-types examples/part12_modules/main.jvs
+cargo run -- run-ast examples/part12_modules/main.jvs
+cargo test --lib modules
+```
+
+Current boundary: imported source is combined into one interpreter namespace. Export visibility is syntactically marked, but private symbol isolation, aliases, selective imports, and separate module namespaces are not implemented yet. Module files currently export functions; exported variables and classes are future work.
