@@ -17,7 +17,9 @@ enum Flow {
 /// Execute loop statements and literal declarations in their bodies.
 pub fn execute_loops(source: &str, context: &mut RuntimeContext) -> JavserResult<usize> {
     crate::loops::validate_loops(source).map_err(JavserError::syntax)?;
-    let lines: Vec<&str> = source.lines().collect();
+    let normalized = normalize_else_lines(source);
+    crate::conditions::validate_conditions(&normalized).map_err(JavserError::syntax)?;
+    let lines: Vec<&str> = normalized.lines().collect();
     let (count, next, flow) = execute_block(&lines, 0, context, false)?;
     if next != lines.len() {
         return Err(JavserError::syntax("Unexpected closing brace"));
@@ -40,6 +42,31 @@ fn execute_block(
         let line = strip_comment(lines[index]).trim();
         if line.is_empty() { index += 1; continue; }
         if line == "}" { return Ok((executed, index + 1, Flow::Normal)); }
+        if let Some(condition) = header_condition(line, "if") {
+            let (branches, next) = parse_if_chain(lines, index)?;
+            let mut selected: Option<&[&str]> = None;
+            for (branch_condition, body) in branches {
+                let matches = match branch_condition {
+                    Some(expression) => evaluate_condition(&expression, context)
+                        .map_err(|error| error.at(SourceLocation::new(index + 1, 1)))?,
+                    None => true,
+                };
+                if matches { selected = Some(body); break; }
+            }
+            if let Some(body) = selected {
+                context.push_scope();
+                let result = execute_block(body, 0, context, in_loop);
+                let pop = context.pop_scope();
+                let (body_count, _, flow) = result?;
+                pop?;
+                executed += body_count;
+                if flow != Flow::Normal { return Ok((executed, next, flow)); }
+            }
+            let _ = condition;
+            index = next;
+            continue;
+        }
+
         if line == "break" {
             if !in_loop { return Err(at_line("'break' used outside a loop", index + 1)); }
             return Ok((executed, index + 1, Flow::Break));
@@ -145,6 +172,69 @@ fn execute_block(
         index += 1;
     }
     Ok((executed, index, Flow::Normal))
+}
+
+
+fn parse_if_chain<'a>(
+    lines: &'a [&'a str],
+    start: usize,
+) -> JavserResult<(Vec<(Option<String>, &'a [&'a str])>, usize)> {
+    let mut branches: Vec<(Option<String>, &'a [&'a str])> = Vec::new();
+    let mut cursor = start;
+    loop {
+        let header = strip_comment(lines.get(cursor).copied().unwrap_or("")).trim();
+        let condition = if let Some(value) = header_condition(header, "if") {
+            Some(value.to_string())
+        } else if let Some(value) = header_condition(header, "else if") {
+            Some(value.to_string())
+        } else if header == "else {" || header == "else{" {
+            None
+        } else { break; };
+        let (body, next) = extract_body(lines, cursor, cursor + 1)?;
+        branches.push((condition, body));
+        cursor = next;
+        if cursor >= lines.len() || !strip_comment(lines[cursor]).trim().starts_with("else") { break; }
+    }
+    if branches.is_empty() { return Err(at_line("Expected if statement", start + 1)); }
+    Ok((branches, cursor))
+}
+
+fn header_condition(line: &str, keyword: &str) -> Option<&str> {
+    let rest = line.strip_prefix(keyword)?.trim_start();
+    let brace = rest.rfind('{')?;
+    if !rest[brace + 1..].trim().is_empty() { return None; }
+    let expression = rest[..brace].trim();
+    if expression.is_empty() { None } else { Some(expression) }
+}
+
+fn normalize_else_lines(source: &str) -> String {
+    let mut output = String::new();
+    for line in source.lines() {
+        let mut in_string = false;
+        let mut escaped = false;
+        let mut split_at = None;
+        for (index, ch) in line.char_indices() {
+            if in_string {
+                if escaped { escaped = false; }
+                else if ch == char::from(92) { escaped = true; }
+                else if ch == '"' { in_string = false; }
+            } else if ch == '"' { in_string = true; }
+            else if ch == '}' {
+                let tail = line[index + 1..].trim_start();
+                if tail == "else {" || tail.starts_with("else if ") {
+                    split_at = Some(index + 1);
+                    break;
+                }
+            }
+        }
+        if let Some(index) = split_at {
+            output.push_str(&line[..index]);
+            output.push('\n');
+            output.push_str(line[index..].trim_start());
+        } else { output.push_str(line); }
+        output.push('\n');
+    }
+    output
 }
 
 fn parse_for_header(
