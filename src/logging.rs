@@ -164,7 +164,7 @@ mod tests {
         logger.info("second entry").unwrap();
         assert!(rotation_path(&path).exists());
         assert!(path.exists());
-        fs::remove_file(path).unwrap();
+        fs::remove_file(&path).unwrap();
         fs::remove_file(rotation_path(&path)).unwrap();
     }
 
