@@ -116,7 +116,7 @@ Run `cargo test --lib error_handling::integration_tests` to execute the Part 7.1
 
 ## Part 8 — Runtime
 
-Part 8.1 establishes `RuntimeContext` with lexical scopes; Part 8.2 adds runtime value helpers; Part 8.3 executes top-level literal `let` declarations; Part 8.4 executes conditional branches; Part 8.5 executes loops and assignments in loop bodies; Part 8.6 connects the Part 2 expression evaluator to runtime variables through `evaluate_runtime_expression`; Part 8.7 adds typed source-level function invocation through `execute_function_call`; Part 8.8 adds local declarations, assignments, early returns, and nested lexical scopes inside function bodies; Part 8.9 adds Rust-side runtime exception propagation, catch matching, custom error codes, and finally cleanup. See `docs/parts/part-08-runtime.md` for supported values and current boundaries.
+Part 8.1 establishes `RuntimeContext` with lexical scopes; Part 8.2 adds runtime value helpers; Part 8.3 executes top-level literal `let` declarations; Part 8.4 executes conditional branches; Part 8.5 executes loops and assignments in loop bodies; Part 8.6 connects the Part 2 expression evaluator to runtime variables through `evaluate_runtime_expression`; Part 8.7 adds typed source-level function invocation through `execute_function_call`; Part 8.8 adds local declarations, assignments, early returns, and nested lexical scopes inside function bodies; Part 8.9 adds Rust-side runtime exception propagation, catch matching, custom error codes, and finally cleanup; Part 8.10 adds the unified `javser run <file.jvs>` runner, which combines declarations, assignments, conditions, loops, and top-level function calls. See `docs/parts/part-08-runtime.md` for supported values and current boundaries.
 
 ## Current scope
 
@@ -146,6 +146,7 @@ src/
     context.rs
     value.rs
     exceptions.rs
+    program.rs
 examples/
   variables.jvs
   part2_operators.jvs
