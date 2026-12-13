@@ -1,4 +1,4 @@
-use crate::ast::{IfBranch, Program, SourcePosition, SourceSpan, Statement, StatementKind};
+use crate::ast::{IfBranch, Parameter, Program, SourcePosition, SourceSpan, Statement, StatementKind, TypeName};
 use crate::lexer::lex;
 use crate::parser::{parse_expression, parse_statements, ParseError};
 use crate::tokens::{Token, TokenKind};
@@ -88,7 +88,7 @@ impl BlockParser<'_> {
             .collect();
         if significant.is_empty() { return Ok(None); }
         let first = significant[0];
-        if !matches!(first.kind, TokenKind::If | TokenKind::While | TokenKind::Loop | TokenKind::For | TokenKind::Else) {
+        if !matches!(first.kind, TokenKind::If | TokenKind::While | TokenKind::Loop | TokenKind::For | TokenKind::Else | TokenKind::Fn) {
             return Ok(None);
         }
         if significant.last().map(|t| t.kind) != Some(TokenKind::LeftBrace) {
@@ -100,6 +100,7 @@ impl BlockParser<'_> {
         // Consume the header before recursively parsing its body.
         self.current += 1;
         let kind = match first.kind {
+            TokenKind::Fn => self.parse_function(line, line_number, &significant)?,
             TokenKind::If => self.parse_if(line, line_number, &significant)?,
             TokenKind::While => {
                 let condition = parse_expression_slice(line, first.span.end.column, end_brace, line_number)?;
@@ -129,6 +130,33 @@ impl BlockParser<'_> {
             SourcePosition { line: finish_line, column: self.lines.get(finish_line.saturating_sub(1)).map_or(1, |s| s.len() + 1) },
         );
         Ok(Some(Statement::new(kind, span)))
+    }
+
+    fn parse_function(
+        &mut self,
+        line: &str,
+        line_number: usize,
+        tokens: &[&Token],
+    ) -> Result<StatementKind, Vec<ParseError>> {
+        if tokens.len() < 5 || tokens[1].kind != TokenKind::Identifier || tokens[2].kind != TokenKind::LeftParen {
+            return Err(vec![error("Expected 'fn name(parameters) -> type {'".into(), line_number, tokens[0].span.start.column, line.len() + 1)]);
+        }
+        let close_index = tokens.iter().position(|token| token.kind == TokenKind::RightParen)
+            .ok_or_else(|| vec![error("Expected ')' after function parameters".into(), line_number, 1, line.len() + 1)])?;
+        if close_index + 1 >= tokens.len() || tokens[close_index + 1].kind != TokenKind::Arrow {
+            return Err(vec![error("Expected '->' and a return type after parameters".into(), line_number, tokens[close_index].span.end.column, line.len() + 1)]);
+        }
+        if close_index + 3 != tokens.len() - 1 || tokens[close_index + 2].kind != TokenKind::Identifier {
+            return Err(vec![error("Expected a return type followed by '{'".into(), line_number, tokens[close_index + 1].span.end.column, line.len() + 1)]);
+        }
+        let parameters = parse_parameters(line, line_number, &tokens[3..close_index])?;
+        let body = self.parse_body(true);
+        Ok(StatementKind::Function {
+            name: tokens[1].lexeme.clone(),
+            parameters,
+            return_type: Some(TypeName(tokens[close_index + 2].lexeme.clone())),
+            body,
+        })
     }
 
     fn parse_if(
@@ -193,6 +221,38 @@ impl BlockParser<'_> {
         }
         Ok(StatementKind::If { branches, else_branch })
     }
+}
+
+fn parse_parameters(line: &str, line_number: usize, tokens: &[&Token]) -> Result<Vec<Parameter>, Vec<ParseError>> {
+    if tokens.is_empty() { return Ok(Vec::new()); }
+    let mut groups: Vec<Vec<&Token>> = vec![Vec::new()];
+    for token in tokens {
+        if token.kind == TokenKind::Comma {
+            groups.push(Vec::new());
+        } else {
+            groups.last_mut().unwrap().push(*token);
+        }
+    }
+    let mut parameters = Vec::new();
+    for group in groups {
+        if group.len() < 3 || group[0].kind != TokenKind::Identifier || group[1].kind != TokenKind::Colon || group[2].kind != TokenKind::Identifier {
+            return Err(vec![error("Expected parameter in the form 'name: type'".into(), line_number, group.first().map_or(1, |t| t.span.start.column), group.last().map_or(1, |t| t.span.end.column))]);
+        }
+        let default_index = group.iter().position(|t| t.kind == TokenKind::Equal);
+        let default_value = if let Some(index) = default_index {
+            if index != 3 || index + 1 >= group.len() {
+                return Err(vec![error("Expected one default value after '='".into(), line_number, group[index].span.start.column, group.last().unwrap().span.end.column)]);
+            }
+            Some(parse_expression_slice(line, group[index + 1].span.start.column, group.last().unwrap().span.end.column, line_number)?)
+        } else { None };
+        parameters.push(Parameter {
+            name: group[0].lexeme.clone(),
+            parameter_type: TypeName(group[2].lexeme.clone()),
+            default_value,
+            span: SourceSpan::new(group[0].span.start, group.last().unwrap().span.end),
+        });
+    }
+    Ok(parameters)
 }
 
 fn parse_for_header(line: &str, line_number: usize, tokens: &[&Token]) -> Result<(String, crate::ast::Expression, crate::ast::Expression, Option<crate::ast::Expression>), Vec<ParseError>> {
