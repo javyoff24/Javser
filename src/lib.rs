@@ -1,4 +1,7 @@
 //! Public Rust library interface for Javser.
-pub mod part5;
-pub mod part6;
-pub mod part7;
+pub mod operators;
+pub mod conditions;
+pub mod loops;
+pub mod functions;
+pub mod data_structures;
+pub mod error_handling;

@@ -128,11 +128,12 @@ Part 1 implements variable declarations, primitive type inference, explicit type
 src/
   main.rs
   lib.rs
-  part2/
-  part3/
-  part4/
-  part5/
-  part6/
+  operators/
+  conditions/
+  loops/
+  functions/
+  data_structures/
+  error_handling/
     values.rs
     collections.rs
     operations.rs

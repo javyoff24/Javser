@@ -1,7 +1,7 @@
 //! Part 7.9: integrate structured errors with function calls and results.
 
 use super::{JavserError, JavserResult};
-use crate::part5::parse_functions;
+use crate::functions::parse_functions;
 
 /// Summary of error-related constructs found inside function declarations.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]

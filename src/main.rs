@@ -1,11 +1,11 @@
 use std::{collections::HashMap, env, fs, process};
 
-mod part2;
-mod part3;
-pub mod part4;
-pub mod part5;
-pub mod part6;
-pub mod part7;
+mod operators;
+mod conditions;
+pub mod loops;
+pub mod functions;
+pub mod data_structures;
+pub mod error_handling;
 
 #[derive(Debug, Clone, PartialEq)]
 enum Value {
@@ -307,9 +307,9 @@ fn main() {
         let end = end_text.parse::<i64>().unwrap_or_else(|_| {
             eprintln!("Invalid range end"); process::exit(2)
         });
-        match part4::run_range(start, end, inclusive, |value| {
+        match loops::run_range(start, end, inclusive, |value| {
             println!("{}", value);
-            Ok(part4::LoopControl::Continue)
+            Ok(loops::LoopControl::Continue)
         }) {
             Ok(count) => println!("Completed: {} iteration(s)", count),
             Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
@@ -321,7 +321,7 @@ fn main() {
             Ok(source) => source,
             Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
         };
-        match part7::validate_throw(&source) {
+        match error_handling::validate_throw(&source) {
             Ok(statements) => println!("Javser: valid throw statements — {} statement(s)", statements.len()),
             Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
         }
@@ -332,7 +332,7 @@ fn main() {
             Ok(source) => source,
             Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
         };
-        match part7::validate_error_code_declarations(&source) {
+        match error_handling::validate_error_code_declarations(&source) {
             Ok(codes) => println!("Javser: valid custom diagnostic codes — {} code(s)", codes.len()),
             Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
         }
@@ -343,7 +343,7 @@ fn main() {
             Ok(source) => source,
             Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
         };
-        match part7::validate_custom_error_declarations(&source) {
+        match error_handling::validate_custom_error_declarations(&source) {
             Ok(errors) => println!("Javser: valid custom error declarations — {} type(s)", errors.len()),
             Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
         }
@@ -354,11 +354,11 @@ fn main() {
             Ok(source) => source,
             Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
         };
-        if let Err(error) = part7::validate_try_catch(&source) {
+        if let Err(error) = error_handling::validate_try_catch(&source) {
             eprintln!("Javser error: {}", error);
             process::exit(1);
         }
-        match part7::validate_finally(&source) {
+        match error_handling::validate_finally(&source) {
             Ok(blocks) => println!("Javser: valid finally structure — {} block(s)", blocks.len()),
             Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
         }
@@ -369,7 +369,7 @@ fn main() {
             Ok(source) => source,
             Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
         };
-        match part7::validate_function_error_integration(&source) {
+        match error_handling::validate_function_error_integration(&source) {
             Ok(report) => println!(
                 "Javser: valid function error integration — {} function(s) throwing, {} throw statement(s), {} try/catch block(s)",
                 report.functions_with_throw.len(), report.throw_statements, report.try_catch_blocks
@@ -383,7 +383,7 @@ fn main() {
             Ok(source) => source,
             Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
         };
-        match part7::validate_try_catch(&source) {
+        match error_handling::validate_try_catch(&source) {
             Ok(blocks) => println!("Javser: valid try/catch structure — {} block(s)", blocks.len()),
             Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
         }
@@ -394,7 +394,7 @@ fn main() {
             Ok(source) => source,
             Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
         };
-        match part5::validate_all_functions(&source) {
+        match functions::validate_all_functions(&source) {
             Ok(report) => println!(
                 "Javser: all function checks passed — {} function(s), {} call(s), {} result assignment(s), {} recursive function(s)",
                 report.functions.len(), report.calls.len(), report.results.len(), report.recursive_functions.len()
@@ -408,7 +408,7 @@ fn main() {
             Ok(source) => source,
             Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
         };
-        match part5::validate_nested_function_calls(&source) {
+        match functions::validate_nested_function_calls(&source) {
             Ok(calls) => println!("Javser: valid nested function calls — {} call(s)", calls.len()),
             Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
         }
@@ -419,7 +419,7 @@ fn main() {
             Ok(source) => source,
             Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
         };
-        match part5::validate_local_scopes(&source) {
+        match functions::validate_local_scopes(&source) {
             Ok(()) => println!("Javser: valid function-local scopes"),
             Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
         }
@@ -430,7 +430,7 @@ fn main() {
             Ok(source) => source,
             Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
         };
-        match part5::validate_recursion(&source) {
+        match functions::validate_recursion(&source) {
             Ok(names) if names.is_empty() => println!("Javser: no recursive functions found"),
             Ok(names) => println!("Javser: recursive functions — {}", names.join(", ")),
             Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
@@ -442,7 +442,7 @@ fn main() {
             Ok(source) => source,
             Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
         };
-        match part5::validate_functions(&source) {
+        match functions::validate_functions(&source) {
             Ok(()) => println!("Javser: valid function declarations"),
             Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
         }
@@ -453,7 +453,7 @@ fn main() {
             Ok(source) => source,
             Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
         };
-        match part5::validate_function_results(&source) {
+        match functions::validate_function_results(&source) {
             Ok(results) => println!("Javser: valid function result assignments — {} assignment(s)", results.len()),
             Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
         }
@@ -464,7 +464,7 @@ fn main() {
             Ok(source) => source,
             Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
         };
-        match part5::validate_function_calls(&source) {
+        match functions::validate_function_calls(&source) {
             Ok(calls) => println!("Javser: valid function calls — {} call(s)", calls.len()),
             Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
         }
@@ -475,14 +475,14 @@ fn main() {
             Ok(source) => source,
             Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
         };
-        match part4::validate_loops(&source) {
+        match loops::validate_loops(&source) {
             Ok(()) => println!("Javser: valid loop structure"),
             Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
         }
         return;
     }
     if args.len() == 3 && args[1] == "condition" {
-        match part3::evaluate_condition(&args[2], &HashMap::new()) {
+        match conditions::evaluate_condition(&args[2], &HashMap::new()) {
             Ok(value) => println!("{}", value),
             Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
         }
@@ -493,14 +493,14 @@ fn main() {
             Ok(source) => source,
             Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
         };
-        match part3::validate_conditions(&source) {
+        match conditions::validate_conditions(&source) {
             Ok(()) => println!("Javser: valid conditional structure"),
             Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
         }
         return;
     }
     if args.len() == 3 && args[1] == "eval" {
-        match part2::evaluate(&args[2], &HashMap::new()) {
+        match operators::evaluate(&args[2], &HashMap::new()) {
             Ok(value) => println!("{:?}", value),
             Err(error) => {
                 eprintln!("Javser error: {}", error);
