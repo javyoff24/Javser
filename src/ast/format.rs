@@ -36,7 +36,7 @@ fn format_statement(statement: &Statement, depth: usize, output: &mut String) {
             line(output, depth, &format!("{name} {op} {}", format_expression(value, 0)));
         }
         StatementKind::Expression(expr) => line(output, depth, &format_expression(expr, 0)),
-        StatementKind::Block(body) => block("", body, depth, output),
+        StatementKind::Block(body) => { line(output, depth, "{"); format_statements(body, depth + 1, output); line(output, depth, "}"); },
         StatementKind::If { branches, else_branch } => {
             for (index, branch) in branches.iter().enumerate() {
                 let header = if index == 0 { format!("if {}", format_expression(&branch.condition, 0)) } else { format!("else if {}", format_expression(&branch.condition, 0)) };
