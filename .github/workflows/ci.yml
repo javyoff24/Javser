@@ -36,7 +36,9 @@ jobs:
         run: cargo run --quiet -- validate-function-errors examples/part7_errors.jvs
       - name: Run Part 7 integration tests
         run: cargo test --lib error_handling::integration_tests
-      - name: Run Part 8 runtime foundation tests
+      - name: Run Part 8 runtime tests
         run: cargo test --lib runtime
+      - name: Execute Part 8 variable example through CLI
+        run: cargo run --quiet -- run-vars examples/part8_variables.jvs
       - name: Build release binary
         run: cargo build --release
