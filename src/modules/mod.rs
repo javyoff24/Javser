@@ -104,6 +104,15 @@ impl Resolver {
                         source_path.map(Path::to_path_buf), Some(index + 1)
                     ));
                 }
+                // Standard-library imports are declarations only: their functions
+                // are built into the interpreter and need no filesystem expansion.
+                if let Some(module_name) = parse_stdlib_import(trimmed) {
+                    if !is_stdlib_module(module_name) {
+                        return Err(ModuleError::new(format!("Unknown standard library module '{module_name}'"), source_path.map(Path::to_path_buf), Some(index + 1)));
+                    }
+                    output.push('\n');
+                    continue;
+                }
                 let import_path = parse_import_path(trimmed).map_err(|message| ModuleError::new(
                     message, source_path.map(Path::to_path_buf), Some(index + 1)
                 ))?;
@@ -144,6 +153,17 @@ impl Resolver {
         }
         Ok(output)
     }
+}
+
+fn parse_stdlib_import(line: &str) -> Option<&str> {
+    let rest = line.strip_prefix("import")?.trim();
+    if rest.starts_with('"') { return None; }
+    let name = rest.split_whitespace().next()?;
+    if rest[name.len()..].trim().is_empty() || rest[name.len()..].trim_start().starts_with("//") { Some(name) } else { None }
+}
+
+fn is_stdlib_module(name: &str) -> bool {
+    matches!(name, "string" | "math" | "datetime" | "collections" | "json" | "path" | "crypto" | "http")
 }
 
 fn parse_import_path(line: &str) -> Result<&str, String> {
@@ -187,6 +207,16 @@ mod tests {
     }
     impl Drop for TestDir {
         fn drop(&mut self) { let _ = fs::remove_dir_all(&self.0); }
+    }
+
+    #[test]
+    fn accepts_standard_library_imports_without_filesystem_lookup() {
+        let dir = TestDir::new();
+        let source = resolve_source("import string\\nimport math\\nfn main() {\\n output(string.upper(\\"hi\\"))\\n}\\n", &dir.0).unwrap();
+        assert!(!source.contains("import string"));
+        assert!(!source.contains("import math"));
+        assert!(source.contains("string.upper"));
+        assert!(resolve_source("import missing_stdlib\\n", &dir.0).unwrap_err().message.contains("Unknown standard library"));
     }
 
     #[test]
