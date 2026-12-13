@@ -10,3 +10,5 @@ pub use try_catch::{validate_try_catch, TryCatchBlock};
 pub use throwing::{throw_error, validate_throw, ThrowStatement};
 pub use finally_block::{validate_finally, FinallyBlock};
 pub use custom_errors::{validate_custom_error_declarations, CustomError, CustomErrorDeclaration};
+pub mod error_codes;
+pub use error_codes::{validate_error_code_declarations, ErrorCodeDeclaration, ErrorCodeRegistry};
