@@ -94,5 +94,12 @@ jobs:
         run: cargo test --lib backend
       - name: Validate Part 13 HTTP server example
         run: cargo run --quiet -- check-server examples/part13_http_server.jvs
+      - name: Run Part 14 SQLite database tests
+        run: cargo test --lib database
+      - name: Exercise Part 14 database CLI
+        run: |
+          cargo run --quiet -- db-exec /tmp/javser-ci.sqlite "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL)"
+          cargo run --quiet -- db-exec /tmp/javser-ci.sqlite "INSERT INTO users (name) VALUES ('CI')"
+          cargo run --quiet -- db-query /tmp/javser-ci.sqlite "SELECT id, name FROM users"
       - name: Build release binary
         run: cargo build --release
