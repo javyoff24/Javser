@@ -212,3 +212,22 @@ Run focused tests with: `cargo test --lib parser`.
 The public `javser::parser::parse_blocks(source)` API parses nested blocks, `if / else if / else`, `while`, `loop`, and inclusive `for ... from ... to ... step ...` loops into the AST. Closing braces must be on their own lines in this milestone. Function declarations and call expressions follow in Part 9.7.
 
 Run focused tests with: `cargo test --lib parser::blocks`.
+
+
+### Part 9.7 — Function and call parser
+
+The `parse_blocks(source)` parser now recognizes typed function declarations, optional default parameter values, return types, and nested function bodies. Expression parsing supports empty, multi-argument, nested, and chained function calls. These constructs are represented in the AST; parsing does not execute the functions.
+
+Example:
+
+```javser
+fn greet(name: string, title: string = "Guest") -> string {
+    return "Hello, " + title + " " + name
+}
+
+fn main() -> string {
+    return greet("Javy")
+}
+```
+
+Run focused tests with: `cargo test --lib parser`.
