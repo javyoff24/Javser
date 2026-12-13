@@ -550,6 +550,8 @@ impl AstInterpreter {
             "list" => matches!(value, JavserValue::List(_)),
             "object" => matches!(value, JavserValue::Object(_)),
             "map" => matches!(value, JavserValue::Map(_)),
+        task if task.starts_with("Task<") && task.ends_with(">") => matches!(value, JavserValue::Int(id) if *id > 0),
+            task if task.starts_with("Task<") && task.ends_with(">") => matches!(value, JavserValue::Int(id) if *id > 0),
             _ => return Err(JavserError::type_error(format!("Unknown runtime type '{}'", expected))),
         };
         if valid { Ok(()) } else {
@@ -757,21 +759,32 @@ fn main() -> bool {
     #[test]
     fn executes_async_functions_and_awaits_concurrent_results() {
         let mut interpreter = AstInterpreter::new();
-        let result = interpreter.execute_source("async fn square(value: int) -> int {\\n    return value * value\\n}\\nfn main() -> int {\\n    let first = square(5)\\n    let second = square(6)\\n    return await first + await second\\n}").unwrap();
+        let result = interpreter.execute_source(r#"async fn square(value: int) -> int {
+    return value * value
+}
+fn main() -> int {
+    let first = square(5)
+    let second = square(6)
+    return await first + await second
+}"#).unwrap();
         assert_eq!(result, Some(JavserValue::Int(61)));
     }
 
     #[test]
     fn async_main_is_automatically_awaited() {
         let mut interpreter = AstInterpreter::new();
-        let result = interpreter.execute_source("async fn main() -> int {\\n    return 42\\n}").unwrap();
+        let result = interpreter.execute_source(r#"async fn main() -> int {
+    return 42
+}"#).unwrap();
         assert_eq!(result, Some(JavserValue::Int(42)));
     }
 
     #[test]
     fn rejects_awaiting_a_non_task_value() {
         let mut interpreter = AstInterpreter::new();
-        let error = interpreter.execute_source("fn main() {\\n    let result = await 42\\n}").unwrap_err();
+        let error = interpreter.execute_source(r#"fn main() {
+    let result = await 42
+}"#).unwrap_err();
         assert!(error.message().contains("async task handle"));
     }
 
