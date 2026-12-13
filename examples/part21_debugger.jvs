@@ -1,0 +1,8 @@
+// Part 21: run with `javser debug examples/part21_debugger.jvs`
+let total: int = 0
+for i from 1 to 3 {
+    total += i
+}
+let message: string = "Debugger finished"
+output(message)
+output(total)
