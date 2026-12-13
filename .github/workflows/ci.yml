@@ -128,5 +128,15 @@ jobs:
         run: cargo run --quiet -- check-types examples/part18_stdlib.jvs
       - name: Execute Part 18 Javser source example
         run: cargo run --quiet -- run-ast examples/part18_stdlib.jvs
+      - name: Test Part 19 package manager
+        run: cargo test --lib package_manager
+      - name: Test Part 19 project initialization CLI
+        run: |
+          mkdir -p /tmp/javser-pm-ci
+          cd /tmp/javser-pm-ci
+          cargo run --manifest-path "$GITHUB_WORKSPACE/Cargo.toml" --quiet -- init ci_project
+          test -f javser.toml
+          test -f javser.lock
+          test -f src/main.jvs
       - name: Build release binary
         run: cargo build --release
