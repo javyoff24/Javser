@@ -94,6 +94,13 @@ jobs:
         run: cargo test --lib backend
       - name: Validate Part 13 HTTP server example
         run: cargo run --quiet -- check-server examples/part13_http_server.jvs
+      - name: Run Part 15 middleware tests
+        run: cargo test --lib backend::middleware
+      - name: Validate Part 15 protected server example
+        env:
+          JAVSER_API_KEY: ci-api-key
+          JAVSER_BEARER_TOKEN: ci-bearer-token
+        run: cargo run --quiet -- check-server examples/part15_middleware.jvs
       - name: Run Part 14 SQLite database tests
         run: cargo test --lib database
       - name: Exercise Part 14 database CLI
