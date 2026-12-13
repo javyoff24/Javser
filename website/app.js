@@ -115,9 +115,69 @@ if (list) {
           anchor.href = "content/parts/" + href.split("/").pop();
         }
       });
-      if (window.hljs?.highlightElement) {
-        content.querySelectorAll("pre code").forEach(code => window.hljs.highlightElement(code));
-      }
+      // Turn every fenced code block into a MacBook-style code window.
+      content.querySelectorAll("pre").forEach((pre, index) => {
+        const code = pre.querySelector("code");
+        if (!code || pre.parentElement?.classList.contains("code-window")) return;
+
+        if (window.hljs?.highlightElement) {
+          window.hljs.highlightElement(code);
+        }
+
+        const languageClass = [...code.classList].find(name => name.startsWith("language-") || name.startsWith("lang-"));
+        const language = languageClass ? languageClass.replace(/^(language-|lang-)/, "") : "CODE";
+        const label = language.toUpperCase();
+        const shell = document.createElement("section");
+        shell.className = "code-window";
+
+        const header = document.createElement("div");
+        header.className = "code-window-bar";
+
+        const traffic = document.createElement("div");
+        traffic.className = "code-traffic";
+        traffic.setAttribute("aria-hidden", "true");
+        ["red", "yellow", "green"].forEach(color => {
+          const dot = document.createElement("span");
+          dot.className = "code-dot " + color;
+          traffic.append(dot);
+        });
+
+        const filename = document.createElement("span");
+        filename.className = "code-filename";
+        filename.textContent = "javser-" + String(index + 1).padStart(2, "0") + "." + (language === "RUST" ? "rs" : language.toLowerCase());
+
+        const languageTag = document.createElement("span");
+        languageTag.className = "code-language";
+        languageTag.textContent = label;
+
+        const copy = document.createElement("button");
+        copy.className = "code-copy";
+        copy.type = "button";
+        copy.textContent = "Copy";
+        copy.setAttribute("aria-label", "Copy code");
+        copy.addEventListener("click", async () => {
+          const value = code.innerText;
+          try {
+            await navigator.clipboard.writeText(value);
+          } catch {
+            const temporary = document.createElement("textarea");
+            temporary.value = value;
+            temporary.style.position = "fixed";
+            temporary.style.opacity = "0";
+            document.body.append(temporary);
+            temporary.select();
+            document.execCommand("copy");
+            temporary.remove();
+          }
+          copy.textContent = "Copied!";
+          window.setTimeout(() => { copy.textContent = "Copy"; }, 1400);
+        });
+
+        header.append(traffic, filename, languageTag, copy);
+        shell.append(header);
+        pre.replaceWith(shell);
+        shell.append(pre);
+      });
       content.querySelectorAll("img").forEach(img => {
         img.loading = "lazy";
         img.decoding = "async";
