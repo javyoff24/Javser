@@ -65,7 +65,7 @@ fn append_source_excerpt(output: &mut String, source: &str, location: &SourceLoc
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::part7::ErrorKind;
+    use crate::error_handling::ErrorKind;
 
     #[test]
     fn renders_category_code_and_source_caret() {
