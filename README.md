@@ -358,3 +358,18 @@ cargo run -- serve examples/part13_http_server.jvs
 Text and validated JSON responses, POST body echo, custom status codes, 404/405 responses, query-string-insensitive path matching, and a 1 MiB request limit are included. The public \`javser::backend\` Rust API allows routing to be tested without binding a socket. See [Part 13 — Backend API and HTTP Server](docs/parts/part-13-backend-api-http-server.md) for syntax, API details, and current limitations.
 
 Current boundary: the initial server is synchronous and handles one connection at a time. It supports HTTP/1.x without TLS, keep-alive, chunked transfer encoding, route parameters, middleware, dynamic request access from Javser expressions, or database integration. It is a first working HTTP backend foundation, not yet a full web framework.
+
+## Part 14 — Database and SQL Integration
+
+Part 14 adds SQLite support through the javser::database::Database Rust API. It supports file-backed and in-memory databases, schema statements, parameterized INSERT/UPDATE/DELETE, parameterized SELECT queries returned as JSON rows, busy timeouts, schema version inspection, and atomic SQL transaction batches. JSON parameters map to SQLite values; arrays and objects are stored as JSON text. Use ? placeholders for user data.
+
+CLI examples:
+
+```sh
+cargo run -- db-exec app.sqlite "CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT NOT NULL)"
+cargo run -- db-exec app.sqlite "INSERT INTO users (name) VALUES ('Javy')"
+cargo run -- db-query app.sqlite "SELECT id, name FROM users"
+cargo test --lib database
+```
+
+The CLI currently executes raw SQL without bind parameters. The Rust API is the safe choice for dynamic values. This milestone does not yet provide .jvs database syntax or AST-level database calls; connection pooling, async drivers, ORM, and other database engines are future work. See [Part 14 — Database and SQL Integration](docs/parts/part-14-database-sql.md).
