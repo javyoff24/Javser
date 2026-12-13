@@ -4,6 +4,9 @@
 //! subsequent Part 10 milestones; this foundation deliberately does not
 //! route through the source formatter or the legacy source runtime.
 
+mod expressions;
+pub use expressions::evaluate_expression;
+
 use crate::runtime::RuntimeContext;
 use crate::error_handling::{JavserError, JavserResult};
 
