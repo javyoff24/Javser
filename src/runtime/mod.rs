@@ -9,6 +9,7 @@ mod conditionals;
 mod loops;
 mod value;
 mod variables;
+mod functions;
 
 pub use context::{RuntimeContext, RuntimeResult, RuntimeValue};
 pub use expressions::evaluate_runtime_expression;
@@ -19,3 +20,4 @@ pub use value::{
     to_display_string,
 };
 pub use variables::execute_variable_declarations;
+pub use functions::execute_function_call;
