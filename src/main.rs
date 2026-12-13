@@ -522,13 +522,22 @@ fn main() {
             Ok(source) => source,
             Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
         };
-        let mut context = runtime::RuntimeContext::new();
-        match runtime::execute_parsed_program(&source, &args[2], &mut context) {
-            Ok(report) => {
-                println!("Javser: AST-backed program executed successfully");
-                println!("Declarations: {}", report.declarations_executed);
-                println!("Function calls: {}", report.function_calls);
-                for value in report.function_results { println!("=> {}", value); }
+        match javser::interpreter::execute_ast_source(
+            &source,
+            javser::runtime::RuntimeContext::new(),
+            javser::interpreter::DEFAULT_STEP_LIMIT,
+        ) {
+            Ok((interpreter, result)) => {
+                println!("Javser: direct AST program executed successfully");
+                println!("Interpreter steps: {}", interpreter.executed_steps());
+                if let Some(value) = result {
+                    println!("=> {}", javser::runtime::to_display_string(&value).unwrap_or_else(|_| format!("{:?}", value)));
+                }
+                for name in interpreter.context().visible_variable_names() {
+                    if let Ok(value) = interpreter.context().get_variable(&name) {
+                        println!("{} = {}", name, javser::runtime::to_display_string(value).unwrap_or_else(|_| format!("{:?}", value)));
+                    }
+                }
             }
             Err(error) => { eprintln!("Javser error [{}]: {}", error.code(), error); process::exit(1); }
         }
