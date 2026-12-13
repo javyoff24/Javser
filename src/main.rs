@@ -267,7 +267,7 @@ fn print_help() {
     println!("Javser 0.1.0 — experimental backend language");
     println!();
     println!("Usage:");
-    println!("  javser check <file.jvs>");
+    println!("  javser check <file.jvs>");\n    println!("  javser check-types <file.jvs>");
     println!("  javser run <file.jvs>");
     println!("  javser run-ast <file.jvs>");
     println!("  javser run-vars <file.jvs>");
@@ -514,6 +514,23 @@ fn main() {
         {
             Ok(value) => println!("{}", value),
             Err(error) => { eprintln!("Javser error [{}]: {}", error.code(), error); process::exit(1); }
+        }
+        return;
+    }
+    if args.len() == 3 && args[1] == "check-types" {
+        let source = match fs::read_to_string(&args[2]) {
+            Ok(source) => source,
+            Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
+        };
+        match javser::type_system::check_source(&source) {
+            Ok(report) => println!(
+                "Javser: type check passed — {} declaration(s), {} function(s), {} call(s)",
+                report.declarations, report.functions, report.function_calls
+            ),
+            Err(errors) => {
+                for error in errors { eprintln!("Javser type error: {}", error); }
+                process::exit(1);
+            }
         }
         return;
     }
