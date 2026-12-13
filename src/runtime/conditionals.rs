@@ -10,7 +10,8 @@ use super::{execute_variable_declarations, RuntimeContext};
 pub fn execute_conditionals(source: &str, context: &mut RuntimeContext) -> JavserResult<usize> {
     crate::conditions::validate_conditions(source)
         .map_err(|message| JavserError::syntax(message))?;
-    let lines: Vec<&str> = source.lines().collect();
+    let normalized = normalize_else_lines(source);
+    let lines: Vec<&str> = normalized.lines().collect();
     let (count, next) = execute_block(&lines, 0, context, false)?;
     if next != lines.len() {
         return Err(JavserError::syntax("Unexpected closing brace"));
@@ -111,6 +112,39 @@ fn parse_if_chain<'a>(
     }
     if branches.is_empty() { return Err(at_line("Expected if statement", start + 1)); }
     Ok((branches, cursor))
+}
+
+fn normalize_else_lines(source: &str) -> String {
+    let mut output = String::new();
+    for line in source.lines() {
+        let mut in_string = false;
+        let mut escaped = false;
+        let mut split_at = None;
+        for (index, ch) in line.char_indices() {
+            if in_string {
+                if escaped { escaped = false; }
+                else if ch == char::from(92) { escaped = true; }
+                else if ch == '"' { in_string = false; }
+            } else if ch == '"' {
+                in_string = true;
+            } else if ch == '}' {
+                let tail = line[index + 1..].trim_start();
+                if tail == "else {" || tail.starts_with("else if ") {
+                    split_at = Some(index + 1);
+                    break;
+                }
+            }
+        }
+        if let Some(index) = split_at {
+            output.push_str(&line[..index]);
+            output.push('\n');
+            output.push_str(line[index..].trim_start());
+        } else {
+            output.push_str(line);
+        }
+        output.push('\n');
+    }
+    output
 }
 
 fn header_condition<'a>(line: &'a str, keyword: &str) -> Option<&'a str> {
