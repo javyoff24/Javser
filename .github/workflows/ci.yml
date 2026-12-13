@@ -44,5 +44,7 @@ jobs:
         run: cargo run --quiet -- run-if examples/part8_conditionals.jvs
       - name: Execute Part 8 loop example through CLI
         run: cargo run --quiet -- run-loops examples/part8_loops.jvs
+      - name: Evaluate Part 8 runtime expression through CLI
+        run: cargo run --quiet -- eval-runtime "10 + 5 * 2"
       - name: Build release binary
         run: cargo build --release
