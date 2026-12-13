@@ -107,6 +107,17 @@ impl RuntimeContext {
         Ok(())
     }
 
+    /// Return names visible from active scopes, without duplicates.
+    pub fn visible_variable_names(&self) -> Vec<String> {
+        let mut names = Vec::new();
+        for scope in &self.scopes {
+            for name in scope.keys() {
+                if !names.contains(name) { names.push(name.clone()); }
+            }
+        }
+        names
+    }
+
     /// Return the number of active scopes, including the global scope.
     pub fn scope_depth(&self) -> usize {
         self.scopes.len()
