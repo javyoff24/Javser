@@ -18,3 +18,12 @@ numbers[1] = 25
 remove numbers[2]
 user.name = "Javser"
 settings["theme"] = "light"
+
+
+// Planned collection utility syntax (proposal only; not parsed or executed yet):
+let ordered = sort(numbers)
+let backwards = reverse(numbers)
+let has_twenty = contains(numbers, 20)
+let large = filter(numbers, value => value > 10)
+let doubled = map(numbers, value => value * 2)
+clear(names)
