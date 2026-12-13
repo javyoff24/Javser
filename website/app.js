@@ -49,6 +49,70 @@ if (!prefersReducedMotion && "IntersectionObserver" in window) {
   revealTargets.forEach(el => observer.observe(el));
 }
 
+// Apply the same MacBook-style frame to code examples on the landing page.
+document.querySelectorAll("main .terminal").forEach((terminal, index) => {
+  const pre = terminal.querySelector("pre");
+  if (!pre || terminal.classList.contains("code-window")) return;
+  terminal.classList.add("code-window", "home-code-window");
+
+  const oldHead = terminal.querySelector(".terminal-head");
+  const filenameText = oldHead?.querySelector("span")?.textContent?.trim() || (index === 0 ? "hello.jvs" : "terminal");
+  const isShell = index !== 0;
+  const header = document.createElement("div");
+  header.className = "code-window-bar";
+
+  const traffic = document.createElement("div");
+  traffic.className = "code-traffic";
+  traffic.setAttribute("aria-hidden", "true");
+  ["red", "yellow", "green"].forEach(color => {
+    const dot = document.createElement("span");
+    dot.className = "code-dot " + color;
+    traffic.append(dot);
+  });
+
+  const filename = document.createElement("span");
+  filename.className = "code-filename";
+  filename.textContent = filenameText;
+
+  const language = document.createElement("span");
+  language.className = "code-language";
+  language.textContent = isShell ? "SHELL" : "JAVSER";
+
+  const copy = document.createElement("button");
+  copy.className = "code-copy";
+  copy.type = "button";
+  copy.textContent = "Copy";
+  copy.setAttribute("aria-label", "Copy code");
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(pre.innerText);
+    } catch {
+      const temporary = document.createElement("textarea");
+      temporary.value = pre.innerText;
+      temporary.style.position = "fixed";
+      temporary.style.opacity = "0";
+      document.body.append(temporary);
+      temporary.select();
+      document.execCommand("copy");
+      temporary.remove();
+    }
+    copy.textContent = "Copied!";
+    window.setTimeout(() => { copy.textContent = "Copy"; }, 1400);
+  });
+
+  header.append(traffic, filename, language, copy);
+  oldHead?.replaceWith(header);
+  if (!oldHead) terminal.prepend(header);
+
+  if (isShell) {
+    const code = document.createElement("code");
+    code.className = "language-bash";
+    code.textContent = pre.textContent;
+    pre.replaceChildren(code);
+    if (window.hljs?.highlightElement) window.hljs.highlightElement(code);
+  }
+});
+
 const list = document.querySelector("#part-list");
 if (list) {
   const input = document.querySelector("#doc-search");
