@@ -341,6 +341,28 @@ mod tests {
     }
 
     #[test]
+    fn parses_function_signatures_defaults_and_bodies() {
+        let source = "fn add(a: int, b: int = 2) -> int {\n    let total = a + b\n    return total\n}\nfn main() -> int {\n    return add(3)\n}";
+        let program = parse_blocks(source).unwrap();
+        assert_eq!(program.statements.len(), 2);
+        let StatementKind::Function { name, parameters, return_type, body } = &program.statements[0].kind else { panic!("expected function") };
+        assert_eq!(name, "add");
+        assert_eq!(parameters.len(), 2);
+        assert!(parameters[1].default_value.is_some());
+        assert_eq!(return_type.as_ref().unwrap().0, "int");
+        assert_eq!(body.len(), 2);
+        let StatementKind::Function { parameters, .. } = &program.statements[1].kind else { panic!("expected main") };
+        assert!(parameters.is_empty());
+    }
+
+    #[test]
+    fn rejects_malformed_function_signatures() {
+        assert!(parse_blocks("fn broken(a int) -> int {\n}\n").is_err());
+        assert!(parse_blocks("fn broken(a: int) int {\n}\n").is_err());
+        assert!(parse_blocks("fn broken(a: int = ) -> int {\n}\n").is_err());
+    }
+
+    #[test]
     fn reports_unclosed_and_unexpected_braces() {
         assert!(parse_blocks("if true {\nlet x = 1").is_err());
         assert!(parse_blocks("}\nlet x = 1").is_err());
