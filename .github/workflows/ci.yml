@@ -32,5 +32,7 @@ jobs:
         run: cargo run --quiet -- validate-custom-errors examples/part7_errors.jvs
       - name: Validate Part 7 custom error codes through CLI
         run: cargo run --quiet -- validate-error-codes examples/part7_errors.jvs
+      - name: Validate Part 7 function error integration through CLI
+        run: cargo run --quiet -- validate-function-errors examples/part7_errors.jvs
       - name: Build release binary
         run: cargo build --release
