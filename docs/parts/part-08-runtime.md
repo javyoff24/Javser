@@ -83,3 +83,21 @@ Run the focused tests:
 ```sh
 cargo test --lib runtime
 ```
+
+## Part 8.3 — Variable execution
+
+Part 8.3 adds `execute_variable_declarations(source, context)` and the `javser run-vars <file.jvs>` command.
+
+The runtime now executes top-level literal declarations in both supported Part 1 forms:
+
+```javser
+let title: "Javser"
+let count: int = 7
+let ratio: float = 1.5
+let enabled: bool = true
+let empty: null
+```
+
+It stores each value in `RuntimeContext`, applies explicit type checks, rejects duplicate names, ignores blank lines and `//` comments, and preserves escaped string characters. A declaration batch is transactional: if a later line fails, earlier declarations from that same batch are rolled back. Errors retain line locations and use the shared diagnostic codes.
+
+The current executor handles only top-level declarations initialized with literals. Variable references, expressions, reassignment, and declarations inside control-flow/function blocks are not executed yet.
