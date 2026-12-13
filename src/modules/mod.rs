@@ -212,7 +212,12 @@ mod tests {
     #[test]
     fn accepts_standard_library_imports_without_filesystem_lookup() {
         let dir = TestDir::new();
-        let source = resolve_source("import string\\nimport math\\nfn main() {\\n output(string.upper(\\"hi\\"))\\n}\\n", &dir.0).unwrap();
+        let source = resolve_source(r#"import string
+import math
+fn main() {
+ output(string.upper("hi"))
+}
+"#, &dir.0).unwrap();
         assert!(!source.contains("import string"));
         assert!(!source.contains("import math"));
         assert!(source.contains("string.upper"));
