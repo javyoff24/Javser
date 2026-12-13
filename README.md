@@ -56,7 +56,7 @@ Part 5 adds function declarations, typed parameters, return annotations, call va
 
 ## Part 6 — Data Structures
 
-Part 6.1 introduces arrays, lists, objects, maps, and the JavserValue model. Part 6.2 adds indexed/keyed get, set, and remove operations. Part 6.3 adds deep path access and mutation. Part 6.4 adds sort, reverse, contains, find, filter, map, and clear. Part 6.5 adds borrowing iterators and indexed iteration. Part 6.6 adds JSON serialization, pretty serialization, JSON parsing, and JSON validation. Part 6.7 adds collection search, counting, min/max, unique values, and length. Part 6.8 adds numeric aggregation, predicate checks, slicing, and folding.
+Part 6.1 introduces arrays, lists, objects, maps, and the JavserValue model. Part 6.2 adds indexed/keyed get, set, and remove operations. Part 6.3 adds deep path access and mutation. Part 6.4 adds sort, reverse, contains, find, filter, map, and clear. Part 6.5 adds borrowing iterators and indexed iteration. Part 6.6 adds JSON serialization, pretty serialization, JSON parsing, and JSON validation. Part 6.7 adds collection search, counting, min/max, unique values, and length. Part 6.8 adds numeric aggregation, predicate checks, slicing, and folding. Part 6.9 adds runtime type inspection, exact type checks, numeric and string constraints, homogeneous collection checks, and object schema validation.
 
 Example Rust API:
 
@@ -67,6 +67,27 @@ let values = JavserValue::Array(/* array values */);
 let total = sum(&values)?;
 let mean = average(&values)?;
 let first_three = take(&values, 3)?;
+```
+
+Validation API:
+
+```rust
+use javser::part6::{
+    validate_number_range, validate_string_length, validate_type,
+    FieldRule, ObjectSchema, ValueType, JavserValue,
+};
+
+let age = JavserValue::Int(20);
+validate_type(&age, ValueType::Int)?;
+validate_number_range(&age, Some(0.0), Some(120.0))?;
+
+let name = JavserValue::String("Javy".into());
+validate_string_length(&name, 3, Some(24))?;
+
+let user_schema = ObjectSchema::new(vec![
+    FieldRule::required("name", ValueType::String),
+    FieldRule::optional("age", ValueType::Int),
+]);
 ```
 
 JSON arrays restore as JavserArray; JSON objects restore as JavserObject. Standard JSON does not distinguish arrays from lists or objects from maps, so those collection kinds normalize during a JSON round trip. Non-finite floats (NaN and infinity) are rejected because they are not valid JSON numbers.
@@ -103,6 +124,7 @@ src/
     serialization.rs
     advanced.rs
     algorithms.rs
+    validation.rs
 examples/
   variables.jvs
   part2_operators.jvs
@@ -113,7 +135,8 @@ examples/
   part6_json_serialization.jvs
   part6_search_advanced.jvs
   part6_algorithms.jvs
+  part6_validation.jvs
 docs/
   parts/
-  
+
 Each milestone gets its own module or documentation/example file to keep the compiler organized.
