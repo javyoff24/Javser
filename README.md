@@ -56,19 +56,17 @@ Part 5 adds function declarations, typed parameters, return annotations, call va
 
 ## Part 6 — Data Structures
 
-Part 6.1 introduces arrays, lists, objects, maps, and the JavserValue model. Part 6.2 adds indexed/keyed get, set, and remove operations. Part 6.3 adds deep path access and mutation. Part 6.4 adds sort, reverse, contains, find, filter, map, and clear. Part 6.5 adds borrowing iterators and indexed iteration. Part 6.6 adds JSON serialization, pretty serialization, JSON parsing, and JSON validation. Part 6.7 adds collection search, counting, min/max, unique values, and length.
+Part 6.1 introduces arrays, lists, objects, maps, and the JavserValue model. Part 6.2 adds indexed/keyed get, set, and remove operations. Part 6.3 adds deep path access and mutation. Part 6.4 adds sort, reverse, contains, find, filter, map, and clear. Part 6.5 adds borrowing iterators and indexed iteration. Part 6.6 adds JSON serialization, pretty serialization, JSON parsing, and JSON validation. Part 6.7 adds collection search, counting, min/max, unique values, and length. Part 6.8 adds numeric aggregation, predicate checks, slicing, and folding.
 
 Example Rust API:
 
 ```rust
-use javser::part6::{count, index_of, max, min, unique, JavserValue};
+use javser::part6::{average, sum, take, JavserValue};
 
 let values = JavserValue::Array(/* array values */);
-let occurrences = count(&values, &JavserValue::Int(7))?;
-let first_position = index_of(&values, &JavserValue::Int(7))?;
-let smallest = min(&values)?;
-let largest = max(&values)?;
-let distinct = unique(&values)?;
+let total = sum(&values)?;
+let mean = average(&values)?;
+let first_three = take(&values, 3)?;
 ```
 
 JSON arrays restore as JavserArray; JSON objects restore as JavserObject. Standard JSON does not distinguish arrays from lists or objects from maps, so those collection kinds normalize during a JSON round trip. Non-finite floats (NaN and infinity) are rejected because they are not valid JSON numbers.
@@ -104,6 +102,7 @@ src/
     iterators.rs
     serialization.rs
     advanced.rs
+    algorithms.rs
 examples/
   variables.jvs
   part2_operators.jvs
@@ -113,8 +112,8 @@ examples/
   part6_data_structures.jvs
   part6_json_serialization.jvs
   part6_search_advanced.jvs
+  part6_algorithms.jvs
 docs/
   parts/
-```
-
+  
 Each milestone gets its own module or documentation/example file to keep the compiler organized.
