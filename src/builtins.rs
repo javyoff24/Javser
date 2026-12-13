@@ -5,6 +5,12 @@ use crate::{data_structures::JavserValue, error_handling::{JavserError, JavserRe
 static RANDOM_STATE: AtomicU64 = AtomicU64::new(0x9e3779b97f4a7c15);
 
 pub fn is_builtin(name: &str) -> bool {
+    if matches!(name.split('.').next(), Some("string"|"math"|"datetime"|"collections"|"json"|"path"|"crypto"|"http")) {
+        return matches!(name, "string.upper"|"string.lower"|"string.trim"|"string.reverse"|"string.capitalize"|"string.length"|"string.repeat"|"string.words"|
+            "math.sqrt"|"math.pow"|"math.clamp"|"math.factorial"|"math.gcd"|"math.lcm"|"math.is_prime"|"math.round"|"math.floor"|"math.ceil"|
+            "datetime.now"|"datetime.unix"|"json.stringify"|"json.stringify_pretty"|"json.is_valid"|"path.extension"|"path.file_name"|"path.parent"|
+            "crypto.sha256"|"crypto.sha512"|"http.get"|"http.post_json");
+    }
     matches!(name, "output"|"input"|"print_error"|"typeof"|"to_string"|"to_int"|"to_float"|"to_bool"|
         "len"|"upper"|"lower"|"trim"|"contains"|"starts_with"|"ends_with"|"replace"|"substring"|
         "abs"|"min"|"max"|"round"|"floor"|"ceil"|"random"|
@@ -13,6 +19,17 @@ pub fn is_builtin(name: &str) -> bool {
 }
 
 pub fn return_type(name: &str) -> Option<&'static str> {
+    if is_builtin(name) && name.contains('.') {
+        return Some(match name {
+            "string.length"|"math.factorial"|"math.gcd"|"math.lcm"|"datetime.unix" => "int",
+            "math.sqrt"|"math.pow"|"math.clamp" => "float",
+            "math.is_prime"|"json.is_valid" => "bool",
+            "datetime.now"|"string.upper"|"string.lower"|"string.trim"|"string.reverse"|"string.capitalize"|"string.repeat"|"path.extension"|"path.file_name"|"path.parent"|"json.stringify"|"json.stringify_pretty"|"crypto.sha256"|"crypto.sha512" => "string",
+            "string.words" => "array",
+            "http.get"|"http.post_json" => "object",
+            _ => "any",
+        });
+    }
     Some(match name {
         "output"|"print_error"|"clear"|"sleep"|"exit"|"write_file"|"append_file"|"delete_file" => "null",
         "input"|"to_string"|"upper"|"lower"|"trim"|"replace"|"substring"|"read_file"|"get_env" => "string",
@@ -86,9 +103,73 @@ pub fn call(name: &str, args: Vec<JavserValue>) -> JavserResult<JavserValue> {
         "delete_file" => { arity(name,&args,1,1)?; fs::remove_file(string(name,&args[0],0)?).map_err(io_error)?; Ok(null()) }
         "get_env" => { arity(name,&args,1,1)?; let key=string(name,&args[0],0)?; Ok(String(std::env::var(key).unwrap_or_default())) }
         "current_time" => { arity(name,&args,0,0)?; let seconds=SystemTime::now().duration_since(UNIX_EPOCH).map_err(|e|JavserError::runtime(e.to_string()))?.as_secs(); Ok(Int(seconds as i64)) }
-        _ => Err(JavserError::with_kind(crate::error_handling::ErrorKind::Name,format!("Unknown built-in function '{name}'"))),
+        _ if name.contains('.') => call_stdlib(name, args),
+        _ => Err(JavserError::with_kind(crate::error_handling::ErrorKind::Name,format!("Unknown built-in function '{name}'")),
     }
 }
+
+fn call_stdlib(name: &str, args: Vec<JavserValue>) -> JavserResult<JavserValue> {
+    use JavserValue::*;
+    let arity = |min, max| {
+        if args.len() < min || args.len() > max {
+            Err(JavserError::runtime(format!("{name}() expects {min}..={max} arguments, got {}", args.len())))
+        } else { Ok(()) }
+    };
+    let text = |index: usize| -> JavserResult<&str> {
+        match args.get(index) {
+            Some(String(value)) => Ok(value),
+            Some(value) => Err(JavserError::type_error(format!("{name}() argument {} must be string, found {}", index + 1, value.type_name()))),
+            None => Err(JavserError::runtime(format!("Missing argument {}", index + 1))),
+        }
+    };
+    let number = |index: usize| -> JavserResult<f64> {
+        match args.get(index) {
+            Some(Int(value)) => Ok(*value as f64),
+            Some(Float(value)) => Ok(*value),
+            Some(value) => Err(JavserError::type_error(format!("{name}() argument {} must be numeric, found {}", index + 1, value.type_name()))),
+            None => Err(JavserError::runtime(format!("Missing argument {}", index + 1))),
+        }
+    };
+    let integer = |index: usize| -> JavserResult<i64> {
+        match args.get(index) {
+            Some(Int(value)) => Ok(*value),
+            Some(value) => Err(JavserError::type_error(format!("{name}() argument {} must be int, found {}", index + 1, value.type_name()))),
+            None => Err(JavserError::runtime(format!("Missing argument {}", index + 1))),
+        }
+    };
+    match name {
+        "string.upper"|"string.lower"|"string.trim"|"string.reverse"|"string.capitalize" => {
+            arity(1,1)?; let value=text(0)?;
+            Ok(String(match name {
+                "string.upper" => value.to_uppercase(),
+                "string.lower" => value.to_lowercase(),
+                "string.trim" => value.trim().to_owned(),
+                "string.reverse" => crate::stdlib::string::reverse(value),
+                _ => crate::stdlib::string::capitalize(value),
+            }))
+        }
+        "string.length" => { arity(1,1)?; Ok(Int(crate::stdlib::string::length(text(0)?) as i64)) }
+        "string.repeat" => { arity(2,2)?; let count=integer(1)?; if count<0{return Err(JavserError::runtime("repeat count cannot be negative"));} crate::stdlib::string::repeat(text(0)?,count as usize).map(String).map_err(JavserError::runtime) }
+        "string.words" => { arity(1,1)?; Ok(Array(crate::data_structures::JavserArray::new(crate::stdlib::string::words(text(0)?).into_iter().map(String).collect()))) }
+        "math.sqrt" => { arity(1,1)?; let v=number(0)?; if v<0.0{return Err(JavserError::runtime("sqrt() input cannot be negative"));} Ok(Float(v.sqrt())) }
+        "math.pow" => { arity(2,2)?; let v=number(0)?.powf(number(1)?); if !v.is_finite(){return Err(JavserError::runtime("pow() result is not finite"));} Ok(Float(v)) }
+        "math.clamp" => { arity(3,3)?; crate::stdlib::math::clamp(number(0)?,number(1)?,number(2)?).map(Float).map_err(JavserError::runtime) }
+        "math.factorial" => { arity(1,1)?; let n=integer(0)?; if n<0{return Err(JavserError::runtime("factorial() expects a non-negative integer"));} let v=crate::stdlib::math::factorial(n as u64).map_err(JavserError::runtime)?; i64::try_from(v).map(Int).map_err(|_|JavserError::runtime("factorial result exceeds Javser int range")) }
+        "math.gcd"|"math.lcm" => { arity(2,2)?; let a=integer(0)?; let b=integer(1)?; if a<0||b<0{return Err(JavserError::runtime("gcd/lcm expects non-negative integers"));} let v=if name=="math.gcd"{crate::stdlib::math::gcd(a as u64,b as u64)}else{crate::stdlib::math::lcm(a as u64,b as u64).map_err(JavserError::runtime)?}; i64::try_from(v).map(Int).map_err(|_|JavserError::runtime("math result exceeds Javser int range")) }
+        "math.is_prime" => { arity(1,1)?; let n=integer(0)?; Ok(Bool(n>=0 && crate::stdlib::math::is_prime(n as u64))) }
+        "math.round"|"math.floor"|"math.ceil" => { arity(1,1)?; let n=number(0)?; let n=match name{"math.round"=>n.round(),"math.floor"=>n.floor(),_=>n.ceil()}; if !n.is_finite()||n<i64::MIN as f64||n>i64::MAX as f64{return Err(JavserError::runtime("numeric result outside int range"));} Ok(Int(n as i64)) }
+        "datetime.now" => { arity(0,0)?; Ok(String(crate::stdlib::datetime::format_utc(crate::stdlib::datetime::now_unix_seconds().map_err(JavserError::runtime)?))) }
+        "datetime.unix" => { arity(0,0)?; crate::stdlib::datetime::now_unix_seconds().map(Int).map_err(JavserError::runtime) }
+        "json.stringify"|"json.stringify_pretty" => { arity(1,1)?; let value=args[0].clone(); let encoded=if name=="json.stringify"{crate::data_structures::to_json(&value)}else{crate::data_structures::to_json_pretty(&value)}.map_err(JavserError::runtime)?; Ok(String(encoded)) }
+        "json.is_valid" => { arity(1,1)?; Ok(Bool(crate::stdlib::json::is_valid(text(0)?))) }
+        "path.extension"|"path.file_name"|"path.parent" => { arity(1,1)?; let value=text(0)?; let result=match name{"path.extension"=>crate::stdlib::path::extension(value), "path.file_name"=>crate::stdlib::path::file_name(value), _=>crate::stdlib::path::parent(value)}; Ok(result.map(String).unwrap_or(Null)) }
+        "crypto.sha256" => { arity(1,1)?; Ok(String(crate::stdlib::crypto::sha256(text(0)?))) }
+        "crypto.sha512" => { arity(1,1)?; Ok(String(crate::stdlib::crypto::sha512(text(0)?))) }
+        "http.get"|"http.post_json" => Err(JavserError::runtime("HTTP client is async; use the Rust HttpClient API with async/await for now")),
+        _ => Err(JavserError::with_kind(crate::error_handling::ErrorKind::Name, format!("Unknown standard library function '{name}'"))),
+    }
+}
+
 fn io_error(error: io::Error) -> JavserError { JavserError::with_kind(crate::error_handling::ErrorKind::Io,error.to_string()) }
 
 #[cfg(test)]
