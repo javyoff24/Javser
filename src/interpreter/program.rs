@@ -511,7 +511,7 @@ mod tests {
 
     #[test]
     fn executes_try_catch_throw_and_finally() {
-        let interpreter = run("let result: int = 0\ntry {\n throw \"failure\"\n} catch (error: RuntimeError) {\n result = 1\n} finally {\n result += 2\n}");
+        let interpreter = run("let result: int = 0\ntry {\n throw \"failure\"\n} catch (err: RuntimeError) {\n result = 1\n} finally {\n result += 2\n}");
         assert_eq!(interpreter.context().get_variable("result").unwrap(), &JavserValue::Int(3));
     }
 
