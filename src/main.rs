@@ -296,11 +296,37 @@ fn print_help() {
     println!("  javser validate-finally <file.jvs>");
     println!("  javser validate-custom-errors <file.jvs>");
     println!("  javser validate-error-codes <file.jvs>");
+    println!("  javser init [project-name]");
+    println!("  javser install <name> <local-path>");
+    println!("  javser install <name@version>");
+    println!("  javser remove <name>");
+    println!("  javser update");
+    println!("  javser packages");
     println!("  javser range <start..end | start..=end>");
 }
 
 fn main() {
     let args: Vec<String> = env::args().collect();
+    let cwd = env::current_dir().unwrap_or_else(|_| std::path::PathBuf::from("."));
+    let pm_result = match args.get(1).map(String::as_str) {
+        Some("init") => {
+            let name = args.get(2).cloned().or_else(|| cwd.file_name().map(|s| s.to_string_lossy().into_owned())).unwrap_or_else(|| "javser_app".into());
+            Some(javser::package_manager::init_project(&cwd, &name).map(|_| println!("Javser project initialized: {name}")))
+        }
+        Some("install") if args.len() == 4 => Some(javser::package_manager::install_local(&cwd, &args[2], &args[3]).map(|_| println!("Installed local package: {}", args[2]))),
+        Some("install") if args.len() == 3 => Some(javser::package_manager::install_registry(&cwd, &args[2]).map(|_| println!("Installed package: {}", args[2]))),
+        Some("remove") if args.len() == 3 => Some(javser::package_manager::remove(&cwd, &args[2]).map(|_| println!("Removed package: {}", args[2]))),
+        Some("update") if args.len() == 2 => Some(javser::package_manager::update(&cwd).map(|n| println!("Updated {n} package(s)"))),
+        Some("packages") if args.len() == 2 => Some(javser::package_manager::list(&cwd).map(|lock| {
+            if lock.packages.is_empty() { println!("No installed packages"); }
+            for (name, package) in lock.packages { println!("{name} {} ({})", package.version, package.source); }
+        })),
+        _ => None,
+    };
+    if let Some(result) = pm_result {
+        if let Err(error) = result { eprintln!("Javser package error: {error}"); process::exit(1); }
+        return;
+    }
     if args.len() == 2 && (args[1] == "--help" || args[1] == "-h") {
         print_help();
         return;
