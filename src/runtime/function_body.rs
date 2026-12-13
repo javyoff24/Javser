@@ -4,7 +4,7 @@ use super::{evaluate_runtime_expression, RuntimeContext, RuntimeValue};
 
 /// Execute the supported statements in a function body until the first return.
 /// Each standalone opening brace creates a lexical scope; each closing brace exits it.
-pub(super) fn execute_function_body(
+pub(crate) fn execute_function_body(
     body: &str,
     context: &mut RuntimeContext,
 ) -> JavserResult<RuntimeValue> {
