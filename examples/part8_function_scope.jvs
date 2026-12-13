@@ -1,0 +1,13 @@
+fn calculate(base: int) -> int {
+    let result: int = base * 2
+    {
+        let result: int = 999
+    }
+    return result + 1
+}
+
+fn early_exit(value: int) -> int {
+    let doubled: int = value * 2
+    return doubled
+    doubled = 0
+}
