@@ -15,7 +15,7 @@ pub fn is_builtin(name: &str) -> bool {
         "len"|"upper"|"lower"|"trim"|"contains"|"starts_with"|"ends_with"|"replace"|"substring"|
         "abs"|"min"|"max"|"round"|"floor"|"ceil"|"random"|
         "read_file"|"write_file"|"append_file"|"file_exists"|"delete_file"|
-        "sleep"|"exit"|"clear"|"get_env"|"current_time")
+        "sleep"|"exit"|"clear"|"get_env"|"current_time"|"assert"|"assert_eq"|"assert_ne"|"fail")
 }
 
 pub fn return_type(name: &str) -> Option<&'static str> {
@@ -31,7 +31,7 @@ pub fn return_type(name: &str) -> Option<&'static str> {
         });
     }
     Some(match name {
-        "output"|"print_error"|"clear"|"sleep"|"exit"|"write_file"|"append_file"|"delete_file" => "null",
+        "output"|"print_error"|"clear"|"sleep"|"exit"|"write_file"|"append_file"|"delete_file"|"assert"|"assert_eq"|"assert_ne"|"fail" => "null",
         "input"|"to_string"|"upper"|"lower"|"trim"|"replace"|"substring"|"read_file"|"get_env" => "string",
         "typeof" => "string",
         "to_int"|"len"|"abs"|"min"|"max"|"round"|"floor"|"ceil"|"current_time"|"random" => "int",
@@ -66,6 +66,30 @@ fn null() -> JavserValue { JavserValue::Null }
 pub fn call(name: &str, args: Vec<JavserValue>) -> JavserResult<JavserValue> {
     use JavserValue::*;
     match name {
+        "assert" => {
+            arity(name, &args, 1, 1)?;
+            match &args[0] {
+                Bool(true) => Ok(null()),
+                Bool(false) => Err(JavserError::runtime("Assertion failed: expected true, got false")),
+                value => Err(JavserError::type_error(format!("assert() expects bool, found {}", value.type_name()))),
+            }
+        }
+        "assert_eq" | "assert_ne" => {
+            arity(name, &args, 2, 2)?;
+            let equal = args[0] == args[1];
+            let passed = if name == "assert_eq" { equal } else { !equal };
+            if passed { Ok(null()) } else {
+                let left = to_display_string(&args[0])?;
+                let right = to_display_string(&args[1])?;
+                let relation = if name == "assert_eq" { "equal" } else { "different" };
+                Err(JavserError::runtime(format!("Assertion failed: expected values to be {relation}; left={left:?}, right={right:?}")))
+            }
+        }
+        "fail" => {
+            arity(name, &args, 0, 1)?;
+            let message = args.first().map(to_display_string).transpose()?.unwrap_or_else(|| "Explicit test failure".into());
+            Err(JavserError::runtime(format!("Test failed: {message}")))
+        }
         "output" | "print_error" => {
             arity(name, &args, 1, 1)?;
             let text = to_display_string(&args[0])?;
