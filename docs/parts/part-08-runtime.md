@@ -212,3 +212,21 @@ Run:
 ```sh
 cargo test --lib runtime
 ```
+
+
+## Part 8.8 — Return and lexical scope
+
+Part 8.8 adds a small function-body executor used by `execute_function_call`. Function bodies can now declare local variables with inferred or explicit primitive types, assign to existing local/parameter variables, and return an evaluated expression. A return immediately exits the function; later statements are not executed. Local declarations are stored in the function's child scope and never mutate the caller's context.
+
+Standalone braces create nested lexical scopes. Inner scopes may shadow outer names, and the previous binding becomes visible again when the inner scope closes. A variable declared inside a nested scope is unavailable after that scope ends. Duplicate declarations in one scope and local type mismatches produce structured errors.
+
+Example: see `examples/part8_function_scope.jvs`.
+
+Current boundary: only standalone `{` and `}` lines create nested scopes. Function-body `if`, loops, `try/catch`, nested calls in expressions, and multi-statement lines are not executed by this milestone. A missing return produces `null`; a declared non-null return type is checked against the result.
+
+Run:
+
+```sh
+cargo test --lib runtime::function_body
+cargo test --lib runtime
+```
