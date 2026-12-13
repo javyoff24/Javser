@@ -187,3 +187,28 @@ Run:
 cargo run -- eval-runtime "10 + 5 * 2"
 cargo test --lib runtime
 ```
+
+
+## Part 8.7 — Function calls
+
+Part 8.7 adds `execute_function_call(source, function_name, arguments, caller)`. It parses source-level function declarations, evaluates each supplied argument expression against the caller's runtime variables, selects a matching overload using the resulting runtime types, and binds values to typed parameters in a child scope. Literal default arguments are applied when optional parameters are omitted. The function's simple return expression is evaluated in that local scope and checked against its declared return type.
+
+Example Rust API:
+
+```rust
+use javser::runtime::{execute_function_call, RuntimeContext, RuntimeValue};
+
+let source = "fn add(a: int, b: int) -> int { return a + b }";
+let caller = RuntimeContext::new();
+let arguments = vec!["10".to_string(), "20".to_string()];
+let result = execute_function_call(source, "add", &arguments, &caller)?;
+assert_eq!(result, RuntimeValue::Int(30));
+```
+
+This milestone currently supports primitive argument expressions, typed parameters, literal defaults, overload selection, and one simple return expression. Function bodies containing other statements, nested function calls inside expressions, early returns from nested blocks, and source-level call statements are not yet supported. Those are separate runtime milestones; this API is currently called from Rust.
+
+Run:
+
+```sh
+cargo test --lib runtime
+```
