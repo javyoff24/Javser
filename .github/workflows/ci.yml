@@ -116,6 +116,10 @@ jobs:
         run: cargo test --lib async_runtime
       - name: Execute Part 17 concurrent task example
         run: cargo run --quiet --example part17_async_runtime
+      - name: Type-check Part 17 Javser async example
+        run: cargo run --quiet -- check-types examples/part17_async_await.jvs
+      - name: Execute Part 17 Javser async example
+        run: cargo run --quiet -- run-ast examples/part17_async_await.jvs
       - name: Run Part 18 standard library tests
         run: cargo test --lib stdlib
       - name: Execute Part 18 standard library example
