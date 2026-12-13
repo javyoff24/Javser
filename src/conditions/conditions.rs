@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use crate::part2::{evaluate, Value};
+use crate::operators::{evaluate, Value};
 
 pub fn evaluate_condition(expression: &str, variables: &HashMap<String, Value>) -> Result<bool, String> {
     match evaluate(expression, variables)? {
