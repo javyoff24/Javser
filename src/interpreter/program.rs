@@ -95,18 +95,20 @@ impl AstInterpreter {
             }
         }
 
-        if self.functions.get("main").is_some_and(|items| items.iter().any(|function| {
-            function.parameters.iter().all(|parameter| parameter.default_value.is_some())
-        })) {
-            return self.call_function("main", Vec::new()).map(Some);
-        }
-
         let statements: Vec<Statement> = program.statements.iter()
             .filter(|statement| !matches!(statement.kind, StatementKind::Function { .. }))
             .cloned()
             .collect();
         match self.execute_statements(&statements)? {
-            Flow::Normal => Ok(None),
+            Flow::Normal => {
+                if self.functions.get("main").is_some_and(|items| items.iter().any(|function| {
+                    function.parameters.iter().all(|parameter| parameter.default_value.is_some())
+                })) {
+                    self.call_function("main", Vec::new()).map(Some)
+                } else {
+                    Ok(None)
+                }
+            }
             Flow::Return(_) => Err(JavserError::runtime("Return escaped the top-level program")),
             Flow::Break | Flow::Continue => Err(JavserError::runtime("Loop control escaped the top-level program")),
         }
