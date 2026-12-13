@@ -1,0 +1,48 @@
+# Part 9 — Parser and AST
+
+Part 9 introduces a structured front end for Javser. The goal is to move away from independent line-oriented validators and toward one source pipeline that produces a reusable abstract syntax tree (AST).
+
+## Roadmap
+
+1. 9.1 — AST foundations
+2. 9.2 — Token model
+3. 9.3 — Lexer
+4. 9.4 — Expression parser
+5. 9.5 — Statement parser
+6. 9.6 — Block and control-flow parser
+7. 9.7 — Function and call parser
+8. 9.8 — Syntax diagnostics and source locations
+9. 9.9 — AST validation and formatting
+10. 9.10 — Runtime integration
+
+## Part 9.1 — AST foundations
+
+The new src/ast/ module defines syntax-tree types without performing parsing yet.
+
+### Module structure
+
+    src/ast/
+    ├── mod.rs
+    ├── source.rs
+    ├── expression.rs
+    └── statement.rs
+
+### Source locations
+
+SourcePosition stores one-based line and column positions. SourceSpan stores a start and an exclusive end position so later lexer/parser diagnostics can point to the exact source range.
+
+### Expressions
+
+The expression model includes primitive literals, identifiers, unary and binary expressions, function calls, and grouped expressions. Operators are represented as enums so parser and runtime code can match them without re-reading source strings.
+
+### Statements
+
+The statement model includes variable declarations, assignments, expression statements, lexical blocks, if/else branches, for/while/loop, function declarations, return, break/continue, throw, and try/catch/finally structures.
+
+Declared type names are represented as TypeName, allowing built-in types and future user-defined types to share the same AST shape.
+
+### Scope of this milestone
+
+Part 9.1 is deliberately data-model-only. It does not yet tokenize source, parse expressions, validate syntax, or replace the existing runtime parsers. Those are later milestones.
+
+Run: cargo test --lib ast and cargo test --all-targets
