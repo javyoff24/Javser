@@ -160,7 +160,7 @@ mod tests {
 
     #[test]
     fn accepts_declarations_with_diagnostic_codes() {
-        let source = "error DatabaseError code \\\"E101\\\"";
+        let source = r#"error DatabaseError code "E101""#;
         let declarations = validate_custom_error_declarations(source).unwrap();
         assert_eq!(declarations[0].name, "DatabaseError");
     }
