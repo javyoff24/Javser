@@ -28,7 +28,7 @@ The example defines a recursive function with a default parameter, invokes it fr
 - Source locations on runtime errors.
 - A configurable execution-step limit and a maximum function-call depth.
 
-A top-level zero-argument main() (or one whose parameters all have defaults) is called automatically. If there is no callable main, top-level non-function statements are executed in source order.
+Top-level non-function statements execute first in source order. Then a zero-argument main() (or one whose parameters all have defaults) is called automatically, if present.
 
 ## Rust API
 
