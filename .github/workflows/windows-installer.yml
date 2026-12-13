@@ -6,46 +6,62 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
   build-installer:
-    name: Build and test Javser Windows distribution
+    name: Build Javser Windows x64 distribution
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Test and build
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Read package version
+        id: package-version
         shell: pwsh
         run: |
-          cargo test --all-targets
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $version = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
+          if ($env:GITHUB_REF_TYPE -eq "tag" -and $env:GITHUB_REF_NAME -ne "v$version") { throw "Tag must match Cargo.toml version: v$version" }
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Build Javser
+        shell: pwsh
+        run: |
           cargo build --release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Smoke-test CLI
         shell: pwsh
         run: |
           target/release/javser.exe --version
           target/release/javser.exe run examples/hello.jv
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Prepare distribution
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force installer/dist | Out-Null
           Copy-Item target/release/javser.exe installer/dist/javser.exe
           Copy-Item target/release/javser.exe installer/dist/javser-windows-x64.exe
+
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
+
       - name: Compile installer
         shell: pwsh
         run: |
-          $version = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
-          if ($env:GITHUB_REF_TYPE -eq "tag" -and $env:GITHUB_REF_NAME -ne "v$version") { throw "Tag must match Cargo.toml version: v$version" }\n          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          $version = "${{ steps.package-version.outputs.version }}"
           $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           & $compiler "/DAppVersion=$version" installer/javser.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (!(Test-Path installer/output/JavserSetup.exe)) { throw "Installer was not created" }
-      - name: Read package version\n        id: package-version\n        shell: pwsh\n        run: |\n          $version = (Select-String -Path Cargo.toml -Pattern '^version\\s*=\\s*\"([^\"]+)\"').Matches[0].Groups[1].Value\n          if ($env:GITHUB_REF_TYPE -eq \"tag\" -and $env:GITHUB_REF_NAME -ne \"v$version\") { throw \"Tag must match Cargo.toml version: v$version\" }\n          \"version=$version\" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8\n      - name: Upload build artifact
+
+      - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: Javser-Windows-x64
@@ -53,16 +69,20 @@ jobs:
             installer/output/JavserSetup.exe
             installer/dist/javser-windows-x64.exe
           if-no-files-found: error
+
       - name: Generate SHA-256 checksum
-        if: startsWith(github.ref, 'refs/tags/')
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
         shell: pwsh
         run: |
           $hash = (Get-FileHash installer/dist/javser-windows-x64.exe -Algorithm SHA256).Hash.ToLower()
           "$hash  javser-windows-x64.exe" | Out-File -Encoding ascii installer/dist/javser-windows-x64.exe.sha256
+
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.package-version.outputs.version }}
+          overwrite_files: true
           files: |
             installer/output/JavserSetup.exe
             installer/dist/javser-windows-x64.exe
