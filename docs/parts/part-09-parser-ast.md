@@ -125,3 +125,31 @@ Implemented the public `parse_blocks(source)` API in `src/parser/blocks.rs`. It 
 The closing brace must currently appear on its own line. Function declarations and call expressions remain Part 9.7 work. The block parser is exposed as `javser::parser::parse_blocks`.
 
 Run focused tests with: `cargo test --lib parser::blocks`.
+
+
+## Part 9.7 — Function and call parser
+
+Extended the block parser to recognize function declarations and build the existing AST function nodes.
+
+- Function declarations use `fn name(parameters) -> return_type {`.
+- Parameters require explicit types: `name: type`.
+- Parameters may include default expressions: `title: string = "Guest"`.
+- Function bodies reuse the recursive block parser, so ordinary statements and nested control-flow blocks are supported.
+- Expression parsing now supports calls with zero or more comma-separated arguments, nested calls, and chained calls such as `factory()(value)`.
+- Missing parameter types, return arrows, closing parentheses, and default values produce source-located parser errors.
+
+Example:
+
+```javser
+fn greet(name: string, title: string = "Guest") -> string {
+    return "Hello, " + title + " " + name
+}
+
+fn main() -> string {
+    return greet("Javy")
+}
+```
+
+The parser API remains `javser::parser::parse_blocks(source)`; it now parses function declarations together with control-flow blocks. Function calls are represented by `ExpressionKind::Call`. This milestone parses syntax only; it does not execute function calls.
+
+Run: `cargo test --lib parser`.
