@@ -74,5 +74,7 @@ jobs:
         run: cargo test --lib ast::validate
       - name: Run Part 9.9 formatter tests
         run: cargo test --lib ast::format
+      - name: Run Part 10.1 interpreter foundation tests
+        run: cargo test --lib interpreter
       - name: Build release binary
         run: cargo build --release
