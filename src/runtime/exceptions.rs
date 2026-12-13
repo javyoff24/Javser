@@ -185,7 +185,7 @@ mod tests {
         let uncaught_finally = Cell::new(false);
         let result: JavserResult<()> = execute_try_catch(
             || Err(JavserError::runtime("uncaught")),
-            CatchMatcher::Type(ErrorKind::Type),
+            CatchMatcher::Kind(ErrorKind::Type),
             |_| Ok(()),
             || { uncaught_finally.set(true); Ok(()) },
         );
