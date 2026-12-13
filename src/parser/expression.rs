@@ -233,6 +233,14 @@ mod tests {
     }
 
     #[test]
+    fn parses_namespaced_standard_library_calls() {
+        let ast = parse_expression("string.upper(\\"javser\\")").unwrap();
+        let E::Call { callee, arguments } = ast.kind else { panic!("expected call") };
+        assert!(matches!(callee.kind, E::Identifier(ref name) if name == "string.upper"));
+        assert_eq!(arguments.len(), 1);
+    }
+
+    #[test]
     fn preserves_source_spans() {
         let ast = parse_expression("10 + 2").unwrap();
         assert_eq!(ast.span.start.column, 1);
