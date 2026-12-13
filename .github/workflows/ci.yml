@@ -19,7 +19,7 @@ jobs:
       - name: Run all Rust tests
         run: cargo test --all-targets
       - name: Run Part 6 integration tests
-        run: cargo test --lib part6::integration_tests
+        run: cargo test --lib data_structures::integration_tests
       - name: Validate Part 5 example through CLI
         run: cargo run --quiet -- validate-all-functions examples/part5_functions.jvs
       - name: Validate Part 7 try/catch example through CLI
@@ -35,7 +35,7 @@ jobs:
       - name: Validate Part 7 function error integration through CLI
         run: cargo run --quiet -- validate-function-errors examples/part7_errors.jvs
       - name: Run Part 7 integration tests
-        run: cargo test --lib part7::integration_tests
+        run: cargo test --lib error_handling::integration_tests
       - name: Run Part 8 runtime foundation tests
         run: cargo test --lib runtime
       - name: Build release binary
