@@ -21,3 +21,5 @@ pub mod stdlib;
 pub mod package_manager;
 pub mod testing;
 pub mod debugger;
+
+pub mod http_client;
