@@ -52,3 +52,19 @@
 #code-editor-host .cm-editor{height:100%}
 #code-editor-host .cm-scroller{min-height:100%}
 @media(max-width:800px){#code-editor-host{height:320px}}
+
+
+/* Editor layout correction: CodeMirror owns its gutter, so the host must span the full panel. */
+.editor-wrap{display:block;min-height:0;height:420px;max-height:620px;overflow:hidden}
+#code-editor-host{display:block;width:100%;height:100%;min-width:0;max-width:100%;overflow:hidden}
+#code-editor-host .cm-editor{width:100%;height:100%;min-width:0}
+#code-editor-host .cm-scroller{width:100%;height:100%;overflow:auto;overscroll-behavior:contain}
+#code-editor-host .cm-content{min-height:100%;white-space:pre;word-break:normal}
+#code-editor-host .cm-line{padding:0}
+#code-editor-host .cm-gutters{min-width:42px}
+#code-editor-host .cm-lineNumbers .cm-gutterElement{min-width:28px;padding:0 10px 0 6px}
+#code-editor-host .cm-selectionBackground{background:#245b6670!important}
+#code-editor-host .cm-focused .cm-selectionBackground{background:#245b6670!important}
+#code-editor-host .cm-cursor{border-left-width:2px}
+@media(max-width:800px){.editor-wrap{height:360px;min-height:360px}#code-editor-host{height:100%}}
+@media(max-width:560px){.editor-wrap{height:340px;min-height:340px}#code-editor-host .cm-content{padding:14px 10px;font-size:12px}}
