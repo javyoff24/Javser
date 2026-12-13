@@ -267,7 +267,7 @@ fn print_help() {
     println!();
     println!("Usage:");
     println!("  javser check <file.jvs>");
-    println!("  javser run-vars <file.jvs>");
+    println!("  javser run-vars <file.jvs>");\n    println!("  javser run-if <file.jvs>");
     println!("  javser eval <expression>");
     println!("  javser condition <boolean-expression>");
     println!("  javser validate-flow <file.jvs>");
@@ -498,6 +498,18 @@ fn main() {
         match conditions::validate_conditions(&source) {
             Ok(()) => println!("Javser: valid conditional structure"),
             Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
+        }
+        return;
+    }
+    if args.len() == 3 && args[1] == "run-if" {
+        let source = match fs::read_to_string(&args[2]) {
+            Ok(source) => source,
+            Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
+        };
+        let mut context = runtime::RuntimeContext::new();
+        match runtime::execute_conditionals(&source, &mut context) {
+            Ok(count) => println!("Javser runtime: executed {} statement(s) in selected branches", count),
+            Err(error) => { eprintln!("Javser error [{}]: {}", error.code(), error); process::exit(1); }
         }
         return;
     }
