@@ -21,7 +21,7 @@ pub fn validate_argument_count(name: &str, parameters: &[Parameter], supplied: u
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::part5::parameters::parse_parameters;
+    use crate::functions::parameters::parse_parameters;
 
     #[test]
     fn counts_only_required_parameters() {
