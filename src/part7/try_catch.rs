@@ -31,7 +31,16 @@ pub fn validate_try_catch(source: &str) -> Result<Vec<TryCatchBlock>, String> {
             if chars.get(index) != Some(&'{') {
                 return Err(format!("Expected '{{' after try at line {}", line_at(&chars, try_start)));
             }
-            index = matching_brace(&chars, index)? + 1;
+            let try_open = index;
+            let try_close = matching_brace(&chars, try_open)?;
+            let try_body: String = chars[try_open + 1..try_close].iter().collect();
+            let try_line_offset = line_at(&chars, try_open + 1).saturating_sub(1);
+            blocks.extend(validate_try_catch(&try_body)?.into_iter().map(|mut block| {
+                block.try_line += try_line_offset;
+                block.catch_line += try_line_offset;
+                block
+            }));
+            index = try_close + 1;
             index = skip_space_and_comments(&chars, index)?;
             if !is_word_at(&chars, index, "catch") {
                 return Err(format!("Expected catch block after try at line {}", line_at(&chars, try_start)));
@@ -51,7 +60,16 @@ pub fn validate_try_catch(source: &str) -> Result<Vec<TryCatchBlock>, String> {
             if chars.get(index) != Some(&'{') {
                 return Err(format!("Expected '{{' after catch variable '{}' at line {}", error_name, line_at(&chars, catch_start)));
             }
-            index = matching_brace(&chars, index)? + 1;
+            let catch_open = index;
+            let catch_close = matching_brace(&chars, catch_open)?;
+            let catch_body: String = chars[catch_open + 1..catch_close].iter().collect();
+            let catch_line_offset = line_at(&chars, catch_open + 1).saturating_sub(1);
+            blocks.extend(validate_try_catch(&catch_body)?.into_iter().map(|mut block| {
+                block.try_line += catch_line_offset;
+                block.catch_line += catch_line_offset;
+                block
+            }));
+            index = catch_close + 1;
             blocks.push(TryCatchBlock {
                 error_name,
                 try_line: line_at(&chars, try_start),
