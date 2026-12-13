@@ -15,11 +15,11 @@ fn latest_release() -> Result<Release, String> {
     client()?.get(RELEASE_API).send().map_err(|e| format!("Could not contact GitHub Releases: {e}"))?.error_for_status().map_err(|e| format!("GitHub Releases returned an error: {e}"))?.json::<Release>().map_err(|e| format!("Invalid release metadata: {e}"))
 }
 fn platform_asset() -> Result<&'static str, String> {
-    if cfg!(all(target_os = "windows", target_arch = "x86_64")) { Ok("javser-windows-x64.exe") }
-    else if cfg!(all(target_os = "linux", target_arch = "x86_64")) { Ok("javser-linux-x64") }
-    else if cfg!(all(target_os = "macos", target_arch = "aarch64")) { Ok("javser-macos-arm64") }
-    else if cfg!(all(target_os = "macos", target_arch = "x86_64")) { Ok("javser-macos-x64") }
-    else { Err("Automatic updates are not yet published for this operating system or CPU architecture.".into()) }
+    if cfg!(all(target_os = "windows", target_arch = "x86_64")) {
+        Ok("javser-windows-x64.exe")
+    } else {
+        Err("Self-updates are currently supported on Windows x64 only.".into())
+    }
 }
 fn parse_version(tag: &str) -> Result<Version, String> { Version::parse(tag.trim_start_matches('v')).map_err(|e| format!("Invalid release version '{tag}': {e}")) }
 fn download(url: &str) -> Result<Vec<u8>, String> {
