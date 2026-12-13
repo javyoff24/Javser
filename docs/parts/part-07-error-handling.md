@@ -229,3 +229,29 @@ error[E002] TypeError: expected int, found string
 Use `with_note` for context and `with_help` for a suggested next action. The renderer remains useful when source text or a location is unavailable. Existing `Display` output is preserved for backwards compatibility; call `render_diagnostic` when a richer compiler-style message is desired.
 
 The renderer formats the location and source excerpt supplied by compiler modules. It does not yet infer the correct source span or automatically generate fixes; parser/runtime integration will supply those details later.
+
+## Part 7.9: function integration
+
+Function calls can preserve structured errors and add context as an error moves through nested functions:
+
+```rust
+use javser::part7::{call_with_error_context, JavserError};
+
+let result = call_with_error_context("load_user", || {
+    call_with_error_context("connect_database", || {
+        Err::<(), _>(JavserError::runtime("connection refused"))
+    })
+});
+```
+
+The returned error retains its category, stable/custom code, source location, notes, and help messages. Each function boundary adds a note identifying the function where the error propagated.
+
+Use `catch_function_error(result, handler)` to handle a failed function result. Successful results pass through unchanged; handler failures propagate to the caller.
+
+The static validator `validate_function_error_integration(source)` checks `throw` and `try/catch` constructs inside parsed function bodies. Run it with:
+
+```sh
+cargo run -- validate-function-errors examples/part7_errors.jvs
+```
+
+This milestone provides Rust-side error propagation/catching helpers and static source validation. It does not yet execute Javser function bodies or implement source-level runtime exception handling; that requires the interpreter/runtime.
