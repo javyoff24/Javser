@@ -77,7 +77,7 @@ impl HttpResponse {
             _ => "Response",
         };
         let mut response = format!(
-            "HTTP/1.1 {} {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\n\r\n",
+            "HTTP/1.1 {} {}\\r\\nContent-Type: {}\\r\\nContent-Length: {}\\r\\nConnection: close\\r\\nX-Content-Type-Options: nosniff\\r\\n",
             self.status, reason, self.content_type, self.body.len()
         ).into_bytes();
         for (name, value) in &self.headers {
