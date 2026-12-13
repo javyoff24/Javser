@@ -1,17 +1,19 @@
 //! Built-in functions exposed to Javser source programs.
 #[path = "builtins/http.rs"]
 mod http;
+#[path = "builtins/database.rs"]
+mod database;
 use std::{fs, io::{self, Write}, path::Path, sync::atomic::{AtomicU64, Ordering}, time::{Duration, SystemTime, UNIX_EPOCH}};
 use crate::{data_structures::JavserValue, error_handling::{JavserError, JavserResult}, runtime::to_display_string};
 
 static RANDOM_STATE: AtomicU64 = AtomicU64::new(0x9e3779b97f4a7c15);
 
 pub fn is_builtin(name: &str) -> bool {
-    if matches!(name.split('.').next(), Some("string"|"math"|"datetime"|"collections"|"json"|"path"|"crypto"|"http")) {
+    if matches!(name.split('.').next(), Some("string"|"math"|"datetime"|"collections"|"json"|"path"|"crypto"|"http"|"database")) {
         return matches!(name, "string.upper"|"string.lower"|"string.trim"|"string.reverse"|"string.capitalize"|"string.length"|"string.repeat"|"string.words"|
             "math.sqrt"|"math.pow"|"math.clamp"|"math.factorial"|"math.gcd"|"math.lcm"|"math.is_prime"|"math.round"|"math.floor"|"math.ceil"|
             "datetime.now"|"datetime.unix"|"json.stringify"|"json.stringify_pretty"|"json.is_valid"|"path.extension"|"path.file_name"|"path.parent"|
-            "crypto.sha256"|"crypto.sha512"|"http.get"|"http.post_json"|"http.request"|"http.status"|"http.body"|"http.json"|"http.header");
+            "crypto.sha256"|"crypto.sha512"|"http.get"|"http.post_json"|"http.request"|"http.status"|"http.body"|"http.json"|"http.header"|\n            "database.open"|"database.memory"|"database.execute"|"database.query"|"database.batch"|"database.transaction"|"database.schema_version"|"database.close");
     }
     matches!(name, "output"|"input"|"print_error"|"typeof"|"to_string"|"to_int"|"to_float"|"to_bool"|
         "len"|"upper"|"lower"|"trim"|"contains"|"starts_with"|"ends_with"|"replace"|"substring"|
@@ -31,7 +33,7 @@ pub fn return_type(name: &str) -> Option<&'static str> {
             "http.get"|"http.post_json"|"http.request" => "object",
             "http.status" => "int",
             "http.body"|"http.header" => "string",
-            "http.json" => "any",
+            "http.json" => "any",\n            "database.open"|"database.memory"|"database.execute"|"database.schema_version" => "int",\n            "database.query" => "object",\n            "database.batch"|"database.transaction"|"database.close" => "null",
             _ => "any",
         });
     }
@@ -194,7 +196,7 @@ fn call_stdlib(name: &str, args: Vec<JavserValue>) -> JavserResult<JavserValue> 
         "path.extension"|"path.file_name"|"path.parent" => { arity(1,1)?; let value=text(0)?; let result=match name{"path.extension"=>crate::stdlib::path::extension(value), "path.file_name"=>crate::stdlib::path::file_name(value), _=>crate::stdlib::path::parent(value)}; Ok(result.map(String).unwrap_or(Null)) }
         "crypto.sha256" => { arity(1,1)?; Ok(String(crate::stdlib::crypto::sha256(text(0)?))) }
         "crypto.sha512" => { arity(1,1)?; Ok(String(crate::stdlib::crypto::sha512(text(0)?))) }
-        "http.get"|"http.post_json"|"http.request"|"http.status"|"http.body"|"http.json"|"http.header" => crate::builtins::http::call(name, args),
+        "http.get"|"http.post_json"|"http.request"|"http.status"|"http.body"|"http.json"|"http.header" => crate::builtins::http::call(name, args),\n        "database.open"|"database.memory"|"database.execute"|"database.query"|"database.batch"|"database.transaction"|"database.schema_version"|"database.close" => crate::builtins::database::call(name, args),
         _ => Err(JavserError::with_kind(crate::error_handling::ErrorKind::Name, format!("Unknown standard library function '{name}'"))),
     }
 }
