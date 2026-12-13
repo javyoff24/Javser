@@ -25,7 +25,7 @@ fn main() -> string {
 }
 ```
 
-Run it with `javser run your_file.jvs` (or the project's source runner).
+Run it with `javser run-ast your_file.jvs`. The `run` command still uses the older runtime; the new standard-library integration is in `run-ast`.
 
 ## Available source-level calls
 
@@ -46,11 +46,13 @@ Dotted calls are parsed as namespaced function calls and checked by the static t
 
 The full Rust API also provides Unicode string helpers, collection algorithms, UTC formatting, JSON parse/serialization, path utilities, secure OS random bytes, and an async HTTP client. See `examples/part18_standard_library.rs`.
 
-The HTTP client remains async and is currently used from Rust with Tokio; it is not synchronously callable from a regular `.jvs` function. `json.parse`, collection operations, and secure random bytes are Rust API features pending source-language value construction and async integration.
+Runnable source example: `examples/part18_stdlib.jvs`. The HTTP client remains async and is currently used from Rust with Tokio; it is not synchronously callable from a regular `.jvs` function. `json.parse`, collection operations, and secure random bytes are Rust API features pending source-language value construction and async integration.
 
 ## Run checks
 
 ```sh
 cargo test
 cargo run --example part18_standard_library
+cargo run -- run-ast examples/part18_stdlib.jvs
+cargo run -- check-types examples/part18_stdlib.jvs
 ```
