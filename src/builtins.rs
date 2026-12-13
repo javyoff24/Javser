@@ -1,4 +1,6 @@
 //! Built-in functions exposed to Javser source programs.
+#[path = "builtins/http.rs"]
+mod http;
 use std::{fs, io::{self, Write}, path::Path, sync::atomic::{AtomicU64, Ordering}, time::{Duration, SystemTime, UNIX_EPOCH}};
 use crate::{data_structures::JavserValue, error_handling::{JavserError, JavserResult}, runtime::to_display_string};
 
@@ -9,7 +11,7 @@ pub fn is_builtin(name: &str) -> bool {
         return matches!(name, "string.upper"|"string.lower"|"string.trim"|"string.reverse"|"string.capitalize"|"string.length"|"string.repeat"|"string.words"|
             "math.sqrt"|"math.pow"|"math.clamp"|"math.factorial"|"math.gcd"|"math.lcm"|"math.is_prime"|"math.round"|"math.floor"|"math.ceil"|
             "datetime.now"|"datetime.unix"|"json.stringify"|"json.stringify_pretty"|"json.is_valid"|"path.extension"|"path.file_name"|"path.parent"|
-            "crypto.sha256"|"crypto.sha512"|"http.get"|"http.post_json");
+            "crypto.sha256"|"crypto.sha512"|"http.get"|"http.post_json"|"http.request");
     }
     matches!(name, "output"|"input"|"print_error"|"typeof"|"to_string"|"to_int"|"to_float"|"to_bool"|
         "len"|"upper"|"lower"|"trim"|"contains"|"starts_with"|"ends_with"|"replace"|"substring"|
@@ -26,7 +28,7 @@ pub fn return_type(name: &str) -> Option<&'static str> {
             "math.is_prime"|"json.is_valid" => "bool",
             "datetime.now"|"string.upper"|"string.lower"|"string.trim"|"string.reverse"|"string.capitalize"|"string.repeat"|"path.extension"|"path.file_name"|"path.parent"|"json.stringify"|"json.stringify_pretty"|"crypto.sha256"|"crypto.sha512" => "string",
             "string.words" => "array",
-            "http.get"|"http.post_json" => "object",
+            "http.get"|"http.post_json"|"http.request" => "object",
             _ => "any",
         });
     }
@@ -189,7 +191,7 @@ fn call_stdlib(name: &str, args: Vec<JavserValue>) -> JavserResult<JavserValue> 
         "path.extension"|"path.file_name"|"path.parent" => { arity(1,1)?; let value=text(0)?; let result=match name{"path.extension"=>crate::stdlib::path::extension(value), "path.file_name"=>crate::stdlib::path::file_name(value), _=>crate::stdlib::path::parent(value)}; Ok(result.map(String).unwrap_or(Null)) }
         "crypto.sha256" => { arity(1,1)?; Ok(String(crate::stdlib::crypto::sha256(text(0)?))) }
         "crypto.sha512" => { arity(1,1)?; Ok(String(crate::stdlib::crypto::sha512(text(0)?))) }
-        "http.get"|"http.post_json" => Err(JavserError::runtime("HTTP client is async; use the Rust HttpClient API with async/await for now")),
+        "http.get"|"http.post_json"|"http.request" => crate::builtins::http::call(name, args),
         _ => Err(JavserError::with_kind(crate::error_handling::ErrorKind::Name, format!("Unknown standard library function '{name}'"))),
     }
 }
