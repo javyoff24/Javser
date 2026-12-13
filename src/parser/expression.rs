@@ -209,6 +209,16 @@ mod tests {
     }
 
     #[test]
+    fn parses_nested_and_chained_function_calls() {
+        let ast = parse_expression("outer(inner(2), 3)").unwrap();
+        let E::Call { callee, arguments } = ast.kind else { panic!("expected call") };
+        assert!(matches!(callee.kind, E::Identifier(ref name) if name == "outer"));
+        assert_eq!(arguments.len(), 2);
+        assert!(matches!(arguments[0].kind, E::Call { .. }));
+        assert!(matches!(parse_expression("factory()(1)").unwrap().kind, E::Call { .. }));
+    }
+
+    #[test]
     fn preserves_source_spans() {
         let ast = parse_expression("10 + 2").unwrap();
         assert_eq!(ast.span.start.column, 1);
