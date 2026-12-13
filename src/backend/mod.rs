@@ -356,6 +356,12 @@ mod tests {
     }
 
     #[test]
+    fn rejects_invalid_json_response_at_configuration_time() {
+        let source = "server 127.0.0.1:3000 {\n get \"/bad\" => json \"not-json\"\n}";
+        assert!(parse_server(source).unwrap_err().contains("invalid JSON"));
+    }
+
+    #[test]
     fn serializes_valid_http_response() {
         let response = HttpResponse::new(200, "text/plain", b"ok".to_vec()).to_bytes();
         let text = String::from_utf8(response).unwrap();
