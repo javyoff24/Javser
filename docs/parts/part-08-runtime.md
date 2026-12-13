@@ -8,32 +8,33 @@ Part 8.1 creates the runtime module and its initial execution context.
 
 ### Module layout
 
-\`\`\`text
+```text
 src/
   runtime/
     mod.rs
     context.rs
-\`\`\`
+    value.rs
+```
 
 ### Runtime values and errors
 
-The runtime reuses JavserValue from the data-structures module through the public RuntimeValue alias. Runtime operations use RuntimeResult<T>, which is the existing structured JavserResult<T> type. This keeps runtime diagnostics consistent with Part 7.
+The runtime reuses `JavserValue` from the data-structures module through the public `RuntimeValue` alias. Runtime operations use `RuntimeResult<T>`, the existing structured `JavserResult<T>` type. This keeps runtime diagnostics consistent with Part 7.
 
 ### RuntimeContext
 
 RuntimeContext owns a stack of lexical scopes:
 
 - A new context starts with one global scope.
-- define_variable declares a name in the current scope and rejects duplicates there.
-- get_variable searches from the innermost scope outwards.
-- assign_variable updates the nearest existing binding and never silently declares a new name.
-- push_scope and pop_scope enter and leave nested scopes.
+- `define_variable` declares a name in the current scope and rejects duplicates there.
+- `get_variable` searches from the innermost scope outwards.
+- `assign_variable` updates the nearest existing binding and never silently declares a new name.
+- `push_scope` and `pop_scope` enter and leave nested scopes.
 - The global scope cannot be popped.
 - Inner scopes may shadow outer variables; leaving the inner scope restores the outer binding.
 
 Example Rust API:
 
-\`\`\`rust
+```rust
 use javser::runtime::{RuntimeContext, RuntimeValue};
 
 let mut runtime = RuntimeContext::new();
@@ -45,14 +46,40 @@ assert_eq!(runtime.get_variable("count")?, &RuntimeValue::Int(2));
 
 runtime.pop_scope()?;
 assert_eq!(runtime.get_variable("count")?, &RuntimeValue::Int(1));
-\`\`\`
+```
+
+## Part 8.2 — Runtime values
+
+Part 8.2 keeps one canonical value representation: `RuntimeValue` remains an alias of `JavserValue`. This avoids duplicate enums and conversion overhead between the data-structures and runtime layers.
+
+The runtime exports these helpers:
+
+- `runtime_type(value)` returns the matching `ValueType`.
+- `expect_string`, `expect_int`, `expect_float`, and `expect_bool` read exact primitive types.
+- `expect_number` accepts either an integer or float and returns `f64`; it does not accept booleans or strings.
+- Strict accessors do not silently convert values (for example, an integer is not accepted by `expect_float`).
+- `to_display_string` formats primitive values and renders arrays, lists, objects, and maps as compact JSON.
+- Type mismatches use structured TypeError diagnostics (`E002`). A structured value that cannot be serialized for display, such as one containing NaN, produces a RuntimeError (`E003`).
+
+Example:
+
+```rust
+use javser::runtime::{expect_int, runtime_type, to_display_string, RuntimeValue};
+
+let answer = RuntimeValue::Int(42);
+assert_eq!(expect_int(&answer)?, 42);
+assert_eq!(runtime_type(&answer).as_str(), "int");
+assert_eq!(to_display_string(&answer)?, "42");
+```
+
+No implicit truthiness, string-to-number conversion, or arithmetic semantics are introduced here. Operator execution is connected in Part 8.6.
 
 ### Current boundary
 
-This milestone provides the state container and variable-environment foundation only. It does not yet parse or execute .jvs statements, evaluate expressions through the runtime, execute branches or loops, or call source-level functions. Those capabilities are added in subsequent Part 8 milestones.
+Part 8.1–8.2 provides runtime state and value helpers as Rust APIs. It does not yet parse or execute `.jvs` statements, evaluate source expressions through the runtime, execute branches or loops, or call source-level functions. Those capabilities are added in subsequent milestones.
 
 Run the focused tests:
 
-\`\`\`sh
+```sh
 cargo test --lib runtime
-\`\`\`
+```
