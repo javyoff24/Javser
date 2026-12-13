@@ -8,6 +8,7 @@ impl JavserList {
     pub fn len(&self) -> usize { self.items.len() }
     pub fn is_empty(&self) -> bool { self.items.is_empty() }
     pub fn get(&self, index: usize) -> Option<&JavserValue> { self.items.get(index) }
+    pub fn get_mut(&mut self, index: usize) -> Option<&mut JavserValue> { self.items.get_mut(index) }
     pub fn set(&mut self, index: usize, value: JavserValue) -> Result<JavserValue, String> {
         let slot = self.items.get_mut(index).ok_or_else(|| format!("List index {} is out of bounds", index))?;
         Ok(std::mem::replace(slot, value))
@@ -32,6 +33,7 @@ impl JavserMap {
     pub fn is_empty(&self) -> bool { self.entries.is_empty() }
     pub fn insert(&mut self, key: impl Into<String>, value: JavserValue) -> Option<JavserValue> { self.entries.insert(key.into(), value) }
     pub fn get(&self, key: &str) -> Option<&JavserValue> { self.entries.get(key) }
+    pub fn get_mut(&mut self, key: &str) -> Option<&mut JavserValue> { self.entries.get_mut(key) }
     pub fn remove(&mut self, key: &str) -> Option<JavserValue> { self.entries.remove(key) }
     pub fn entries(&self) -> &BTreeMap<String, JavserValue> { &self.entries }
 }
@@ -44,6 +46,7 @@ impl JavserObject {
     pub fn is_empty(&self) -> bool { self.fields.is_empty() }
     pub fn set(&mut self, name: impl Into<String>, value: JavserValue) -> Option<JavserValue> { self.fields.insert(name.into(), value) }
     pub fn get(&self, name: &str) -> Option<&JavserValue> { self.fields.get(name) }
+    pub fn get_mut(&mut self, name: &str) -> Option<&mut JavserValue> { self.fields.get_mut(name) }
     pub fn remove(&mut self, name: &str) -> Option<JavserValue> { self.fields.remove(name) }
     pub fn fields(&self) -> &BTreeMap<String, JavserValue> { &self.fields }
 }
