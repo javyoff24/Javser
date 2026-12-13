@@ -471,3 +471,8 @@ See [Part 27 documentation](docs/parts/part-27-logging-monitoring.md). Run `carg
 ## Part 28 — Configuration Management
 
 Javser supports layered TOML configuration, `.env` overrides, named profiles, and process environment overrides. Source programs use `import config`, then `config.load`, `config.get`, `config.has`, and `config.profile`. See [Part 28 documentation](docs/parts/part-28-configuration-management.md) and run `cargo run --quiet -- run-ast examples/part28_config.jvs`.
+
+
+## Part 29 — API Rate Limiting
+
+The HTTP server supports per-client fixed-window quotas using `rate_limit 60 per 60`. Excess requests receive HTTP 429 and `Retry-After` / `X-RateLimit-*` headers. See [Part 29 documentation](docs/parts/part-29-rate-limiting.md) and `examples/part29_rate_limit.jvs`.
