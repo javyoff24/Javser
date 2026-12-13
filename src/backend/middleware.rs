@@ -33,7 +33,7 @@ impl MiddlewareChain {
                     let actual = request.headers.iter()
                         .find(|(name, _)| name.eq_ignore_ascii_case(header))
                         .map(|(_, value)| value.as_str());
-                    if !actual.is_some_and(|value| crate::security::constant_time_eq(value.as_bytes(), expected.as_bytes())) {
+                    if !actual.is_some_and(|value| javser::security::constant_time_eq(value.as_bytes(), expected.as_bytes())) {
                         return Some(unauthorized("Invalid or missing API key"));
                     }
                 }
@@ -96,14 +96,6 @@ fn unauthorized(message: &str) -> HttpResponse {
     HttpResponse::new(401, "application/json; charset=utf-8",
         serde_json::to_vec(&body).unwrap_or_else(|_| b"{\"error\":\"Unauthorized\"}".to_vec()))
 }
-fn constant_time_eq(left: &[u8], right: &[u8]) -> bool {
-    let mut difference = left.len() ^ right.len();
-    for index in 0..left.len().max(right.len()) {
-        difference |= usize::from(left.get(index).copied().unwrap_or(0) ^ right.get(index).copied().unwrap_or(0));
-    }
-    difference == 0
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
