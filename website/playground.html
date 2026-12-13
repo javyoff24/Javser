@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/javser-icon.svg">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="playground.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+
 </head>
 <body>
 <header class="topbar"><div class="wrap nav">
@@ -22,12 +22,12 @@
 <h1>Write code.<br><span>See it run.</span></h1>
 <p>Experiment with Javser syntax directly in your browser. No installation required.</p>
 </section>
-<div class="playground-notice" role="note"><span aria-hidden="true">ⓘ</span><div><strong>Browser preview runtime</strong><p>This first version runs a small, clearly defined core subset locally: variables, literals, arithmetic, string concatenation, and <code>output()</code>. It is not yet the complete Rust runtime.</p></div></div>
+<div class="playground-notice" role="note"><span aria-hidden="true">ⓘ</span><div><strong>Browser preview runtime</strong><p>Code executes on the real Javser Rust AST interpreter through a sandboxed runtime service. The online sandbox disables filesystem, network, environment, and database access.</p></div></div>
 <section class="playground-workspace" aria-label="Javser code playground">
 <div class="editor-panel">
 <div class="panel-bar"><div class="code-traffic" aria-hidden="true"><i class="code-dot red"></i><i class="code-dot yellow"></i><i class="code-dot green"></i></div><span class="code-filename">playground.jvs</span><span class="code-language">JAVSER</span></div>
-<div class="editor-wrap"><div class="line-numbers" id="line-numbers" aria-hidden="true">1</div><textarea id="code-editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Javser code editor"></textarea></div>
-<div class="editor-footer"><span>Javser · Core preview</span><span>Ctrl + Enter to run</span></div>
+<div class="editor-wrap"><div id="code-editor-host" aria-label="Javser code editor"></div><textarea id="code-editor" hidden aria-hidden="true"></textarea></div>
+<div class="editor-footer"><span>Javser · Rust AST runtime</span><span>Ctrl + Enter to run</span></div>
 </div>
 <div class="output-panel">
 <div class="panel-bar output-bar"><span class="output-heading"><i class="status-dot" id="status-dot"></i> OUTPUT</span><span id="run-status" role="status">Ready</span></div>
@@ -40,7 +40,7 @@
 <div class="action-right"><button id="copy-code" class="button secondary" type="button">Copy code</button><button id="run-code" class="button primary" type="button"><span aria-hidden="true">▶</span> Run code</button></div>
 </div>
 <section class="playground-help">
-<h2>Supported in this preview</h2>
+<h2>Run Javser with its Rust runtime</h2>
 <div class="support-grid">
 <article><b>Variables</b><code>let count: int = 42</code></article>
 <article><b>Strings</b><code>let name = "Javser"</code></article>
@@ -51,6 +51,6 @@
 </section>
 </main>
 <footer class="footer"><div class="wrap footer-inner"><span>© 2026 Javser · MIT License</span><span><a href="./">Home</a> · <a href="docs.html">Docs</a> · <a href="https://github.com/javyoff24/Javser">GitHub ↗</a></span></div></footer>
-<script src="playground.js" defer></script>
+<script type="module" src="playground-editor.js"></script>\n<script src="playground.js" defer></script>
 <script src="app.js" defer></script>
 </body></html>
