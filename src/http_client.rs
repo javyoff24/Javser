@@ -97,7 +97,7 @@ mod tests {
 
     #[test]
     fn get_returns_status_headers_and_body() {
-        let url = local_server("HTTP/1.1 200 OK\\r\\nContent-Type: text/plain\\r\\nX-Test: yes\\r\\nContent-Length: 5\\r\\nConnection: close\\r\\n\\r\\nhello");
+        let url = local_server("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nX-Test: yes\r\nContent-Length: 5\r\nConnection: close\r\n\r\nhello");
         let response = test_client().get(&url).unwrap();
         assert_eq!(response.status, 200);
         assert_eq!(response.body, "hello");
@@ -107,7 +107,7 @@ mod tests {
 
     #[test]
     fn post_json_works_with_local_server() {
-        let url = local_server("HTTP/1.1 201 Created\\r\\nContent-Type: application/json\\r\\nContent-Length: 8\\r\\nConnection: close\\r\\n\\r\\n{\\\"ok\\\":1}");
+        let url = local_server("HTTP/1.1 201 Created\r\nContent-Type: application/json\r\nContent-Length: 8\r\nConnection: close\r\n\r\n{\\"ok\\":1}");
         let response = test_client().post_json(&url, &serde_json::json!({"name":"Javser"})).unwrap();
         assert_eq!(response.status, 201);
         assert_eq!(serde_json::from_str::<serde_json::Value>(&response.body).unwrap()["ok"], 1);
