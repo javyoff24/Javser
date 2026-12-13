@@ -11,6 +11,9 @@ use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::time::Duration;
 
+pub mod middleware;
+use middleware::{Middleware, MiddlewareChain};
+
 const MAX_REQUEST_BYTES: usize = 1024 * 1024;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -32,6 +35,7 @@ pub struct Route {
 pub struct ServerConfig {
     pub address: String,
     pub routes: Vec<Route>,
+    pub middlewares: MiddlewareChain,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -80,6 +84,7 @@ impl ServerConfig {
     pub fn parse(source: &str) -> Result<Self, String> {
         let mut address = None;
         let mut routes = Vec::new();
+        let mut middlewares = MiddlewareChain::new();
         let mut inside = false;
         let mut closed = false;
 
@@ -116,6 +121,12 @@ impl ServerConfig {
             if line == "}" {
                 inside = false;
                 closed = true;
+                continue;
+            }
+            if line.starts_with("middleware ") {
+                let middleware = Middleware::parse_declaration(line)
+                    .map_err(|error| format!("{} at line {}", error, line_number))?;
+                middlewares.add(middleware);
                 continue;
             }
             let (left, right) = line.split_once("=>")
@@ -174,10 +185,11 @@ impl ServerConfig {
         if routes.is_empty() {
             return Err("Server must declare at least one route".to_owned());
         }
-        Ok(Self { address, routes })
+        Ok(Self { address, routes, middlewares })
     }
 
     pub fn handle(&self, request: &HttpRequest) -> HttpResponse {
+        if let Some(response) = self.middlewares.authorize(request) { return response; }
         let path = request.path.split('?').next().unwrap_or(&request.path);
         if let Some(route) = self.routes.iter().find(|route| {
             route.method == request.method && route.path == path
@@ -317,6 +329,7 @@ mod tests {
         let config = parse_server(SOURCE).unwrap();
         assert_eq!(config.address, "127.0.0.1:3000");
         assert_eq!(config.routes.len(), 4);
+        assert!(config.middlewares.is_empty());
         assert_eq!(config.routes[3].status, 201);
     }
 
