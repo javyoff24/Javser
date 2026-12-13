@@ -21,13 +21,12 @@ ArchitecturesInstallIn64BitMode=x64
 MinVersion=10.0
 OutputDir=output
 OutputBaseFilename=JavserSetup
-SetupIconFile=
 UninstallDisplayIcon={app}\{#AppExeName}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 ChangesEnvironment=yes
-CloseApplications= no
+CloseApplications=no
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
