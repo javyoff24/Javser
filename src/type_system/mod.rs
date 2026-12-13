@@ -528,6 +528,13 @@ fn main() -> int {
         let source = "fn greet(name: string, title: string = \"Guest\") -> string {\n return title + name\n}\nfn main() -> string {\n return greet(\"Javser\")\n}";
         assert!(check_source(source).is_ok());
     }
+    #[test]
+    fn checks_bitwise_operators_require_integer_operands() {
+        assert!(check_source("let mask = 6 & 3").is_ok());
+        assert!(check_source("let mask = 6 << 2").is_ok());
+        assert!(check_source("let mask = true & false").is_err());
+    }
+
     #[test] fn checks_assignments_and_compound_assignments() {
         assert!(check_source("let count: int = 1\ncount = 2").is_ok());
         assert!(check_source("let count: int = 1\ncount = \"two\"").is_err());
