@@ -311,7 +311,7 @@ fn main() {
             Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
         };
         match backend::parse_server(&source) {
-            Ok(config) => println!("Javser: valid HTTP server — {} route(s), address {}", config.routes.len(), config.address),
+            Ok(config) => println!("Javser: valid HTTP server — {} route(s), {} middleware(s), address {}", config.routes.len(), config.middlewares.len(), config.address),
             Err(error) => { eprintln!("Javser server error: {}", error); process::exit(1); }
         }
         return;
