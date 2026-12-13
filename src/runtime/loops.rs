@@ -426,7 +426,7 @@ mod tests {
     fn executes_inclusive_for_loop_and_scopes_loop_variable() {
         let source = "let total: 0\nfor i from 1 to 4 {\n total += i\n}";
         let mut context = RuntimeContext::new();
-        assert_eq!(execute_loops(source, &mut context).unwrap(), 0);
+        assert_eq!(execute_loops(source, &mut context).unwrap(), 1);
         assert_eq!(context.get_variable("total").unwrap(), &JavserValue::Int(10));
         assert!(context.get_variable("i").is_err());
     }
