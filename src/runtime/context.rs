@@ -13,7 +13,7 @@ pub type RuntimeResult<T> = JavserResult<T>;
 ///
 /// Scopes are stored from outermost to innermost. Variable lookup and
 /// assignment search from the innermost scope outwards.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct RuntimeContext {
     scopes: Vec<HashMap<String, RuntimeValue>>,
 }
@@ -247,5 +247,11 @@ mod tests {
         globals.insert("enabled".into(), RuntimeValue::Bool(true));
         let context = RuntimeContext::with_globals(globals).unwrap();
         assert_eq!(context.get_variable("enabled").unwrap(), &RuntimeValue::Bool(true));
+    }
+}
+
+impl Default for RuntimeContext {
+    fn default() -> Self {
+        Self::new()
     }
 }
