@@ -47,3 +47,18 @@ Paths must be non-empty. Every intermediate container must exist and match the s
 These APIs operate on Rust values only. Nested access syntax shown in the .jvs example is documentation for a future parser/runtime milestone, not executable language syntax.
 
 Run the full test suite with cargo test.
+
+
+## Part 6.4: Collection utilities
+
+The Rust API now provides non-mutating helpers for arrays and lists:
+
+- `sort` — sorted copy of homogeneous numeric or string values.
+- `reverse` — reversed copy.
+- `contains` — equality membership check.
+- `find` — first item matching a Rust predicate.
+- `filter` — new collection containing matching items.
+- `map` — transforms items into a new list.
+- `clear` — empties an array, list, object, or map and returns the removed item count.
+
+Sorting supports integers, floats, mixed numeric values, and strings; unsupported or mixed string/numeric collections return errors. The copy-producing operations do not mutate their input. These are Rust library APIs, not executable .jvs built-ins yet.
