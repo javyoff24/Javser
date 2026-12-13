@@ -78,6 +78,10 @@ jobs:
         run: cargo test --lib interpreter
       - name: Run direct AST interpreter tests
         run: cargo test --lib interpreter
+      - name: Check Part 11 static types through CLI
+        run: cargo run --quiet -- check-types examples/part11_types.jvs
+      - name: Execute Part 11 typed program through AST interpreter
+        run: cargo run --quiet -- run-ast examples/part11_types.jvs
       - name: Execute complete AST interpreter example
         run: cargo run --quiet -- run-ast examples/part10_interpreter.jvs
       - name: Build release binary
