@@ -70,5 +70,9 @@ jobs:
         run: cargo test --lib parser
       - name: Run Part 9.8 syntax diagnostic tests
         run: cargo test --lib parser::diagnostic
+      - name: Run Part 9.9 AST validation tests
+        run: cargo test --lib ast::validate
+      - name: Run Part 9.9 formatter tests
+        run: cargo test --lib ast::format
       - name: Build release binary
         run: cargo build --release
