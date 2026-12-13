@@ -10,7 +10,7 @@ mod loops;
 mod value;
 mod variables;
 mod functions;
-mod function_body;
+pub(crate) mod function_body;
 
 pub use context::{RuntimeContext, RuntimeResult, RuntimeValue};
 pub use expressions::evaluate_runtime_expression;
