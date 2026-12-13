@@ -104,7 +104,7 @@ pub fn call(name: &str, args: Vec<JavserValue>) -> JavserResult<JavserValue> {
         "get_env" => { arity(name,&args,1,1)?; let key=string(name,&args[0],0)?; Ok(String(std::env::var(key).unwrap_or_default())) }
         "current_time" => { arity(name,&args,0,0)?; let seconds=SystemTime::now().duration_since(UNIX_EPOCH).map_err(|e|JavserError::runtime(e.to_string()))?.as_secs(); Ok(Int(seconds as i64)) }
         _ if name.contains('.') => call_stdlib(name, args),
-        _ => Err(JavserError::with_kind(crate::error_handling::ErrorKind::Name,format!("Unknown built-in function '{name}'")),
+        _ => Err(JavserError::with_kind(crate::error_handling::ErrorKind::Name,format!("Unknown built-in function '{name}'"))),
     }
 }
 
