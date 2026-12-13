@@ -81,7 +81,7 @@ mod tests {
         let mut context = RuntimeContext::new();
         context.define_variable("name", JavserValue::String("Jav".into())).unwrap();
         assert_eq!(
-            evaluate_runtime_expression(r#"\"Hello \" + name"#, &context).unwrap(),
+            evaluate_runtime_expression(r#""Hello " + name"#, &context).unwrap(),
             JavserValue::String("Hello Jav".into())
         );
     }
