@@ -55,6 +55,12 @@ pub enum StatementKind {
         return_type: Option<TypeName>,
         body: Vec<Statement>,
     },
+    AsyncFunction {
+        name: String,
+        parameters: Vec<Parameter>,
+        return_type: Option<TypeName>,
+        body: Vec<Statement>,
+    },
     Return(Option<Expression>),
     Break,
     Continue,
