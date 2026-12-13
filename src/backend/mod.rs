@@ -77,13 +77,13 @@ impl HttpResponse {
             _ => "Response",
         };
         let mut response = format!(
-            "HTTP/1.1 {} {}\\r\\nContent-Type: {}\\r\\nContent-Length: {}\\r\\nConnection: close\\r\\nX-Content-Type-Options: nosniff\\r\\n",
+            "HTTP/1.1 {} {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\n",
             self.status, reason, self.content_type, self.body.len()
         ).into_bytes();
         for (name, value) in &self.headers {
-            response.extend_from_slice(format!("{}: {}\\r\\n", name, value).as_bytes());
+            response.extend_from_slice(format!("{}: {}\r\n", name, value).as_bytes());
         }
-        response.extend_from_slice(b"\\r\\n");
+        response.extend_from_slice(b"\r\n");
         response.extend_from_slice(&self.body);
         response
     }
@@ -400,7 +400,7 @@ mod tests {
 
     #[test]
     fn parses_rate_limit_declaration() {
-        let config = parse_server("server 127.0.0.1:3000 {\\n rate_limit 50 per 60\\n get \\\"/\\\" => \\\"ok\\\"\\n}").unwrap();
+        let config = parse_server("server 127.0.0.1:3000 {\n rate_limit 50 per 60\n get \\\"/\\\" => \\\"ok\\\"\n}").unwrap();
         let limit = config.rate_limit.unwrap();
         assert_eq!(limit.max_requests, 50);
         assert_eq!(limit.window, Duration::from_secs(60));
@@ -408,8 +408,8 @@ mod tests {
 
     #[test]
     fn rejects_invalid_rate_limit_declarations() {
-        assert!(parse_server("server 127.0.0.1:3000 {\\n rate_limit 0 per 60\\n get \\\"/\\\" => \\\"ok\\\"\\n}").is_err());
-        assert!(parse_server("server 127.0.0.1:3000 {\\n rate_limit 10 every 60\\n get \\\"/\\\" => \\\"ok\\\"\\n}").is_err());
+        assert!(parse_server("server 127.0.0.1:3000 {\n rate_limit 0 per 60\n get \\\"/\\\" => \\\"ok\\\"\n}").is_err());
+        assert!(parse_server("server 127.0.0.1:3000 {\n rate_limit 10 every 60\n get \\\"/\\\" => \\\"ok\\\"\n}").is_err());
     }
 
     #[test]
