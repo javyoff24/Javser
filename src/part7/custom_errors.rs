@@ -65,7 +65,7 @@ pub fn validate_custom_error_declarations(source: &str) -> Result<Vec<CustomErro
             continue;
         }
 
-        let name = rest.trim().split_once(" code ").map(|(name, _)| name.trim()).unwrap_or(rest.trim());
+        let name = rest.trim().split_once(" code").map(|(name, _)| name.trim()).unwrap_or(rest.trim());
         if name.is_empty()
             || !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
             || !name.chars().next().is_some_and(|c| c.is_ascii_uppercase())
