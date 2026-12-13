@@ -37,15 +37,29 @@ Javser is an experimental language project focused on practical backend developm
 
 ## Quick start
 
-### Windows installer
+### Windows, Linux and macOS
 
-Download the latest `JavserSetup.exe` from [GitHub Releases](https://github.com/javyoff24/Javser/releases) and run it. The installer can add Javser to your user PATH and associate `.jv` / `.jvs` files with Javser.
+Download a ready-to-run build for [Windows, Linux or macOS](https://javyoff24.github.io/Javser/downloads.html) from the official [GitHub Releases](https://github.com/javyoff24/Javser/releases) page.
 
-After installation, open PowerShell or Command Prompt. Javser includes a colored terminal interface and a verified self-updater. The installer can enable automatic update checks at Windows sign-in:
+| Platform | Release asset |
+| --- | --- |
+| Windows 10 / 11 x64 | `JavserSetup.exe` installer or `javser-windows-x64.zip` |
+| Linux x86_64 | `javser-linux-x64.tar.gz` |
+| macOS Intel | `javser-macos-x64.tar.gz` |
+| macOS Apple Silicon | `javser-macos-arm64.tar.gz` |
 
-```powershell
+On Linux or macOS, extract the matching archive, then install the executable into a directory on your PATH:
+
+```bash
+tar -xzf javser-linux-x64.tar.gz # use the matching macOS archive on a Mac
+chmod +x javser
+sudo install javser /usr/local/bin/javser
 javser --version
-javser run hello.jv
+```
+
+The CLI includes a SHA-256-verified self-updater for the supported platform builds:
+
+```bash
 javser update --check
 javser update --yes
 ```
