@@ -1,0 +1,22 @@
+// Part 6.3 — nested data structures (proposed Javser syntax).
+// These examples document the intended syntax; the .jvs parser does not
+// parse or execute collection literals or nested paths yet.
+
+let account = {
+    profile: {
+        name: "Javy",
+        roles: ["admin", "developer"]
+    },
+    preferences: map[
+        "theme": "dark"
+    ]
+}
+
+// Intended deep access:
+let display_name = account.profile.name
+let first_role = account.profile.roles[0]
+let theme = account.preferences["theme"]
+
+// Intended deep update and removal:
+account.profile.name = "Javser"
+remove account.profile.roles[1]
