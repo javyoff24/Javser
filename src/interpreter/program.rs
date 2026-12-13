@@ -1,0 +1,534 @@
+//! Complete direct AST interpreter execution engine.
+use std::collections::HashMap;
+
+use crate::ast::{
+    validate_program, AssignmentOperator, BinaryOperator, CatchClause, Expression,
+    ExpressionKind, IfBranch, Parameter, Program, Statement, StatementKind, TypeName,
+};
+use crate::data_structures::JavserValue;
+use crate::error_handling::{ErrorKind, JavserError, JavserResult, SourceLocation};
+use crate::parser::parse_blocks;
+use crate::runtime::{to_display_string, RuntimeContext, RuntimeValue};
+
+use super::expressions::evaluate_expression_with;
+
+const MAX_CALL_DEPTH: usize = 256;
+
+#[derive(Debug, Clone, PartialEq)]
+struct FunctionDefinition {
+    name: String,
+    parameters: Vec<Parameter>,
+    return_type: Option<TypeName>,
+    body: Vec<Statement>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+enum Flow {
+    Normal,
+    Return(RuntimeValue),
+    Break,
+    Continue,
+}
+
+/// Direct AST interpreter. It executes parser-produced nodes without formatting
+/// source code or routing through the legacy source runtime.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AstInterpreter {
+    context: RuntimeContext,
+    step_limit: u64,
+    executed_steps: u64,
+    functions: HashMap<String, Vec<FunctionDefinition>>,
+    call_stack: Vec<String>,
+}
+
+impl AstInterpreter {
+    pub fn new() -> Self {
+        Self::with_context(RuntimeContext::new(), super::DEFAULT_STEP_LIMIT)
+    }
+
+    pub fn with_context(context: RuntimeContext, step_limit: u64) -> Self {
+        Self {
+            context,
+            step_limit: step_limit.max(1),
+            executed_steps: 0,
+            functions: HashMap::new(),
+            call_stack: Vec::new(),
+        }
+    }
+
+    pub fn context(&self) -> &RuntimeContext { &self.context }
+    pub fn context_mut(&mut self) -> &mut RuntimeContext { &mut self.context }
+    pub fn step_limit(&self) -> u64 { self.step_limit }
+    pub fn executed_steps(&self) -> u64 { self.executed_steps }
+
+    pub fn consume_step(&mut self) -> JavserResult<()> {
+        if self.executed_steps >= self.step_limit {
+            return Err(JavserError::runtime(format!(
+                "Interpreter step limit ({}) exceeded", self.step_limit
+            )));
+        }
+        self.executed_steps += 1;
+        Ok(())
+    }
+
+    /// Execute an already parsed and structurally validated program.
+    /// Top-level functions are registered before execution, allowing forward calls.
+    /// If a zero-argument main() exists, it is invoked automatically.
+    pub fn execute(&mut self, program: &Program) -> JavserResult<Option<RuntimeValue>> {
+        validate_program(program).map_err(|errors| {
+            let first = &errors[0];
+            JavserError::syntax(format!(
+                "{} ({} at {}:{})",
+                first.message, first.code, first.span.start.line, first.span.start.column
+            ))
+        })?;
+
+        self.functions.clear();
+        for statement in &program.statements {
+            if let StatementKind::Function { name, parameters, return_type, body } = &statement.kind {
+                self.functions.entry(name.clone()).or_default().push(FunctionDefinition {
+                    name: name.clone(),
+                    parameters: parameters.clone(),
+                    return_type: return_type.clone(),
+                    body: body.clone(),
+                });
+            }
+        }
+
+        if self.functions.get("main").is_some_and(|items| items.iter().any(|f| f.parameters.is_empty())) {
+            return self.call_function("main", Vec::new()).map(Some);
+        }
+
+        let statements: Vec<Statement> = program.statements.iter()
+            .filter(|statement| !matches!(statement.kind, StatementKind::Function { .. }))
+            .cloned()
+            .collect();
+        match self.execute_statements(&statements)? {
+            Flow::Normal => Ok(None),
+            Flow::Return(_) => Err(JavserError::runtime("Return escaped the top-level program")),
+            Flow::Break | Flow::Continue => Err(JavserError::runtime("Loop control escaped the top-level program")),
+        }
+    }
+
+    /// Parse and execute source text through the direct AST interpreter.
+    pub fn execute_source(&mut self, source: &str) -> JavserResult<Option<RuntimeValue>> {
+        let program = parse_blocks(source).map_err(|errors| {
+            let first = &errors[0];
+            JavserError::syntax(format!(
+                "{} at {}:{}",
+                first.message, first.span.start.line, first.span.start.column
+            ))
+        })?;
+        self.execute(&program)
+    }
+
+    pub fn evaluate(&mut self, expression: &Expression) -> JavserResult<RuntimeValue> {
+        self.consume_step()?;
+        let snapshot = self.context.clone();
+        let mut handler = |name: &str, arguments: Vec<RuntimeValue>| {
+            self.call_function(name, arguments)
+        };
+        evaluate_expression_with(expression, &snapshot, &mut handler)
+    }
+
+    fn execute_statements(&mut self, statements: &[Statement]) -> JavserResult<Flow> {
+        for statement in statements {
+            self.consume_step().map_err(|error| self.at_statement(error, statement))?;
+            let flow = self.execute_statement(statement)
+                .map_err(|error| self.at_statement(error, statement))?;
+            if flow != Flow::Normal { return Ok(flow); }
+        }
+        Ok(Flow::Normal)
+    }
+
+    fn execute_statement(&mut self, statement: &Statement) -> JavserResult<Flow> {
+        match &statement.kind {
+            StatementKind::Let { name, declared_type, initializer } => {
+                let value = self.evaluate(initializer)?;
+                if let Some(expected) = declared_type {
+                    self.ensure_type(&value, &expected.0)?;
+                }
+                self.context.define_variable(name.clone(), value)?;
+                Ok(Flow::Normal)
+            }
+            StatementKind::Assignment { name, operator, value } => {
+                let right = self.evaluate(value)?;
+                let assigned = match operator {
+                    AssignmentOperator::Assign => right,
+                    compound => {
+                        let current = self.context.get_variable(name)?.clone();
+                        let binary = match compound {
+                            AssignmentOperator::Add => BinaryOperator::Add,
+                            AssignmentOperator::Subtract => BinaryOperator::Subtract,
+                            AssignmentOperator::Multiply => BinaryOperator::Multiply,
+                            AssignmentOperator::Divide => BinaryOperator::Divide,
+                            AssignmentOperator::Remainder => BinaryOperator::Remainder,
+                            AssignmentOperator::Assign => unreachable!(),
+                        };
+                        let left = Expression::new(
+                            ExpressionKind::Literal(to_literal(&current)?),
+                            statement.span,
+                        );
+                        let combined = Expression::new(ExpressionKind::Binary {
+                            left: Box::new(left),
+                            operator: binary,
+                            right: Box::new(value.clone()),
+                        }, statement.span);
+                        // Re-evaluate the right expression in the current context
+                        // through the same AST evaluator, preserving operator rules.
+                        let _ = right;
+                        self.evaluate(&combined)?
+                    }
+                };
+                self.context.assign_variable(name, assigned)?;
+                Ok(Flow::Normal)
+            }
+            StatementKind::Expression(expression) => {
+                let _ = self.evaluate(expression)?;
+                Ok(Flow::Normal)
+            }
+            StatementKind::Block(body) => self.execute_scoped(body),
+            StatementKind::If { branches, else_branch } => {
+                for branch in branches {
+                    if self.evaluate_condition(&branch.condition)? {
+                        return self.execute_scoped(&branch.body);
+                    }
+                }
+                if let Some(body) = else_branch { self.execute_scoped(body) } else { Ok(Flow::Normal) }
+            }
+            StatementKind::For { variable, start, end, step, body } => {
+                let start = expect_int(self.evaluate(start)?, "for-loop start")?;
+                let end = expect_int(self.evaluate(end)?, "for-loop end")?;
+                let step = match step {
+                    Some(expression) => expect_int(self.evaluate(expression)?, "for-loop step")?,
+                    None => 1,
+                };
+                if step == 0 { return Err(JavserError::runtime("For-loop step cannot be zero")); }
+                self.context.push_scope();
+                let result = (|| {
+                    self.context.define_variable(variable.clone(), JavserValue::Int(start))?;
+                    let mut current = start;
+                    let mut last = Flow::Normal;
+                    while if step > 0 { current <= end } else { current >= end } {
+                        self.consume_step()?;
+                        self.context.assign_variable(variable, JavserValue::Int(current))?;
+                        match self.execute_scoped(body)? {
+                            Flow::Normal | Flow::Continue => {}
+                            Flow::Break => break,
+                            returned @ Flow::Return(_) => { last = returned; break; }
+                        }
+                        match current.checked_add(step) {
+                            Some(next) => current = next,
+                            None => break,
+                        }
+                    }
+                    Ok(last)
+                })();
+                let pop = self.context.pop_scope();
+                result.and(pop.map(|_| ())).map(|flow| flow)
+            }
+            StatementKind::While { condition, body } => {
+                loop {
+                    self.consume_step()?;
+                    if !self.evaluate_condition(condition)? { break; }
+                    match self.execute_scoped(body)? {
+                        Flow::Normal | Flow::Continue => {}
+                        Flow::Break => break,
+                        returned @ Flow::Return(_) => return Ok(returned),
+                    }
+                }
+                Ok(Flow::Normal)
+            }
+            StatementKind::Loop { body } => {
+                loop {
+                    self.consume_step()?;
+                    match self.execute_scoped(body)? {
+                        Flow::Normal | Flow::Continue => {}
+                        Flow::Break => break,
+                        returned @ Flow::Return(_) => return Ok(returned),
+                    }
+                }
+                Ok(Flow::Normal)
+            }
+            StatementKind::Function { .. } => Ok(Flow::Normal),
+            StatementKind::Return(value) => {
+                let value = match value { Some(expression) => self.evaluate(expression)?, None => JavserValue::Null };
+                Ok(Flow::Return(value))
+            }
+            StatementKind::Break => Ok(Flow::Break),
+            StatementKind::Continue => Ok(Flow::Continue),
+            StatementKind::Throw(expression) => {
+                let value = self.evaluate(expression)?;
+                Err(JavserError::runtime(to_display_string(&value)?))
+            }
+            StatementKind::Try { body, catches, finally_body } => {
+                self.execute_try(body, catches, finally_body.as_deref())
+            }
+        }
+    }
+
+    fn execute_scoped(&mut self, statements: &[Statement]) -> JavserResult<Flow> {
+        self.context.push_scope();
+        let result = self.execute_statements(statements);
+        let pop_result = self.context.pop_scope();
+        match (result, pop_result) {
+            (Err(error), _) => Err(error),
+            (Ok(_), Err(error)) => Err(error),
+            (Ok(flow), Ok(())) => Ok(flow),
+        }
+    }
+
+    fn execute_try(
+        &mut self,
+        body: &[Statement],
+        catches: &[CatchClause],
+        finally_body: Option<&[Statement]>,
+    ) -> JavserResult<Flow> {
+        let mut outcome = match self.execute_scoped(body) {
+            Ok(flow) => Ok(flow),
+            Err(error) => {
+                if let Some(clause) = catches.iter().find(|clause| catch_matches(clause, &error)) {
+                    self.context.push_scope();
+                    let caught = (|| {
+                        if let Some(name) = &clause.error_name {
+                            self.context.define_variable(name.clone(), JavserValue::String(error.to_string()))?;
+                        }
+                        self.execute_statements(&clause.body)
+                    })();
+                    let pop = self.context.pop_scope();
+                    match (caught, pop) {
+                        (Err(error), _) => Err(error),
+                        (Ok(_), Err(error)) => Err(error),
+                        (Ok(flow), Ok(())) => Ok(flow),
+                    }
+                } else { Err(error) }
+            }
+        };
+
+        if let Some(finally_body) = finally_body {
+            match self.execute_scoped(finally_body) {
+                Ok(Flow::Normal) => {}
+                Ok(flow) => outcome = Ok(flow),
+                Err(error) => outcome = Err(error),
+            }
+        }
+        outcome
+    }
+
+    fn evaluate_condition(&mut self, expression: &Expression) -> JavserResult<bool> {
+        match self.evaluate(expression)? {
+            JavserValue::Bool(value) => Ok(value),
+            other => Err(JavserError::type_error(format!(
+                "Condition must evaluate to bool, found {}", other.type_name()
+            ))),
+        }
+    }
+
+    fn call_function(&mut self, name: &str, arguments: Vec<RuntimeValue>) -> JavserResult<RuntimeValue> {
+        self.consume_step()?;
+        if self.call_stack.len() >= MAX_CALL_DEPTH {
+            return Err(JavserError::runtime(format!("Maximum function call depth ({MAX_CALL_DEPTH}) exceeded")));
+        }
+        let candidates = self.functions.get(name).cloned().ok_or_else(|| {
+            JavserError::with_kind(ErrorKind::Name, format!("Undefined function '{}'", name))
+        })?;
+        let definition = candidates.into_iter().find(|function| {
+            let required = function.parameters.iter().filter(|p| p.default_value.is_none()).count();
+            arguments.len() >= required && arguments.len() <= function.parameters.len()
+        }).ok_or_else(|| JavserError::runtime(format!(
+            "No overload of '{}' accepts {} argument(s)", name, arguments.len()
+        )))?;
+
+        self.call_stack.push(name.to_owned());
+        self.context.push_scope();
+        let result = (|| {
+            for (index, parameter) in definition.parameters.iter().enumerate() {
+                let value = if let Some(value) = arguments.get(index) {
+                    value.clone()
+                } else if let Some(default) = &parameter.default_value {
+                    self.evaluate(default)?
+                } else {
+                    return Err(JavserError::runtime(format!("Missing argument '{}'", parameter.name)));
+                };
+                self.ensure_type(&value, &parameter.parameter_type.0)?;
+                self.context.define_variable(parameter.name.clone(), value)?;
+            }
+
+            let flow = self.execute_statements(&definition.body)?;
+            let returned = match flow {
+                Flow::Return(value) => value,
+                Flow::Normal => JavserValue::Null,
+                Flow::Break | Flow::Continue => return Err(JavserError::runtime("Loop control escaped a function body")),
+            };
+            if let Some(return_type) = &definition.return_type {
+                self.ensure_type(&returned, &return_type.0).map_err(|error| {
+                    error.with_note(format!("while returning from function '{}'", definition.name))
+                })?;
+            }
+            Ok(returned)
+        })();
+        let pop = self.context.pop_scope();
+        self.call_stack.pop();
+        match (result, pop) {
+            (Err(error), _) => Err(error),
+            (Ok(_), Err(error)) => Err(error),
+            (Ok(value), Ok(())) => Ok(value),
+        }
+    }
+
+    fn ensure_type(&self, value: &RuntimeValue, expected: &str) -> JavserResult<()> {
+        let valid = match expected {
+            "string" => matches!(value, JavserValue::String(_)),
+            "int" => matches!(value, JavserValue::Int(_)),
+            "float" => matches!(value, JavserValue::Float(_)),
+            "bool" => matches!(value, JavserValue::Bool(_)),
+            "null" => matches!(value, JavserValue::Null),
+            "array" => matches!(value, JavserValue::Array(_)),
+            "list" => matches!(value, JavserValue::List(_)),
+            "object" => matches!(value, JavserValue::Object(_)),
+            "map" => matches!(value, JavserValue::Map(_)),
+            _ => return Err(JavserError::type_error(format!("Unknown runtime type '{}'", expected))),
+        };
+        if valid { Ok(()) } else {
+            Err(JavserError::type_error(format!(
+                "Type mismatch: expected {}, found {}", expected, value.type_name()
+            )))
+        }
+    }
+
+    fn at_statement(&self, error: JavserError, statement: &Statement) -> JavserError {
+        if error.location().is_some() || statement.span.start.line == 0 || statement.span.start.column == 0 {
+            error
+        } else {
+            error.at(SourceLocation::new(statement.span.start.line, statement.span.start.column))
+        }
+    }
+}
+
+impl Default for AstInterpreter {
+    fn default() -> Self { Self::new() }
+}
+
+/// Execute parsed AST nodes with a fresh interpreter and return its final context.
+pub fn execute_ast(
+    program: &Program,
+    context: RuntimeContext,
+    step_limit: u64,
+) -> JavserResult<(AstInterpreter, Option<RuntimeValue>)> {
+    let mut interpreter = AstInterpreter::with_context(context, step_limit);
+    let result = interpreter.execute(program)?;
+    Ok((interpreter, result))
+}
+
+/// Parse and execute a complete source file with the direct AST interpreter.
+pub fn execute_ast_source(
+    source: &str,
+    context: RuntimeContext,
+    step_limit: u64,
+) -> JavserResult<(AstInterpreter, Option<RuntimeValue>)> {
+    let mut interpreter = AstInterpreter::with_context(context, step_limit);
+    let result = interpreter.execute_source(source)?;
+    Ok((interpreter, result))
+}
+
+fn catch_matches(clause: &CatchClause, error: &JavserError) -> bool {
+    match &clause.error_type {
+        None => true,
+        Some(expected) => {
+            expected.0 == "Error"
+                || expected.0 == error.kind().label()
+                || expected.0 == error.code()
+        }
+    }
+}
+
+fn to_literal(value: &RuntimeValue) -> JavserResult<crate::ast::Literal> {
+    use crate::ast::Literal;
+    match value {
+        JavserValue::String(value) => Ok(Literal::String(value.clone())),
+        JavserValue::Int(value) => Ok(Literal::Int(*value)),
+        JavserValue::Float(value) => Ok(Literal::Float(*value)),
+        JavserValue::Bool(value) => Ok(Literal::Bool(*value)),
+        JavserValue::Null => Ok(Literal::Null),
+        _ => Err(JavserError::type_error("Compound assignment is not supported for collection values")),
+    }
+}
+
+fn expect_int(value: RuntimeValue, description: &str) -> JavserResult<i64> {
+    match value {
+        JavserValue::Int(value) => Ok(value),
+        other => Err(JavserError::type_error(format!(
+            "{} must be int, found {}", description, other.type_name()
+        ))),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn run(source: &str) -> AstInterpreter {
+        let mut interpreter = AstInterpreter::new();
+        interpreter.execute_source(source).unwrap();
+        interpreter
+    }
+
+    #[test]
+    fn executes_variables_and_compound_assignments_directly_from_ast() {
+        let interpreter = run("let count: int = 2\ncount += 3\ncount *= 4");
+        assert_eq!(interpreter.context().get_variable("count").unwrap(), &JavserValue::Int(20));
+    }
+
+    #[test]
+    fn executes_if_else_and_nested_scopes() {
+        let interpreter = run("let age: int = 20\nif age >= 18 {\n let label: string = \"adult\"\n} else {\n let label: string = \"minor\"\n}");
+        assert_eq!(interpreter.context().get_variable("age").unwrap(), &JavserValue::Int(20));
+        assert!(interpreter.context().get_variable("label").is_err());
+    }
+
+    #[test]
+    fn executes_for_while_and_loop_control() {
+        let interpreter = run("let total: int = 0\nfor i from 1 to 5 {\n total += i\n}\nlet count: int = 0\nwhile count < 3 {\n count += 1\n}\nloop {\n break\n}");
+        assert_eq!(interpreter.context().get_variable("total").unwrap(), &JavserValue::Int(15));
+        assert_eq!(interpreter.context().get_variable("count").unwrap(), &JavserValue::Int(3));
+    }
+
+    #[test]
+    fn executes_functions_and_nested_calls() {
+        let interpreter = run("fn add(a: int, b: int) -> int {\n return a + b\n}\nfn twice(value: int) -> int {\n return add(value, value)\n}\nfn main() {\n let answer: int = twice(21)\n}");
+        assert_eq!(interpreter.context().scope_depth(), 1);
+    }
+
+    #[test]
+    fn supports_default_arguments_and_recursion() {
+        let interpreter = run("fn sum(n: int, acc: int = 0) -> int {\n if n <= 0 {\n return acc\n }\n return sum(n - 1, acc + n)\n}\nfn main() {\n let result: int = sum(5)\n}");
+        assert_eq!(interpreter.context().scope_depth(), 1);
+    }
+
+    #[test]
+    fn executes_try_catch_throw_and_finally() {
+        let interpreter = run("let result: int = 0\ntry {\n throw \"failure\"\n} catch (error: RuntimeError) {\n result = 1\n} finally {\n result += 2\n}");
+        assert_eq!(interpreter.context().get_variable("result").unwrap(), &JavserValue::Int(3));
+    }
+
+    #[test]
+    fn executes_return_values_from_main() {
+        let mut interpreter = AstInterpreter::new();
+        let result = interpreter.execute_source("fn main() -> int {\n return 42\n}").unwrap();
+        assert_eq!(result, Some(JavserValue::Int(42)));
+    }
+
+    #[test]
+    fn enforces_step_limit_and_prevents_infinite_loops() {
+        let mut interpreter = AstInterpreter::with_context(RuntimeContext::new(), 20);
+        assert!(interpreter.execute_source("loop {\n continue\n}").unwrap_err().message().contains("step limit"));
+    }
+
+    #[test]
+    fn reports_typed_errors_for_invalid_conditions_and_unknown_functions() {
+        let mut interpreter = AstInterpreter::new();
+        assert_eq!(interpreter.execute_source("if 1 {\n}\n").unwrap_err().code(), "E002");
+        let mut interpreter = AstInterpreter::new();
+        assert_eq!(interpreter.execute_source("fn main() {\n missing()\n}").unwrap_err().code(), "E004");
+    }
+}
