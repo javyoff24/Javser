@@ -179,9 +179,9 @@ mod tests {
     #[test]
     fn parses_simple_and_compound_assignments() {
         let program = parse_statements("count = count + 1\ncount += 2\ncount %= 3").unwrap();
-        assert!(matches!(program.statements[0].kind, StatementKind::Assignment { operator: AssignmentOperator::Assign, .. }));
-        assert!(matches!(program.statements[1].kind, StatementKind::Assignment { operator: AssignmentOperator::Add, .. }));
-        assert!(matches!(program.statements[2].kind, StatementKind::Assignment { operator: AssignmentOperator::Remainder, .. }));
+        assert!(matches!(&program.statements[0].kind, StatementKind::Assignment { operator: AssignmentOperator::Assign, .. }));
+        assert!(matches!(&program.statements[1].kind, StatementKind::Assignment { operator: AssignmentOperator::Add, .. }));
+        assert!(matches!(&program.statements[2].kind, StatementKind::Assignment { operator: AssignmentOperator::Remainder, .. }));
     }
 
     #[test]
@@ -190,8 +190,8 @@ mod tests {
         assert!(matches!(program.statements[0].kind, StatementKind::Return(Some(_))));
         assert!(matches!(program.statements[1].kind, StatementKind::Return(None)));
         assert!(matches!(program.statements[2].kind, StatementKind::Break));
-        assert!(matches!(program.statements[3].kind, StatementKind::Continue));
-        assert!(matches!(program.statements[4].kind, StatementKind::Expression(_)));
+        assert!(matches!(&program.statements[3].kind, StatementKind::Continue));
+        assert!(matches!(&program.statements[4].kind, StatementKind::Expression(_)));
     }
 
     #[test]
