@@ -273,6 +273,7 @@ fn print_help() {
     println!("  javser run <file.jvs>");
     println!("  javser run-ast <file.jvs>");
     println!("  javser serve <server.jvs>");
+    println!("  javser check-server <server.jvs>");
     println!("  javser run-vars <file.jvs>");
     println!("  javser run-if <file.jvs>");
     println!("  javser run-loops <file.jvs>");
@@ -300,6 +301,17 @@ fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() == 2 && (args[1] == "--help" || args[1] == "-h") {
         print_help();
+        return;
+    }
+    if args.len() == 3 && args[1] == "check-server" {
+        let source = match fs::read_to_string(&args[2]) {
+            Ok(source) => source,
+            Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
+        };
+        match backend::parse_server(&source) {
+            Ok(config) => println!("Javser: valid HTTP server — {} route(s), address {}", config.routes.len(), config.address),
+            Err(error) => { eprintln!("Javser server error: {}", error); process::exit(1); }
+        }
         return;
     }
     if args.len() == 3 && args[1] == "serve" {
