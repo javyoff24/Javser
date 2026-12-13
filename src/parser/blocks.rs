@@ -188,7 +188,7 @@ impl BlockParser<'_> {
                                 && ty.kind == TokenKind::Identifier
                                 && close.kind == TokenKind::RightParen
                                 && brace.kind == TokenKind::LeftBrace => (Some(name.lexeme.clone()), Some(TypeName(ty.lexeme.clone()))),
-                        _ => return Err(vec![error("Use 'catch {', 'catch (error) {' or 'catch (error: RuntimeError) {'".into(), header_line, header_offset + 1, next_line.len() + 1)]),
+                        _ => return Err(vec![error("Use 'catch {', 'catch (error) {' or 'catch (err: RuntimeError) {'".into(), header_line, header_offset + 1, next_line.len() + 1)]),
                     };
                     self.current += 1;
                     let catch_body = self.parse_body(true);
@@ -478,14 +478,14 @@ mod tests {
 
     #[test]
     fn parses_try_catch_and_finally_blocks() {
-        let source = "try {\n    throw \"failed\"\n} catch (error: RuntimeError) {\n    let handled = true\n} finally {\n    let cleaned = true\n}";
+        let source = "try {\n    throw \"failed\"\n} catch (err: RuntimeError) {\n    let handled = true\n} finally {\n    let cleaned = true\n}";
         let program = parse_blocks(source).unwrap();
         let StatementKind::Try { body, catches, finally_body } = &program.statements[0].kind else {
             panic!("expected try statement");
         };
         assert_eq!(body.len(), 1);
         assert_eq!(catches.len(), 1);
-        assert_eq!(catches[0].error_name.as_deref(), Some("error"));
+        assert_eq!(catches[0].error_name.as_deref(), Some("err"));
         assert_eq!(catches[0].error_type.as_ref().map(|ty| ty.0.as_str()), Some("RuntimeError"));
         assert!(finally_body.is_some());
     }
