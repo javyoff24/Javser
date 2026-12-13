@@ -1,0 +1,40 @@
+// Javser built-in functions: Part 16
+fn main() {
+    output("=== Javser built-ins ===")
+
+    let name: string = "  Javser Language  "
+    output(trim(name))
+    output(upper("hello"))
+    output(lower("JAVSER"))
+    output(contains(name, "Language"))
+    output(starts_with(trim(name), "Jav"))
+    output(ends_with(trim(name), "Language"))
+    output(replace("hello world", "world", "Javser"))
+    output(substring("Javser", 0, 3))
+    output(len("Javser"))
+
+    output(typeof(42))
+    output(to_string(42))
+    output(to_int("123"))
+    output(to_float("12.5"))
+    output(to_bool("true"))
+
+    output(abs(-8))
+    output(min(4, 9))
+    output(max(4, 9))
+    output(round(3.6))
+    output(floor(3.9))
+    output(ceil(3.1))
+    output(random(1, 100))
+    output(current_time())
+
+    let filename: string = "javser-part16-demo.txt"
+    write_file(filename, "First line")
+    append_file(filename, "\nSecond line")
+    output(read_file(filename))
+    output(file_exists(filename))
+    delete_file(filename)
+
+    output(get_env("PATH"))
+    output("Part 16 demo completed")
+}
