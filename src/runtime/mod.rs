@@ -22,4 +22,3 @@ pub use value::{
 };
 pub use variables::execute_variable_declarations;
 pub use functions::execute_function_call;
-pub(super) use function_body::execute_function_body;
