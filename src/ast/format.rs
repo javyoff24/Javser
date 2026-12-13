@@ -113,12 +113,15 @@ fn format_expression(expression: &Expression, parent_precedence: u8) -> String {
         ExpressionKind::Binary { left, operator, right } => {
             let (op, precedence) = match operator {
                 BinaryOperator::Or => ("or", 1), BinaryOperator::And => ("and", 2),
-                BinaryOperator::Equal => ("==", 3), BinaryOperator::NotEqual => ("!=", 3),
-                BinaryOperator::Greater => (">", 4), BinaryOperator::Less => ("<", 4),
-                BinaryOperator::GreaterEqual => (">=", 4), BinaryOperator::LessEqual => ("<=", 4),
-                BinaryOperator::Add => ("+", 5), BinaryOperator::Subtract => ("-", 5),
-                BinaryOperator::Multiply => ("*", 6), BinaryOperator::Divide => ("/", 6),
-                BinaryOperator::Remainder => ("%", 6),
+                BinaryOperator::BitOr => ("|", 3), BinaryOperator::BitXor => ("^", 4),
+                BinaryOperator::BitAnd => ("&", 5),
+                BinaryOperator::Equal => ("==", 6), BinaryOperator::NotEqual => ("!=", 6),
+                BinaryOperator::Greater => (">", 7), BinaryOperator::Less => ("<", 7),
+                BinaryOperator::GreaterEqual => (">=", 7), BinaryOperator::LessEqual => ("<=", 7),
+                BinaryOperator::ShiftLeft => ("<<", 8), BinaryOperator::ShiftRight => (">>", 8),
+                BinaryOperator::Add => ("+", 9), BinaryOperator::Subtract => ("-", 9),
+                BinaryOperator::Multiply => ("*", 10), BinaryOperator::Divide => ("/", 10),
+                BinaryOperator::Remainder => ("%", 10),
             };
             let left_text = format_expression(left, precedence);
             let right_text = format_expression(right, precedence + 1);
