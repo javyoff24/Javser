@@ -4,7 +4,7 @@
 
 Introduces the Rust-side data model for four collection kinds:
 
-- **Array:** ordered, index-addressable sequence with read-only access in this milestone.
+- **Array:** ordered, index-addressable sequence.
 - **List:** ordered, growable sequence with push, insert, and remove operations.
 - **Object:** named fields for structured records.
 - **Map:** string-keyed values for dynamic key/value data.
@@ -13,47 +13,37 @@ Collections can contain any JavserValue, including nested collections. BTreeMap 
 
 ## Proposed Javser syntax
 
-```javser
-let numbers = [10, 20, 30]
-let names = list["Javy", "Alex"]
-let user = {
-    name: "Javy",
-    age: 18,
-    active: true
-}
-let settings = map[
-    "theme": "dark",
-    "language": "uz"
-]
-```
-
-This syntax is a proposal only. Part 6.1 does not parse or execute these declarations; Part 1 still accepts primitive literal declarations only.
+See [examples/part6_data_structures.jvs](../../examples/part6_data_structures.jvs). This syntax is a proposal only. The current source parser does not parse or execute collection declarations.
 
 ## Rust API
 
-- JavserArray::new, get, len, items
-- JavserList::new, get, push, insert, remove
-- JavserObject::set, get, remove
-- JavserMap::insert, get, remove
+- JavserArray: new, get, get_mut, set, remove, len, items
+- JavserList: new, get, get_mut, push, insert, set, remove
+- JavserObject: set, get, get_mut, remove
+- JavserMap: insert, get, get_mut, remove
 - JavserValue::type_name
-
-Run tests with cargo test.
-
-## Not included yet
-
-Collection literal parsing, indexing syntax, mutation syntax in .jvs, iteration, and runtime execution are planned for later milestones.
 
 ## Part 6.2: Collection operations
 
-The Rust API now supports:
+- get_index / set_index / remove_index — array and list access by zero-based index.
+- get_key / set_key / remove_key — object and map access by string key.
 
-- `get_index(value, index)` — read an array/list element.
-- `set_index(value, index, new_value)` — replace an element and return its old value.
-- `remove_index(value, index)` — remove an element; following elements shift left.
-- `get_key(value, key)` — read an object field or map entry.
-- `set_key(value, key, new_value)` — insert or replace a named value.
-- `remove_key(value, key)` — remove a named value.
+Invalid indexes and wrong collection kinds return descriptive errors. Missing key reads return errors; removing a missing key returns None.
 
-Invalid indexes and using the wrong key/index kind return descriptive errors. Missing object fields and map keys also return errors for reads; removing a missing key returns `None`.
+## Part 6.3: Nested data structures
 
-These are library-level operations only. Javser source syntax such as `items[0]` and `user.name` is not parsed or executed yet.
+Nested collections can now be traversed using a typed path:
+
+- PathSegment::Index(usize) selects an array/list element.
+- PathSegment::Key(String) selects an object field/map entry.
+- get_path(root, path) reads a deeply nested value.
+- set_path(root, path, value) replaces a leaf and returns the old value.
+- remove_path(root, path) removes a leaf and returns it.
+
+Example Rust path: object -> list index 0 -> map key "profile" -> object key "name".
+
+Paths must be non-empty. Every intermediate container must exist and match the segment kind; the API does not create missing intermediate containers automatically. Missing object/map keys are errors for deep replacement/removal.
+
+These APIs operate on Rust values only. Nested access syntax shown in the .jvs example is documentation for a future parser/runtime milestone, not executable language syntax.
+
+Run the full test suite with cargo test.
