@@ -122,6 +122,7 @@ pub(super) fn call(name: &str, args: Vec<JavserValue>) -> JavserResult<JavserVal
 #[cfg(test)]
 mod tests {
     use super::*;
+    use JavserValue::*;
 
     #[test]
     fn opens_executes_queries_and_closes_in_memory_database() {
