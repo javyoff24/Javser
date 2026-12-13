@@ -1,0 +1,21 @@
+// Part 6.6 — JSON support syntax proposal.
+// The Rust library currently implements JSON conversion; these .jvs
+// expressions document a future language-level API and are not executable.
+
+let account = {
+    name: "Javy",
+    age: 18,
+    active: true,
+    roles: ["admin", "developer"]
+}
+
+// Proposed JSON conversion:
+let compact = to_json(account)
+let readable = to_json_pretty(account)
+
+// Proposed JSON parsing and validation:
+let restored = from_json(compact)
+let valid = validate_json(readable)
+
+// JSON values map to Javser primitives, arrays, and objects.
+// Standard JSON does not preserve List vs Array or Map vs Object.
