@@ -397,17 +397,17 @@ Current boundaries: the server is still synchronous HTTP without native TLS. Use
 
 ## Part 16 — Built-in Functions
 
-Part 16 adds 33 built-in functions to the direct AST interpreter: console I/O (`output`, `input`, `print_error`, `clear`, `sleep`, `exit`), conversions and inspection (`typeof`, `to_string`, `to_int`, `to_float`, `to_bool`), string utilities, math helpers, file operations, environment access, and Unix time. All calls use `name(...)` syntax. See [Part 16 documentation](docs/parts/part-16-built-in-functions.md) and run `cargo run -- run-ast examples/part16_builtins.jvs`.
+Part 16 adds 34 built-in functions to the direct AST interpreter: console I/O (`output`, `input`, `print_error`, `clear`, `sleep`, `exit`), conversions and inspection (`typeof`, `to_string`, `to_int`, `to_float`, `to_bool`), string utilities, math helpers, file operations, environment access, and Unix time. All calls use `name(...)` syntax. See [Part 16 documentation](docs/parts/part-16-built-in-functions.md) and run `cargo run -- run-ast examples/part16_builtins.jvs`.
 
 
 ## Part 17 — Async Runtime and Concurrency
 
-Part 17 introduces Tokio-backed asynchronous execution for Rust integrations. The `javser::async_runtime` module provides a multi-thread runtime, task spawning, task joining, non-blocking sleep, timeouts, and cancellation. Run `cargo test --lib async_runtime` and `cargo run --example part17_async_runtime`. Source-level `async fn` / `await` syntax and direct async execution inside `.jvs` programs are not connected yet; the synchronous AST interpreter still needs an async execution path. See [Part 17 documentation](docs/parts/part-17-async-await.md).
+Part 17 adds Tokio-backed concurrency to Rust integrations and source-level async functions to the AST interpreter. Declare `async fn`, call it to schedule a `Task<T>`, then use `await task` to receive its result. Multiple tasks can run concurrently. The Rust API also exposes task spawning, joining, non-blocking sleep, timeouts, and cancellation. Run `cargo test --lib async_runtime`, `cargo run --quiet -- check-types examples/part17_async_await.jvs`, and `cargo run --quiet -- run-ast examples/part17_async_await.jvs`. Source-level `await` currently blocks the interpreter thread while waiting, and task-local variable changes are not merged into the caller's context. Source-level cancellation and timeout controls are not exposed yet. See [Part 17 documentation](docs/parts/part-17-async-await.md).
 
 
 ## Part 18 — Standard Library
 
-Part 18 adds reusable standard-library modules under `javser::stdlib`: Unicode string helpers, checked math, UTC date/time formatting, collection algorithms, JSON conversion, path utilities, SHA-256/SHA-512 and OS-backed random bytes, plus an async HTTP client. Run `cargo test --lib stdlib` and `cargo run --example part18_standard_library`. These are Rust APIs for host integrations; namespaced calls are not yet executable in `.jvs` source. See [Part 18 documentation](docs/parts/part-18-standard-library.md).
+Part 18 adds reusable standard-library modules under `javser::stdlib`: Unicode string helpers, checked math, UTC date/time formatting, collection algorithms, JSON conversion, path utilities, SHA-256/SHA-512 and OS-backed random bytes, plus an async HTTP client. Run `cargo test --lib stdlib` and `cargo run --example part18_standard_library`. The Rust APIs are available to host integrations, and selected namespaced calls are also exposed to `.jvs` programs through imports. See [Part 18 documentation](docs/parts/part-18-standard-library.md).
 
 
 Part 18 source-level standard library calls are available through `import string`, `import math`, `import json`, `import crypto`, `import datetime`, and `import path`; run these programs with `javser run-ast <file.jvs>`. See [`examples/part18_stdlib.jvs`](examples/part18_stdlib.jvs).
