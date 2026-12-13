@@ -59,7 +59,7 @@ jobs:
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Build release binary
-        run: cargo build --release --locked --target ${{ matrix.target }}
+        run: cargo build --release --target ${{ matrix.target }}
       - name: Smoke test (Unix)
         if: runner.os != 'Windows'
         shell: bash
@@ -116,7 +116,7 @@ jobs:
 
   publish:
     name: Publish GitHub Release
-    if: github.event_name != 'pull_request'
+    if: startsWith(github.ref, 'refs/tags/')
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -126,14 +126,6 @@ jobs:
           pattern: Javser-*
           path: release-assets
           merge-multiple: true
-      - name: Read version
-        id: version
-        run: |
-          VERSION=$(grep -m1 '^version = ' Cargo.toml 2>/dev/null | cut -d '"' -f 2 || true)
-          if [ -z "$VERSION" ]; then
-            VERSION="${GITHUB_REF_NAME#v}"
-          fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Checkout source for version
         uses: actions/checkout@v4
       - name: Read package version
