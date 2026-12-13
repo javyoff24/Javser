@@ -267,7 +267,7 @@ fn print_help() {
     println!();
     println!("Usage:");
     println!("  javser check <file.jvs>");
-    println!("  javser run <file.jvs>");
+    println!("  javser run <file.jvs>");\n    println!("  javser run-ast <file.jvs>");
     println!("  javser run-vars <file.jvs>");
     println!("  javser run-if <file.jvs>");
     println!("  javser run-loops <file.jvs>");
@@ -511,6 +511,23 @@ fn main() {
             .and_then(|value| runtime::to_display_string(&value))
         {
             Ok(value) => println!("{}", value),
+            Err(error) => { eprintln!("Javser error [{}]: {}", error.code(), error); process::exit(1); }
+        }
+        return;
+    }
+    if args.len() == 3 && args[1] == "run-ast" {
+        let source = match fs::read_to_string(&args[2]) {
+            Ok(source) => source,
+            Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
+        };
+        let mut context = runtime::RuntimeContext::new();
+        match runtime::execute_parsed_program(&source, &args[2], &mut context) {
+            Ok(report) => {
+                println!("Javser: AST-backed program executed successfully");
+                println!("Declarations: {}", report.declarations_executed);
+                println!("Function calls: {}", report.function_calls);
+                for value in report.function_results { println!("=> {}", value); }
+            }
             Err(error) => { eprintln!("Javser error [{}]: {}", error.code(), error); process::exit(1); }
         }
         return;
