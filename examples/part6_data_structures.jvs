@@ -27,3 +27,12 @@ let has_twenty = contains(numbers, 20)
 let large = filter(numbers, value => value > 10)
 let doubled = map(numbers, value => value * 2)
 clear(names)
+
+
+// Planned iteration syntax (proposal only; not parsed or executed yet):
+for item in numbers {
+    // process item
+}
+for index, item in enumerate(numbers) {
+    // process index and item
+}
