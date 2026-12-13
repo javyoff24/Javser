@@ -72,4 +72,27 @@ CLI:
 cargo run -- validate-try-catch examples/part7_errors.jvs
 ```
 
-This milestone performs static structural validation only. It does not execute try/catch bodies, raise source-level exceptions, or bind a runtime error value to the catch variable. Those capabilities require the future Javser runtime.
+## Part 7.4: throw statements
+
+Javser's proposed syntax accepts a string message or an existing error variable:
+
+```javser
+fn validate_user(name: string) -> string {
+    if name == "" {
+        throw "User name cannot be empty"
+    }
+    return name
+}
+
+throw previous_error
+```
+
+The Rust API provides `validate_throw(source)` for static syntax checks and `throw_error(message)` to construct a structured `JavserError` with the `Runtime` category and code `E003`.
+
+CLI:
+
+```sh
+cargo run -- validate-throw examples/part7_errors.jvs
+```
+
+This milestone validates the throw statement shape and constructs Rust-side errors. It does not yet execute .jvs statements, evaluate thrown expressions, or propagate source-level exceptions into catch blocks. Runtime propagation will be implemented when the Javser interpreter is available.
