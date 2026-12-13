@@ -611,14 +611,27 @@ mod tests {
     #[test]
     fn executes_standard_library_imports_and_namespaced_calls() {
         let mut interpreter = AstInterpreter::new();
-        let result = interpreter.execute_source("import string\\nimport math\\nimport crypto\\nimport json\\nfn main() -> string {\\n let upper: string = string.upper(\\"javser\\")\\n let root: float = math.sqrt(81)\\n let digest: string = crypto.sha256(\\"abc\\")\\n return upper + \\"-\\" + to_string(root) + \\"-\\" + substring(digest, 0, 8)\\n}").unwrap();
-        assert_eq!(result, Some(JavserValue::String("JAVSER-9- ba7816bf".replace("- ", "-"))));
+        let result = interpreter.execute_source(r#"import string
+import math
+import crypto
+fn main() -> string {
+ let upper: string = string.upper("javser")
+ let root: float = math.sqrt(81)
+ let digest: string = crypto.sha256("abc")
+ return upper + "-" + to_string(root) + "-" + substring(digest, 0, 8)
+}"#).unwrap();
+        assert_eq!(result, Some(JavserValue::String("JAVSER-9-ba7816bf".into())));
     }
 
     #[test]
     fn executes_json_and_datetime_standard_library_calls() {
         let mut interpreter = AstInterpreter::new();
-        let result = interpreter.execute_source("import json\\nimport datetime\\nfn main() -> bool {\\n let encoded: string = json.stringify(42)\\n return json.is_valid(encoded) and len(datetime.now()) > 10\\n}").unwrap();
+        let result = interpreter.execute_source(r#"import json
+import datetime
+fn main() -> bool {
+ let encoded: string = json.stringify(42)
+ return json.is_valid(encoded) and len(datetime.now()) > 10
+}"#).unwrap();
         assert_eq!(result, Some(JavserValue::Bool(true)));
     }
 
