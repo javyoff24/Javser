@@ -109,7 +109,7 @@ pub(super) fn call(name: &str, args: Vec<JavserValue>) -> crate::error_handling:
     result.set("body", String(response.body.clone()));
     result.set("content_type", response.content_type.clone().map(String).unwrap_or(Null));
     let mut headers = JavserObject::new();
-    for (key, value) in response.headers { headers.set(key, String(value)); }
+    for (key, value) in &response.headers { headers.set(key.clone(), String(value.clone())); }
     result.set("headers", Object(headers));
     result.set("json", match response.json() {
         Ok(value) => to_javser(value),
