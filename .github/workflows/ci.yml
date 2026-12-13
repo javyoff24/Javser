@@ -112,5 +112,9 @@ jobs:
         run: cargo test --lib builtins
       - name: Execute Part 16 built-in function example
         run: cargo run --quiet -- run-ast examples/part16_builtins.jvs
+      - name: Run Part 17 async runtime tests
+        run: cargo test --lib async_runtime
+      - name: Execute Part 17 concurrent task example
+        run: cargo run --quiet --example part17_async_runtime
       - name: Build release binary
         run: cargo build --release
