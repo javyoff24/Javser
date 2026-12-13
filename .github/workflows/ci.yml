@@ -26,5 +26,7 @@ jobs:
         run: cargo run --quiet -- validate-try-catch examples/part7_errors.jvs
       - name: Validate Part 7 throw example through CLI
         run: cargo run --quiet -- validate-throw examples/part7_errors.jvs
+      - name: Validate Part 7 finally example through CLI
+        run: cargo run --quiet -- validate-finally examples/part7_errors.jvs
       - name: Build release binary
         run: cargo build --release
