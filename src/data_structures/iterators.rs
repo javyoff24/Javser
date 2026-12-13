@@ -40,7 +40,7 @@ where F: FnMut(usize, &JavserValue) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::part6::{JavserArray, JavserList};
+    use crate::data_structures::{JavserArray, JavserList};
 
     fn sample() -> JavserValue {
         JavserValue::Array(JavserArray::new(vec![
