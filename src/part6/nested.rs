@@ -31,8 +31,11 @@ pub fn set_path(root: &mut JavserValue, path: &[PathSegment], value: JavserValue
     if rest.is_empty() {
         return match first {
             PathSegment::Index(index) => set_index(root, *index, value),
-            PathSegment::Key(key) => set_key(root, key.clone(), value)?
-                .ok_or_else(|| format!("Cannot replace missing key '{}'", key)),
+            PathSegment::Key(key) => {
+                get_key(root, key)?;
+                set_key(root, key.clone(), value)?
+                    .ok_or_else(|| format!("Cannot replace missing key '{}'", key))
+            },
         };
     }
     let child = get_child_mut(root, first)?;
