@@ -311,6 +311,6 @@ mod tests {
         let error = evaluate_expression(&wrong, &context).unwrap_err();
         assert_eq!(error.location().map(|location| (location.line, location.column)), Some((1, 1)));
         let call = expr(ExpressionKind::Call { callee: Box::new(expr(ExpressionKind::Identifier("f".into()))), arguments: vec![] });
-        assert!(evaluate_expression(&call, &context).unwrap_err().message().contains("Part 10.7"));
+        assert!(evaluate_expression(&call, &context).unwrap_err().message().contains("use AstInterpreter"));
     }
 }
