@@ -247,7 +247,7 @@ mod tests {
         let StatementKind::If { branches, else_branch } = &program.statements[0].kind else { panic!("expected if"); };
         assert_eq!(branches.len(), 2);
         assert!(else_branch.is_some());
-        assert!(matches!(branches[0].body[0].kind, StatementKind::If { .. }));
+        assert!(matches!(&branches[0].body[0].kind, StatementKind::If { .. }));
     }
 
     #[test]
@@ -255,9 +255,9 @@ mod tests {
         let source = "while count < 5 {\n    count += 1\n}\nloop {\n    break\n}\nfor i from 5 to 1 step -1 {\n    continue\n}";
         let program = parse_blocks(source).unwrap();
         assert_eq!(program.statements.len(), 3);
-        assert!(matches!(program.statements[0].kind, StatementKind::While { .. }));
-        assert!(matches!(program.statements[1].kind, StatementKind::Loop { .. }));
-        assert!(matches!(program.statements[2].kind, StatementKind::For { step: Some(_), .. }));
+        assert!(matches!(&program.statements[0].kind, StatementKind::While { .. }));
+        assert!(matches!(&program.statements[1].kind, StatementKind::Loop { .. }));
+        assert!(matches!(&program.statements[2].kind, StatementKind::For { step: Some(_), .. }));
     }
 
     #[test]
