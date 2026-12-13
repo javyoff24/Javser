@@ -130,7 +130,9 @@ pub fn install_local(root: impl AsRef<Path>, name: &str, source_path: impl AsRef
     fs::create_dir_all(&destination).map_err(|e| e.to_string())?;
     fs::write(destination.join("lib.jvs"), source).map_err(|e| e.to_string())?;
     let mut manifest = read_manifest(root)?;
-    dependencies_mut(&mut manifest)?.insert(name.into(), toml::Value::Table(toml::toml! { path = source_path.display().to_string() }));
+    let mut local_dependency = toml::map::Map::new();
+    local_dependency.insert("path".into(), toml::Value::String(source_path.display().to_string()));
+    dependencies_mut(&mut manifest)?.insert(name.into(), toml::Value::Table(local_dependency));
     write_manifest(root, &manifest)?;
     let mut lock = read_lock(root)?;
     lock.packages.insert(name.into(), LockedPackage {
