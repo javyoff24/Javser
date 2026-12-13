@@ -1,0 +1,62 @@
+name: Windows Installer
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-installer:
+    name: Build JavserSetup.exe
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build Javser for Windows x64
+        run: cargo build --release
+
+      - name: Prepare installer files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force installer/dist | Out-Null
+          Copy-Item target/release/javser.exe installer/dist/javser.exe
+          if (!(Test-Path installer/dist/javser.exe)) {
+            throw "The Javser executable was not produced."
+          }
+
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+
+      - name: Compile JavserSetup.exe
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $compiler)) { throw "Inno Setup compiler not found: $compiler" }
+          & $compiler "/DAppVersion=$version" installer/javser.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Test-Path installer/output/JavserSetup.exe)) {
+            throw "JavserSetup.exe was not created."
+          }
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JavserSetup-Windows-x64
+          path: installer/output/JavserSetup.exe
+          if-no-files-found: error
+
+      - name: Publish installer to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: installer/output/JavserSetup.exe
+          generate_release_notes: true
