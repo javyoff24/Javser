@@ -7,6 +7,7 @@ pub mod operations;
 pub mod utilities;
 pub mod iterators;
 pub mod serialization;
+pub mod validation;
 pub mod values;
 #[cfg(test)]
 mod tests;
@@ -19,3 +20,7 @@ pub use nested::{get_path, remove_path, set_path, PathSegment};
 pub use utilities::{clear, contains, filter, find, map, reverse, sort};
 pub use iterators::{for_each, iter, iter_enumerate, JavserIter};
 pub use serialization::{from_json, to_json, to_json_pretty, validate_json};
+pub use validation::{
+    is_type, validate_collection_items, validate_number_range, validate_object,
+    validate_string_length, validate_type, value_type, FieldRule, ObjectSchema, ValueType,
+};
