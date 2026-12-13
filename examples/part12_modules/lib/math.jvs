@@ -1,0 +1,10 @@
+// Public module API with a relative dependency.
+import "helpers.jvs"
+
+export fn add_twice(left: int, right: int) -> int {
+    return double(left + right)
+}
+
+export fn add(left: int, right: int) -> int {
+    return left + right
+}
