@@ -364,6 +364,20 @@ fn main() {
         }
         return;
     }
+    if args.len() == 3 && args[1] == "validate-function-errors" {
+        let source = match fs::read_to_string(&args[2]) {
+            Ok(source) => source,
+            Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
+        };
+        match part7::validate_function_error_integration(&source) {
+            Ok(report) => println!(
+                "Javser: valid function error integration — {} function(s) throwing, {} throw statement(s), {} try/catch block(s)",
+                report.functions_with_throw.len(), report.throw_statements, report.try_catch_blocks
+            ),
+            Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
+        }
+        return;
+    }
     if args.len() == 3 && args[1] == "validate-try-catch" {
         let source = match fs::read_to_string(&args[2]) {
             Ok(source) => source,
