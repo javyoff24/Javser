@@ -70,6 +70,7 @@ pub struct JavserError {
     message: String,
     location: Option<SourceLocation>,
     notes: Vec<String>,
+    custom_code: Option<String>,
 }
 
 impl JavserError {
@@ -78,7 +79,7 @@ impl JavserError {
     }
 
     pub fn with_kind(kind: ErrorKind, message: impl Into<String>) -> Self {
-        Self { kind, message: message.into(), location: None, notes: Vec::new() }
+        Self { kind, message: message.into(), location: None, notes: Vec::new(), custom_code: None }
     }
 
     pub fn syntax(message: impl Into<String>) -> Self {
@@ -98,7 +99,25 @@ impl JavserError {
     }
 
     pub fn code(&self) -> &str {
-        self.kind.code()
+        self.custom_code.as_deref().unwrap_or_else(|| self.kind.code())
+    }
+
+    /// Assign a dedicated code to a custom error. Codes E100..=E998 are reserved
+    /// for application-defined errors; built-in categories cannot be overridden.
+    pub fn with_code(mut self, code: impl Into<String>) -> Result<Self, String> {
+        if !matches!(self.kind, ErrorKind::Custom(_)) {
+            return Err("Only custom error categories can receive a custom diagnostic code".into());
+        }
+        let code = code.into();
+        let valid = code.len() == 4
+            && code.starts_with('E')
+            && code.get(1..).and_then(|digits| digits.parse::<u16>().ok())
+                .is_some_and(|number| (100..=998).contains(&number));
+        if !valid {
+            return Err(format!("Invalid custom error code '{}': expected E100 through E998", code));
+        }
+        self.custom_code = Some(code);
+        Ok(self)
     }
 
     pub fn at(mut self, location: SourceLocation) -> Self {
@@ -215,6 +234,23 @@ mod tests {
         assert_eq!(JavserError::syntax("bad token").kind(), &ErrorKind::Syntax);
         assert_eq!(JavserError::type_error("wrong type").kind(), &ErrorKind::Type);
         assert_eq!(JavserError::runtime("failed").kind(), &ErrorKind::Runtime);
+    }
+
+    #[test]
+    fn custom_error_can_receive_a_dedicated_code() {
+        let error = JavserError::with_kind(ErrorKind::Custom("DatabaseError".into()), "failed")
+            .with_code("E123").unwrap();
+        assert_eq!(error.code(), "E123");
+        assert_eq!(error.kind(), &ErrorKind::Custom("DatabaseError".into()));
+    }
+
+    #[test]
+    fn custom_code_cannot_override_builtin_or_reserved_codes() {
+        assert!(JavserError::syntax("bad").with_code("E123").is_err());
+        assert!(JavserError::with_kind(ErrorKind::Custom("XError".into()), "bad")
+            .with_code("E001").is_err());
+        assert!(JavserError::with_kind(ErrorKind::Custom("XError".into()), "bad")
+            .with_code("E999").is_err());
     }
 
     #[test]
