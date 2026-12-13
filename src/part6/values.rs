@@ -13,6 +13,7 @@ impl JavserArray {
     pub fn new(items: Vec<JavserValue>) -> Self { Self { items } }
     pub fn len(&self) -> usize { self.items.len() }
     pub fn is_empty(&self) -> bool { self.items.is_empty() }
+    pub fn clear(&mut self) { self.items.clear(); }
     pub fn get(&self, index: usize) -> Option<&JavserValue> { self.items.get(index) }
     pub fn get_mut(&mut self, index: usize) -> Option<&mut JavserValue> { self.items.get_mut(index) }
     pub fn set(&mut self, index: usize, value: JavserValue) -> Result<JavserValue, String> {
