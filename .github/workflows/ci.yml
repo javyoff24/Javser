@@ -160,5 +160,9 @@ jobs:
         run: cargo run --quiet -- check-types examples/part24_database.jvs
       - name: Execute Part 24 database example
         run: cargo run --quiet -- run-ast examples/part24_database.jvs
+      - name: Run Part 25 WebSocket protocol tests
+        run: cargo test --lib backend::websocket
+      - name: Build Part 25 WebSocket echo server example
+        run: cargo build --example part25_websocket
       - name: Build release binary
         run: cargo build --release
