@@ -349,6 +349,31 @@ mod tests {
     }
 
     #[test]
+    fn configured_middleware_protects_server_routes() {
+        let source = r#"server 127.0.0.1:3000 {
+    middleware require_header "x-client" "trusted"
+    get "/" => "secret"
+}"#;
+        let config = parse_server(source).unwrap();
+        assert_eq!(config.middlewares.len(), 1);
+        let denied = config.handle(&HttpRequest {
+            method: "GET".into(), path: "/".into(), headers: vec![], body: vec![]
+        });
+        assert_eq!(denied.status, 403);
+        let allowed = config.handle(&HttpRequest {
+            method: "GET".into(), path: "/".into(),
+            headers: vec![("X-Client".into(), "trusted".into())], body: vec![]
+        });
+        assert_eq!(allowed.status, 200);
+    }
+
+    #[test]
+    fn middleware_declarations_are_rejected_when_malformed() {
+        let source = "server 127.0.0.1:3000 {\\n middleware api_key x-api-key env SECRET\\n get \"/\" => \"ok\"\\n}";
+        assert!(parse_server(source).unwrap_err().contains("quoted strings"));
+    }
+
+    #[test]
     fn returns_404_and_405_for_unmatched_routes() {
         let config = parse_server(SOURCE).unwrap();
         let missing = config.handle(&HttpRequest { method: "GET".into(), path: "/missing".into(), headers: vec![], body: vec![] });
