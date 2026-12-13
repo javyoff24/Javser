@@ -90,5 +90,9 @@ jobs:
         run: cargo run --quiet -- run-ast examples/part12_modules/main.jvs
       - name: Execute complete AST interpreter example
         run: cargo run --quiet -- run-ast examples/part10_interpreter.jvs
+      - name: Run Part 13 HTTP backend tests
+        run: cargo test --lib backend
+      - name: Validate Part 13 HTTP server example
+        run: cargo run --quiet -- check-server examples/part13_http_server.jvs
       - name: Build release binary
         run: cargo build --release
