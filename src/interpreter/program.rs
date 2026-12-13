@@ -451,7 +451,7 @@ impl AstInterpreter {
         let valid = match expected {
             "string" => matches!(value, JavserValue::String(_)),
             "int" => matches!(value, JavserValue::Int(_)),
-            "float" => matches!(value, JavserValue::Float(_)),
+            "float" => matches!(value, JavserValue::Float(_) | JavserValue::Int(_)),
             "bool" => matches!(value, JavserValue::Bool(_)),
             "null" => matches!(value, JavserValue::Null),
             "array" => matches!(value, JavserValue::Array(_)),
@@ -506,7 +506,7 @@ fn value_matches_type(value: &RuntimeValue, expected: &str) -> bool {
     match expected {
         "string" => matches!(value, JavserValue::String(_)),
         "int" => matches!(value, JavserValue::Int(_)),
-        "float" => matches!(value, JavserValue::Float(_)),
+        "float" => matches!(value, JavserValue::Float(_) | JavserValue::Int(_)),
         "bool" => matches!(value, JavserValue::Bool(_)),
         "null" => matches!(value, JavserValue::Null),
         "array" => matches!(value, JavserValue::Array(_)),
