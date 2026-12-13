@@ -23,6 +23,10 @@ fn main() {
   host.innerHTML = "";
   host.classList.add("javser-native-editor");
 
+  const highlight = document.createElement("pre");
+  highlight.className = "javser-highlight-layer";
+  highlight.setAttribute("aria-hidden", "true");
+
   const input = document.createElement("textarea");
   input.className = "javser-input-layer";
   input.id = "javser-code-input";
@@ -62,9 +66,13 @@ fn main() {
     return result + (source.endsWith("\n") ? " " : "\n ");
   }
 
-  function sync() {}
+  function sync() {
+    highlight.innerHTML = renderHighlighted(input.value);
+    highlight.scrollTop = input.scrollTop;
+    highlight.scrollLeft = input.scrollLeft;
+  }
   input.addEventListener("input", sync);
-  input.addEventListener("scroll", sync);
+  input.addEventListener("scroll", sync, { passive: true });
   input.addEventListener("keydown", event => {
     if (event.key === "Tab") {
       event.preventDefault();
@@ -75,7 +83,7 @@ fn main() {
     }
   });
 
-  host.append(input);
+  host.append(highlight, input);
   sync();
 
   const api = {
