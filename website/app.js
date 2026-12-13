@@ -37,7 +37,7 @@ document.querySelectorAll(".nav").forEach(nav => {
 
 // Reveal sections as they enter the viewport; no dependency required.
 if (!prefersReducedMotion && "IntersectionObserver" in window) {
-  const revealTargets = document.querySelectorAll(".section-head,.feature,.step,.callout,.doc-content");
+  const revealTargets = document.querySelectorAll(".section-head,.feature,.step,.callout,.doc-toolbar,.doc-title");
   revealTargets.forEach(el => el.classList.add("reveal"));
   const observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
