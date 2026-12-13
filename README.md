@@ -39,7 +39,7 @@ Javser is an experimental language project focused on practical backend developm
 
 ### Windows, Linux and macOS
 
-Download a ready-to-run build for [Windows, Linux or macOS](https://javyoff24.github.io/Javser/downloads.html) from the official [GitHub Releases](https://github.com/javyoff24/Javser/releases) page.
+Download a ready-to-run build for [Windows, Linux or macOS](https://javser.vercel.app/downloads.html) from the official [GitHub Releases](https://github.com/javyoff24/Javser/releases) page.
 
 | Platform | Release asset |
 | --- | --- |
@@ -178,7 +178,7 @@ Issues, bug reports, ideas, and pull requests are welcome.
 
 ## Release
 
-The current release is **[Javser v0.1.1](https://github.com/javyoff24/Javser/releases/tag/v0.1.1)**.
+The current release is **[Javser v0.1.2](https://github.com/javyoff24/Javser/releases/tag/v0.1.1)**.
 
 ## License
 
