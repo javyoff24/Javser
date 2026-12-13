@@ -149,7 +149,7 @@ impl BlockParser<'_> {
             }
             Some(TypeName(tokens[close_index + 2].lexeme.clone()))
         } else {
-            if close_index + 2 != tokens.len() - 1 || tokens[close_index + 1].kind != TokenKind::LeftBrace {
+            if close_index + 1 != tokens.len() - 1 || tokens[close_index + 1].kind != TokenKind::LeftBrace {
                 return Err(vec![error("Expected '{' or '-> return_type {' after parameters".into(), line_number, tokens[close_index].span.end.column, line.len() + 1)]);
             }
             None
@@ -358,6 +358,15 @@ mod tests {
         assert_eq!(body.len(), 2);
         let StatementKind::Function { parameters, .. } = &program.statements[1].kind else { panic!("expected main") };
         assert!(parameters.is_empty());
+    }
+
+    #[test]
+    fn parses_function_without_return_type() {
+        let program = parse_blocks("fn main() {\n    let answer: int = 42\n}\n").unwrap();
+        let StatementKind::Function { name, return_type, body, .. } = &program.statements[0].kind else { panic!("expected function"); };
+        assert_eq!(name, "main");
+        assert!(return_type.is_none());
+        assert_eq!(body.len(), 1);
     }
 
     #[test]
