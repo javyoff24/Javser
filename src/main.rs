@@ -267,7 +267,8 @@ fn print_help() {
     println!("Javser 0.1.0 — experimental backend language");
     println!();
     println!("Usage:");
-    println!("  javser check <file.jvs>");\n    println!("  javser check-types <file.jvs>");
+    println!("  javser check <file.jvs>");
+    println!("  javser check-types <file.jvs>");
     println!("  javser run <file.jvs>");
     println!("  javser run-ast <file.jvs>");
     println!("  javser run-vars <file.jvs>");
