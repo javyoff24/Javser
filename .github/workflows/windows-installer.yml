@@ -1,70 +1,70 @@
 name: Windows Installer
-
 on:
   push:
     branches: [main]
     tags: ["v*"]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: write
-
 jobs:
   build-installer:
-    name: Build JavserSetup.exe
+    name: Build and test Javser Windows distribution
     runs-on: windows-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install stable Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Build Javser for Windows x64
-        run: cargo build --release
-
-      - name: Smoke-test the Windows CLI
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test and build
+        shell: pwsh
+        run: |
+          cargo test --all-targets
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo build --release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Smoke-test CLI
         shell: pwsh
         run: |
           target/release/javser.exe --version
           target/release/javser.exe run examples/hello.jv
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Prepare installer files
+      - name: Prepare distribution
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force installer/dist | Out-Null
           Copy-Item target/release/javser.exe installer/dist/javser.exe
-          if (!(Test-Path installer/dist/javser.exe)) {
-            throw "The Javser executable was not produced."
-          }
-
+          Copy-Item target/release/javser.exe installer/dist/javser-windows-x64.exe
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
-
-      - name: Compile JavserSetup.exe
+      - name: Compile installer
         shell: pwsh
         run: |
           $version = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
+          if ($env:GITHUB_REF_TYPE -eq "tag" -and $env:GITHUB_REF_NAME -ne "v$version") { throw "Tag must match Cargo.toml version: v$version" }
           $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          if (!(Test-Path $compiler)) { throw "Inno Setup compiler not found: $compiler" }
           & $compiler "/DAppVersion=$version" installer/javser.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if (!(Test-Path installer/output/JavserSetup.exe)) {
-            throw "JavserSetup.exe was not created."
-          }
-
-      - name: Upload installer artifact
+          if (!(Test-Path installer/output/JavserSetup.exe)) { throw "Installer was not created" }
+      - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: JavserSetup-Windows-x64
-          path: installer/output/JavserSetup.exe
+          name: Javser-Windows-x64
+          path: |
+            installer/output/JavserSetup.exe
+            installer/dist/javser-windows-x64.exe
           if-no-files-found: error
-
-      - name: Publish installer to GitHub Release
-        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
+      - name: Generate SHA-256 checksum
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash installer/dist/javser-windows-x64.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  javser-windows-x64.exe" | Out-File -Encoding ascii installer/dist/javser-windows-x64.exe.sha256
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v0.1.0' }}
-          files: installer/output/JavserSetup.exe
+          files: |
+            installer/output/JavserSetup.exe
+            installer/dist/javser-windows-x64.exe
+            installer/dist/javser-windows-x64.exe.sha256
           generate_release_notes: true
