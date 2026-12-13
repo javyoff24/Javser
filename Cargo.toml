@@ -2,7 +2,8 @@
 name = "javser"
 version = "0.1.0"
 edition = "2021"
-description = "The Javser programming language"\nrust-version = "1.75"
+description = "The Javser programming language"
+rust-version = "1.75"
 license = "MIT"
 
 [dependencies]
