@@ -88,7 +88,7 @@ impl BlockParser<'_> {
             .collect();
         if significant.is_empty() { return Ok(None); }
         let first = significant[0];
-        if !matches!(first.kind, TokenKind::If | TokenKind::While | TokenKind::Loop | TokenKind::For | TokenKind::Else | TokenKind::Fn | TokenKind::Try) {
+        if !matches!(first.kind, TokenKind::If | TokenKind::While | TokenKind::Loop | TokenKind::For | TokenKind::Else | TokenKind::Fn | TokenKind::Async | TokenKind::Try) {
             return Ok(None);
         }
         if significant.last().map(|t| t.kind) != Some(TokenKind::LeftBrace) {
@@ -100,7 +100,7 @@ impl BlockParser<'_> {
         // Consume the header before recursively parsing its body.
         self.current += 1;
         let kind = match first.kind {
-            TokenKind::Fn => self.parse_function(line, line_number, &significant)?,
+            TokenKind::Fn | TokenKind::Async => self.parse_function(line, line_number, &significant)?,
             TokenKind::Try => self.parse_try(line, line_number, &significant)?,
             TokenKind::If => self.parse_if(line, line_number, &significant)?,
             TokenKind::While => {
@@ -226,11 +226,23 @@ impl BlockParser<'_> {
         line_number: usize,
         tokens: &[&Token],
     ) -> Result<StatementKind, Vec<ParseError>> {
-        if tokens.len() < 5 || tokens[1].kind != TokenKind::Identifier || tokens[2].kind != TokenKind::LeftParen {
-            return Err(vec![error("Expected 'fn name(parameters) -> type {'".into(), line_number, tokens[0].span.start.column, line.len() + 1)]);
+        let is_async = tokens.first().is_some_and(|token| token.kind == TokenKind::Async);
+        let offset = if is_async { 2 } else { 1 };
+        if (is_async && tokens.get(1).map(|token| token.kind) != Some(TokenKind::Fn))
+            || tokens.len() < offset + 3
+            || tokens[offset].kind != TokenKind::Identifier
+            || tokens[offset + 1].kind != TokenKind::LeftParen
+        {
+            return Err(vec![error(
+                "Expected 'fn name(parameters) -> type {' or 'async fn name(parameters) -> type {'".into(),
+                line_number, tokens[0].span.start.column, line.len() + 1
+            )]);
         }
         let close_index = tokens.iter().position(|token| token.kind == TokenKind::RightParen)
             .ok_or_else(|| vec![error("Expected ')' after function parameters".into(), line_number, 1, line.len() + 1)])?;
+        if close_index <= offset + 1 {
+            return Err(vec![error("Malformed function parameter list".into(), line_number, 1, line.len() + 1)]);
+        }
         let return_type = if tokens.get(close_index + 1).map(|token| token.kind) == Some(TokenKind::Arrow) {
             if close_index + 3 != tokens.len() - 1 || tokens[close_index + 2].kind != TokenKind::Identifier {
                 return Err(vec![error("Expected a return type followed by '{'".into(), line_number, tokens[close_index + 1].span.end.column, line.len() + 1)]);
@@ -242,14 +254,23 @@ impl BlockParser<'_> {
             }
             None
         };
-        let parameters = parse_parameters(line, line_number, &tokens[3..close_index])?;
+        let parameters = parse_parameters(line, line_number, &tokens[offset + 2..close_index])?;
         let body = self.parse_body(true);
-        Ok(StatementKind::Function {
-            name: tokens[1].lexeme.clone(),
-            parameters,
-            return_type,
-            body,
-        })
+        if is_async {
+            Ok(StatementKind::AsyncFunction {
+                name: tokens[offset].lexeme.clone(),
+                parameters,
+                return_type,
+                body,
+            })
+        } else {
+            Ok(StatementKind::Function {
+                name: tokens[offset].lexeme.clone(),
+                parameters,
+                return_type,
+                body,
+            })
+        }
     }
 
     fn parse_if(
@@ -446,6 +467,12 @@ mod tests {
         assert_eq!(body.len(), 2);
         let StatementKind::Function { parameters, .. } = &program.statements[1].kind else { panic!("expected main") };
         assert!(parameters.is_empty());
+    }
+
+    #[test]
+    fn parses_async_function_declaration() {
+        let program = parse_blocks("async fn load(value: int) -> int {\\n    return value\\n}").unwrap();
+        assert!(matches!(&program.statements[0].kind, StatementKind::AsyncFunction { name, parameters, .. } if name == "load" && parameters.len() == 1));
     }
 
     #[test]
