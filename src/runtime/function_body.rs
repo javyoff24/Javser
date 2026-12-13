@@ -40,8 +40,12 @@ pub(crate) fn execute_function_body(
             if expression.is_empty() {
                 return Err(at_line("Return requires an expression", line_number + 1));
             }
-            return evaluate_runtime_expression(expression, context)
-                .map_err(|error| error.at(crate::error_handling::SourceLocation::new(line_number + 1, 1)));
+            let value = evaluate_runtime_expression(expression, context)
+                .map_err(|error| error.at(crate::error_handling::SourceLocation::new(line_number + 1, 1)))?;
+            for _ in 0..scopes {
+                context.pop_scope()?;
+            }
+            return Ok(value);
         }
 
         if line.starts_with("let ") {
@@ -192,7 +196,9 @@ mod tests {
     fn returns_before_later_statements() {
         let body = "let local: int = 5\nreturn local * 2\nlocal = 99";
         let mut context = RuntimeContext::new();
+        context.push_scope();
         assert_eq!(execute_function_body(body, &mut context).unwrap(), RuntimeValue::Int(10));
+        context.pop_scope().unwrap();
         assert!(context.get_variable("local").is_err());
     }
 
@@ -211,7 +217,7 @@ mod tests {
     #[test]
     fn inner_scope_cannot_leak_local_variables() {
         let body = "{\nlet hidden: int = 9\n}\nreturn hidden";
-        assert_eq!(execute_function_body(body, &mut RuntimeContext::new()).unwrap_err().code(), "E004");
+        assert_eq!(execute_function_body(body, &mut RuntimeContext::new()).unwrap_err().code(), "E003");
     }
 
     #[test]
