@@ -194,7 +194,7 @@ fn call_stdlib(name: &str, args: Vec<JavserValue>) -> JavserResult<JavserValue> 
         "path.extension"|"path.file_name"|"path.parent" => { arity(1,1)?; let value=text(0)?; let result=match name{"path.extension"=>crate::stdlib::path::extension(value), "path.file_name"=>crate::stdlib::path::file_name(value), _=>crate::stdlib::path::parent(value)}; Ok(result.map(String).unwrap_or(Null)) }
         "crypto.sha256" => { arity(1,1)?; Ok(String(crate::stdlib::crypto::sha256(text(0)?))) }
         "crypto.sha512" => { arity(1,1)?; Ok(String(crate::stdlib::crypto::sha512(text(0)?))) }
-        "http.get"|"http.post_json"|"http.request" => crate::builtins::http::call(name, args),
+        "http.get"|"http.post_json"|"http.request"|"http.status"|"http.body"|"http.json"|"http.header" => crate::builtins::http::call(name, args),
         _ => Err(JavserError::with_kind(crate::error_handling::ErrorKind::Name, format!("Unknown standard library function '{name}'"))),
     }
 }
