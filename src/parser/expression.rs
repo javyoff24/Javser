@@ -258,6 +258,20 @@ mod tests {
     }
 
     #[test]
+    fn parses_symbolic_logical_and_bitwise_precedence() {
+        let logical = parse_expression("true && false || true").unwrap();
+        assert!(matches!(logical.kind, E::Binary { operator: B::Or, left, .. }
+            if matches!(left.kind, E::Binary { operator: B::And, .. })));
+
+        let bitwise = parse_expression("1 | 2 ^ 3 & 4").unwrap();
+        assert!(matches!(bitwise.kind, E::Binary { operator: B::BitOr, right, .. }
+            if matches!(right.kind, E::Binary { operator: B::BitXor, .. })));
+        assert!(matches!(parse_expression("8 << 1 + 2").unwrap().kind,
+            E::Binary { operator: B::ShiftLeft, right, .. }
+            if matches!(right.kind, E::Binary { operator: B::Add, .. })));
+    }
+
+    #[test]
     fn preserves_source_spans() {
         let ast = parse_expression("10 + 2").unwrap();
         assert_eq!(ast.span.start.column, 1);
