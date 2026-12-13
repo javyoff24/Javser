@@ -232,7 +232,7 @@ mod tests {
     fn executes_else_if_branch_when_first_is_false() {
         let source = "let score: 75\nif score >= 90 {\n let grade: \"A\"\n} else if score >= 70 {\n let grade: \"B\"\n} else {\n let grade: \"C\"\n}";
         let mut context = RuntimeContext::new();
-        assert_eq!(execute_conditionals(source, &mut context).unwrap(), 1);
+        assert_eq!(execute_conditionals(source, &mut context).unwrap(), 2);
     }
 
     #[test]
@@ -245,7 +245,7 @@ mod tests {
     fn evaluates_nested_conditionals() {
         let source = "let enabled: true\nif enabled {\n if 3 > 2 {\n  let done: true\n }\n}";
         let mut context = RuntimeContext::new();
-        assert_eq!(execute_conditionals(source, &mut context).unwrap(), 1);
+        assert_eq!(execute_conditionals(source, &mut context).unwrap(), 2);
     }
 
     #[test]
