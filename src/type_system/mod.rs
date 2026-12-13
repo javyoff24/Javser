@@ -3,7 +3,7 @@ use std::collections::HashMap;
 
 use crate::ast::{
     AssignmentOperator, BinaryOperator, Expression, ExpressionKind, Literal, Program,
-    Statement, StatementKind, TypeName, UnaryOperator, SourceSpan,
+    Statement, StatementKind, UnaryOperator, SourceSpan,
 };
 use crate::parser::parse_blocks;
 
@@ -172,7 +172,7 @@ impl TypeChecker {
         if checker.report.diagnostics.is_empty() { Ok(checker.report) } else { Err(checker.report.diagnostics) }
     }
     pub fn check_source(source: &str) -> Result<TypeCheckReport, Vec<String>> {
-        let program = parse_blocks(source).map_err(|errors| errors.into_iter().map(|e| format!("{} at {}:{}", e.message, e.span.start.line, e.span.start.column)).collect())?;
+        let program = parse_blocks(source).map_err(|errors| errors.into_iter().map(|e| format!("{} at {}:{}", e.message, e.span.start.line, e.span.start.column)).collect::<Vec<String>>())?;
         Self::check(&program).map_err(|errors| errors.into_iter().map(|e| e.to_string()).collect())
     }
     fn diagnostic(&mut self, code: &'static str, message: impl Into<String>, span: SourceSpan) {
