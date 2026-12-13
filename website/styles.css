@@ -147,3 +147,22 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .home-playground-output code{font:12px/1.8 'DM Mono',monospace;color:#b7f7e9}
 @media(max-width:850px){.home-playground-layout{grid-template-columns:1fr;gap:28px}.home-playground-copy{max-width:680px}}
 @media(max-width:560px){.home-playground-copy h2{font-size:32px}.home-playground-docs{display:block;margin:15px 0 0}.home-playground-window pre{padding:16px;font-size:11px}}
+
+
+/* Downloads page */
+.downloads-main{padding:76px 0 100px;min-height:calc(100vh - 180px)}
+.downloads-intro{max-width:720px;margin:0 auto 38px;text-align:center}
+.downloads-intro h1{font-size:clamp(46px,8vw,76px);letter-spacing:-4px;margin:18px 0}
+.downloads-intro p{color:var(--muted);font-size:16px}
+.download-card{max-width:760px;margin:0 auto;padding:30px;border:1px solid #2dd4bf55;border-radius:22px;background:radial-gradient(ellipse at top right,#2dd4bf18,transparent 55%),linear-gradient(145deg,#142238,#0e1929);box-shadow:0 24px 70px #0004}
+.download-card-top{display:flex;align-items:center;gap:18px;margin-bottom:22px}
+.download-platform-icon{width:58px;height:58px;display:grid;place-items:center;border-radius:16px;background:#2dd4bf18;color:var(--teal);font-size:28px;font-weight:800}
+.download-card h2{font-size:25px;letter-spacing:-1px;margin:0}
+.download-card .muted{color:var(--muted);font-size:13px;margin:4px 0 0}
+.download-meta{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0 24px}
+.download-meta span{border:1px solid var(--line);border-radius:9px;padding:7px 10px;color:#c0cada;font:11px 'DM Mono',monospace}
+.download-button{width:100%;min-height:54px;font-size:14px}
+.download-note{max-width:760px;margin:18px auto 0;color:var(--muted);font-size:12px;text-align:center}
+.download-links{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-top:26px;font-size:13px;color:var(--teal)}
+.download-links a{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:640px){.downloads-main{padding:52px 0 70px}.downloads-intro h1{letter-spacing:-2px}.download-card{padding:22px 18px}.download-card h2{font-size:21px}.download-platform-icon{width:50px;height:50px}}
