@@ -308,6 +308,17 @@ mod tests {
     }
 
     #[test]
+    fn evaluates_bitwise_and_shift_operators() {
+        let context = RuntimeContext::new();
+        assert_eq!(evaluate_expression(&binary(int(6), BinaryOperator::BitAnd, int(3)), &context).unwrap(), JavserValue::Int(2));
+        assert_eq!(evaluate_expression(&binary(int(4), BinaryOperator::BitOr, int(1)), &context).unwrap(), JavserValue::Int(5));
+        assert_eq!(evaluate_expression(&binary(int(7), BinaryOperator::BitXor, int(3)), &context).unwrap(), JavserValue::Int(4));
+        assert_eq!(evaluate_expression(&binary(int(3), BinaryOperator::ShiftLeft, int(2)), &context).unwrap(), JavserValue::Int(12));
+        assert_eq!(evaluate_expression(&binary(int(12), BinaryOperator::ShiftRight, int(2)), &context).unwrap(), JavserValue::Int(3));
+        assert!(evaluate_expression(&binary(int(1), BinaryOperator::BitAnd, bool_lit(true)), &context).is_err());
+    }
+
+    #[test]
     fn reports_division_by_zero_and_integer_overflow() {
         let context = RuntimeContext::new();
         assert!(evaluate_expression(&binary(int(4), BinaryOperator::Divide, int(0)), &context).unwrap_err().message().contains("zero"));
