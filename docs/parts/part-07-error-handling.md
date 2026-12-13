@@ -160,3 +160,41 @@ cargo run -- validate-custom-errors examples/part7_errors.jvs
 ```
 
 The source declaration validator is static only. Custom error values can currently be constructed through the Rust API, but .jvs source-level construction, matching, and runtime propagation are not implemented yet.
+
+## Part 7.7: diagnostic error codes
+
+Built-in error categories keep their stable codes: E000 through E007. Custom errors may receive a unique application code in the E100–E998 range. E999 remains the fallback for custom errors without a registered code.
+
+Javser source declaration:
+
+```javser
+error DatabaseError code "E101"
+error AuthenticationError code "E102"
+error PaymentError code "E103"
+```
+
+Rust API:
+
+```rust
+use javser::part7::{ErrorCodeRegistry, ErrorKind, JavserError};
+
+let mut codes = ErrorCodeRegistry::new();
+codes.register("DatabaseError", "E101")?;
+
+let error = JavserError::with_kind(
+    ErrorKind::Custom("DatabaseError".into()),
+    "connection refused",
+);
+let error = codes.apply(error)?;
+assert_eq!(error.code(), "E101");
+```
+
+Codes must be unique. Built-in codes, E999, malformed codes, and duplicate assignments are rejected. Use code() to retrieve the effective code from a diagnostic.
+
+Validate source declarations:
+
+```sh
+cargo run -- validate-error-codes examples/part7_errors.jvs
+```
+
+The registry and source validator are Rust-side facilities. The .jvs declarations are statically checked; source-level runtime registration and error propagation are not implemented yet.
