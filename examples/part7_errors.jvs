@@ -1,17 +1,16 @@
-// Part 7.6 — custom error declarations
-// The declarations are statically validated. Runtime construction is currently
-// available through the Rust API; source-level custom error execution is future work.
-
+// Part 7.7 — custom error diagnostic codes
 error DatabaseError
 error AuthenticationError
 error PaymentError
 
-fn load_user() {
-    try {
-        connect_database()
-    } catch error {
-        log(error)
-    } finally {
-        close_connection()
-    }
+error DatabaseError code "E101"
+error AuthenticationError code "E102"
+error PaymentError code "E103"
+
+try {
+    connect_database()
+} catch error {
+    log(error)
+} finally {
+    close_connection()
 }
