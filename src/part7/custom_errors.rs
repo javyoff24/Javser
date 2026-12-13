@@ -65,7 +65,7 @@ pub fn validate_custom_error_declarations(source: &str) -> Result<Vec<CustomErro
             continue;
         }
 
-        let name = rest.trim();
+        let name = rest.trim().split_once(" code ").map(|(name, _)| name.trim()).unwrap_or(rest.trim());
         if name.is_empty()
             || !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
             || !name.chars().next().is_some_and(|c| c.is_ascii_uppercase())
@@ -156,6 +156,13 @@ mod tests {
     fn rejects_duplicate_and_invalid_declarations() {
         assert!(validate_custom_error_declarations("error DatabaseError\nerror DatabaseError").unwrap_err().contains("Duplicate"));
         assert!(validate_custom_error_declarations("error databaseError").unwrap_err().contains("Invalid"));
+    }
+
+    #[test]
+    fn accepts_declarations_with_diagnostic_codes() {
+        let source = "error DatabaseError code \\\"E101\\\"";
+        let declarations = validate_custom_error_declarations(source).unwrap();
+        assert_eq!(declarations[0].name, "DatabaseError");
     }
 
     #[test]
