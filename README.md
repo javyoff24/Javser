@@ -393,3 +393,8 @@ server 127.0.0.1:3000 {
 Set secrets in the environment before using `check-server` or `serve`; never commit secrets into source files. The Rust API is available through `javser::backend::middleware::MiddlewareChain`. Run `cargo test --lib backend::middleware` and `cargo run -- check-server examples/part15_middleware.jvs`. See [Part 15 — Middleware and Authentication](docs/parts/part-15-middleware-authentication.md).
 
 Current boundaries: the server is still synchronous HTTP without native TLS. User/password accounts, JWT lifecycle, OAuth, roles/permissions, rate limiting, and sessions are not implemented.
+
+
+## Part 16 — Built-in Functions
+
+Part 16 adds 33 built-in functions to the direct AST interpreter: console I/O (`output`, `input`, `print_error`, `clear`, `sleep`, `exit`), conversions and inspection (`typeof`, `to_string`, `to_int`, `to_float`, `to_bool`), string utilities, math helpers, file operations, environment access, and Unix time. All calls use `name(...)` syntax. See [Part 16 documentation](docs/parts/part-16-built-in-functions.md) and run `cargo run -- run-ast examples/part16_builtins.jvs`.
