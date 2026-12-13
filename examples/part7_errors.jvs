@@ -1,15 +1,4 @@
-// Part 7 — error handling examples
-error DatabaseError code "E101"
-error AuthenticationError code "E102"
-error PaymentError code "E103"
-
-try {
-    connect_database()
-} catch error {
-    log(error)
-} finally {
-    close_connection()
-}
+// Part 7.9 — function-level error handling examples
 
 fn load_user(id: int) -> string {
     if id < 0 {
