@@ -454,3 +454,8 @@ Javser source programs can now call `http.get(url)`, `http.post_json(url, json_t
 ## Part 24 — Source-level Database
 
 Javser programs can use SQLite with `import database`, `database.open`, `database.memory`, parameterized `database.execute` / `database.query`, `database.batch`, `database.transaction`, `database.schema_version`, and `database.close`. See [`examples/part24_database.jvs`](examples/part24_database.jvs) and [`docs/parts/part-24-source-database.md`](docs/parts/part-24-source-database.md).
+
+
+## Part 25 — WebSocket
+
+A dependency-free RFC 6455 WebSocket server API is available under `javser::backend::websocket`. It supports HTTP Upgrade, masked client frames, text/binary messages, fragmentation, ping/pong, close frames, and message-size limits. See [`examples/part25_websocket.rs`](examples/part25_websocket.rs) and [`docs/parts/part-25-websocket.md`](docs/parts/part-25-websocket.md). This milestone exposes a Rust host API; source-level `.jvs` event callbacks are not implemented yet.
