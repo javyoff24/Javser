@@ -79,3 +79,17 @@ Implemented `src/lexer/` with a public `lex(source)` function returning tokens o
 This stage tokenizes source only; grammar parsing follows in Part 9.4 and 9.5.
 
 Run: `cargo test --lib lexer`.
+
+
+## Part 9.4 — Expression parser
+
+Implemented `src/parser/` with the public `parse_expression(source)` entry point. A precedence-climbing parser creates the existing AST expression nodes from lexer tokens.
+
+- Supports integer, float, string, boolean, and null literals, plus identifiers.
+- Supports unary negation and `not`.
+- Supports arithmetic, comparison, equality, `and`, and `or` operators.
+- Respects operator precedence and left associativity; parentheses override precedence.
+- Preserves expression source spans and reports malformed or trailing input with source locations.
+- Function-call postfix parsing is intentionally left for Part 9.7.
+
+Run: `cargo test --lib parser`.
