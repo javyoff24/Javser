@@ -101,4 +101,18 @@ The advanced module exports:
 
 Search and length operations accept arrays and lists. min/max accept all-numeric or all-string collections; mixed types and unsupported values return errors. Numeric comparisons support mixed integers and floats. These are Rust library APIs, not executable .jvs built-ins yet.
 
+## Part 6.8: Collection algorithms
+
+The algorithms module exports:
+
+- sum(collection) — sum of integer or mixed numeric elements. Integer overflow and non-finite floating-point results return errors; an empty collection sums to integer zero.
+- average(collection) — arithmetic mean as f64; empty collections return None.
+- any(collection, predicate) — true if at least one element matches.
+- all(collection, predicate) — true if every element matches; empty collections return true.
+- take(collection, n) — first n elements in a new collection.
+- skip(collection, n) — collection after skipping the first n elements.
+- fold(collection, initial, callback) — left-to-right accumulation into a single value.
+
+All operations accept arrays and lists. take and skip preserve the input collection kind and do not mutate the source. Predicates and fold callbacks are Rust closures; these APIs are not executable .jvs built-ins yet.
+
 Run the complete suite with cargo test.
