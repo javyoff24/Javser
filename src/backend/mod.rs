@@ -3,7 +3,7 @@
 //! Supported source form:
 //! server 127.0.0.1:3000 {
 //!     get "/" => "Hello"
-    get "/health" => json "{\"ok\":true}"
+//!     get "/health" => json "{\"ok\":true}"
 //!     post "/echo" => echo
 //! }
 
