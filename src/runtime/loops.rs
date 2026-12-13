@@ -262,7 +262,7 @@ fn parse_for_header(
         .map_err(|error| error.at(SourceLocation::new(line, 1)))?;
     let step = evaluate_integer(step_expr, context)
         .map_err(|error| error.at(SourceLocation::new(line, 1)))?;
-    if step == 0 { return Err(at_line("For-loop step cannot be zero", line)); }
+    if step == 0 { return Err(JavserError::runtime("For-loop step cannot be zero").at(SourceLocation::new(line, 1))); }
     Ok((name.to_string(), start, end, step))
 }
 
