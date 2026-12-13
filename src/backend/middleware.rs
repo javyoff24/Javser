@@ -41,7 +41,7 @@ impl MiddlewareChain {
                     let actual = request.headers.iter()
                         .find(|(name, _)| name.eq_ignore_ascii_case("authorization"))
                         .and_then(|(_, value)| value.strip_prefix("Bearer "));
-                    if !actual.is_some_and(|value| constant_time_eq(value.as_bytes(), expected.as_bytes())) {
+                    if !actual.is_some_and(|value| javser::security::constant_time_eq(value.as_bytes(), expected.as_bytes())) {
                         return Some(unauthorized("Invalid or missing bearer token"));
                     }
                 }
