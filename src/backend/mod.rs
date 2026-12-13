@@ -10,6 +10,8 @@
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::time::Duration;
+use std::sync::Arc;
+use crate::logging::{Logger, LoggerConfig, Metrics};
 
 pub mod middleware;
 pub mod websocket;
@@ -242,27 +244,39 @@ pub fn serve_file(path: impl AsRef<std::path::Path>) -> Result<(), String> {
 
 /// Bind the configured address and serve one HTTP request per connection.
 pub fn serve(config: ServerConfig) -> Result<(), String> {
+    let logger = Logger::new(LoggerConfig::default()).map_err(|e| format!("Could not initialize logger: {e}"))?;
+    serve_with_observability(config, logger, Arc::new(Metrics::new()))
+}
+
+/// Serve HTTP requests while recording access logs and status metrics.
+pub fn serve_with_observability(config: ServerConfig, logger: Logger, metrics: Arc<Metrics>) -> Result<(), String> {
     let listener = TcpListener::bind(&config.address)
         .map_err(|error| format!("Could not bind {}: {}", config.address, error))?;
     let address = listener.local_addr().map_err(|error| error.to_string())?;
-    println!("Javser server listening on http://{}", address);
+    let _ = logger.info(format!("HTTP server listening on http://{address}"));
     for incoming in listener.incoming() {
         match incoming {
             Ok(mut stream) => {
-                if let Err(error) = handle_connection(&mut stream, &config) {
-                    eprintln!("Javser HTTP request error: {}", error);
+                if let Err(error) = handle_connection(&mut stream, &config, &logger, &metrics) {
+                    metrics.record_error();
+                    let _ = logger.warn(format!("HTTP request failed: {error}"));
                 }
             }
-            Err(error) => eprintln!("Javser connection error: {}", error),
+            Err(error) => {
+                metrics.record_error();
+                let _ = logger.error(format!("HTTP connection failed: {error}"));
+            }
         }
     }
     Ok(())
 }
 
-fn handle_connection(stream: &mut TcpStream, config: &ServerConfig) -> Result<(), String> {
+fn handle_connection(stream: &mut TcpStream, config: &ServerConfig, logger: &Logger, metrics: &Metrics) -> Result<(), String> {
     stream.set_read_timeout(Some(Duration::from_secs(5))).map_err(|e| e.to_string())?;
     let request = read_request(stream)?;
     let response = config.handle(&request);
+    metrics.record_request(response.status);
+    let _ = logger.info(format!("{} {} -> {}", request.method, request.path, response.status));
     stream.write_all(&response.to_bytes()).map_err(|e| e.to_string())
 }
 
