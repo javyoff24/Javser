@@ -76,5 +76,7 @@ jobs:
         run: cargo test --lib ast::format
       - name: Run Part 10.1 interpreter foundation tests
         run: cargo test --lib interpreter
+      - name: Run Part 10.2 AST expression evaluator tests
+        run: cargo test --lib interpreter::expressions
       - name: Build release binary
         run: cargo build --release
