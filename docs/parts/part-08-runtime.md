@@ -131,3 +131,44 @@ Run:
 cargo run -- run-if examples/part8_conditionals.jvs
 cargo test --lib runtime
 ```
+
+
+## Part 8.5 — Loop execution
+
+Part 8.5 adds `execute_loops(source, context)` and the CLI command `javser run-loops <file.jvs>`.
+
+Supported loop forms:
+
+```javser
+for i from 1 to 5 {
+    total += i
+}
+
+for i from 5 to 1 step -1 {
+    // descending inclusive range
+}
+
+while count < 3 {
+    count += 1
+}
+
+loop {
+    count += 1
+    if count >= 5 {
+        break
+    }
+}
+```
+
+The runtime supports inclusive ascending and descending `for` ranges, optional integer steps, `while`, unconditional `loop`, nested `if / else if / else` blocks, and `break` / `continue`. Loop variables live in a per-iteration scope and do not leak after the loop. Each loop is protected by the shared one-million-iteration limit.
+
+To make `while` useful, this milestone also supports assignments inside loop bodies: `=`, `+=`, `-=`, `*=`, `/=`, and `%=`. Assignment expressions use the existing Part 2 evaluator and update an already-declared variable. Loop conditions and bounds can read visible primitive variables. The current `for` bounds and step are single expression tokens (for example, literals or variable names), not multi-token arithmetic expressions.
+
+The loop executor currently supports literal `let` declarations, assignments, nested conditionals, nested loops, and loop-control statements. Function calls, output statements, collection expressions, and arbitrary standalone expressions are not yet executable. The command reports how many variable declarations were executed; assignments are not included in that count.
+
+Run:
+
+```sh
+cargo run -- run-loops examples/part8_loops.jvs
+cargo test --lib runtime
+```
