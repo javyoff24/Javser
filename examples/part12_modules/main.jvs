@@ -1,0 +1,6 @@
+// Application entry point.
+import "lib/math.jvs"
+
+fn main() -> int {
+    return add_twice(10, 11)
+}
