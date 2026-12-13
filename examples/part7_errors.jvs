@@ -1,14 +1,32 @@
-// Part 7.4 — throw statements
-// The validator checks the syntax; source-level execution is not available yet.
+// Part 7.5 — finally clauses
+// These commands are statically validated; .jvs exception execution is not available yet.
 
 fn validate_user(name: string) -> string {
-    if name == "" {
-        throw "User name cannot be empty"
+    try {
+        if name == "" {
+            throw "User name cannot be empty"
+        }
+        return name
+    } catch error {
+        log(error)
+    } finally {
+        close_resources()
     }
-    return name
 }
 
-// Re-throw an existing error value:
-fn forward_error(error: string) {
-    throw error
+// A nested try/catch/finally structure is supported by the validator.
+fn run_job() {
+    try {
+        try {
+            perform_task()
+        } catch inner_error {
+            log(inner_error)
+        } finally {
+            release_inner_resource()
+        }
+    } catch error {
+        log(error)
+    } finally {
+        release_resource()
+    }
 }
