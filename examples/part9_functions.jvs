@@ -1,0 +1,13 @@
+fn add(a: int, b: int = 2) -> int {
+    let total = a + b
+    return total
+}
+
+fn greet(name: string, title: string = "Guest") -> string {
+    return "Hello, " + title + " " + name
+}
+
+fn main() -> int {
+    let result = add(10)
+    return add(result, 5)
+}
