@@ -67,11 +67,11 @@ where
                 BinaryOperator::Or => match expect_bool(left_value, "left operand of 'or'")? {
                     true => Ok(JavserValue::Bool(true)),
                     false => Ok(JavserValue::Bool(expect_bool(
-                        evaluate_inner(right, context)?, "right operand of 'or'"
+                        evaluate_inner(right, context, call_handler)?, "right operand of 'or'"
                     )?)),
                 },
                 _ => {
-                    let right_value = evaluate_inner(right, context)?;
+                    let right_value = evaluate_inner(right, context, call_handler)?;
                     evaluate_binary(left_value, *operator, right_value)
                 }
             }
