@@ -225,7 +225,11 @@ impl AstInterpreter {
                     Ok(last)
                 })();
                 let pop = self.context.pop_scope();
-                result.and(pop.map(|_| ())).map(|flow| flow)
+                match (result, pop) {
+                    (Err(error), _) => Err(error),
+                    (Ok(_), Err(error)) => Err(error),
+                    (Ok(flow), Ok(())) => Ok(flow),
+                }
             }
             StatementKind::While { condition, body } => {
                 loop {
