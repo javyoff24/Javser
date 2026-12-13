@@ -22,4 +22,5 @@ pub mod package_manager;
 pub mod testing;
 pub mod debugger;
 
-pub mod http_client;\npub mod security;
+pub mod http_client;
+pub mod security;
