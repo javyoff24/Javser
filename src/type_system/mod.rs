@@ -226,7 +226,7 @@ impl TypeChecker {
         }
     }
     fn check_function(&mut self, statement: &Statement) {
-        let StatementKind::Function { parameters, return_type, body, .. } | StatementKind::AsyncFunction { parameters, return_type, body, .. } = &statement.kind else { return };
+        let (StatementKind::Function { parameters, return_type, body, .. } | StatementKind::AsyncFunction { parameters, return_type, body, .. }) = &statement.kind else { return };
         let previous_return = self.return_type.clone();
         self.return_type = return_type.as_ref().and_then(|name| Type::parse(&name.0).ok());
         self.scopes.push(HashMap::new());
