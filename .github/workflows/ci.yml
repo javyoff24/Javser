@@ -182,3 +182,7 @@ jobs:
         run: cargo test --lib backend
       - name: Build release binary
         run: cargo build --release
+      - name: Smoke-test installed-style CLI commands
+        run: |
+          cargo run --quiet -- --version
+          cargo run --quiet -- run examples/hello.jv
