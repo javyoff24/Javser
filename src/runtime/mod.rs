@@ -4,5 +4,10 @@
 //! and diagnostics. Statement evaluation is added in later runtime milestones.
 
 mod context;
+mod value;
 
 pub use context::{RuntimeContext, RuntimeResult, RuntimeValue};
+pub use value::{
+    expect_bool, expect_float, expect_int, expect_number, expect_string, runtime_type,
+    to_display_string,
+};
