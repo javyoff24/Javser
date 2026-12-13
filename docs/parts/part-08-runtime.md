@@ -101,3 +101,33 @@ let empty: null
 It stores each value in `RuntimeContext`, applies explicit type checks, rejects duplicate names, ignores blank lines and `//` comments, and preserves escaped string characters. A declaration batch is transactional: if a later line fails, earlier declarations from that same batch are rolled back. Errors retain line locations and use the shared diagnostic codes.
 
 The current executor handles only top-level declarations initialized with literals. Variable references, expressions, reassignment, and declarations inside control-flow/function blocks are not executed yet.
+
+
+## Part 8.4 — If / else execution
+
+Part 8.4 adds executable conditional branches through `execute_conditionals(source, context)` and the `javser run-if <file.jvs>` command.
+
+Supported source syntax:
+
+```javser
+let age: int = 20
+
+if age >= 18 {
+    let access: true
+} else if age >= 13 {
+    let access: false
+} else {
+    let access: false
+}
+```
+
+The runtime evaluates conditions using the Part 2 expression evaluator and values already visible in `RuntimeContext`. It executes only the first matching branch, supports nested conditionals, and creates a lexical scope for each selected branch. Branch-local declarations do not leak outside that branch. Conditions must produce booleans; unsupported structured values in expressions and non-boolean conditions produce typed diagnostics.
+
+The current statement executor supports literal `let` declarations inside conditional bodies. It does not yet execute assignments, print/output statements, loops, function calls, or arbitrary expressions as statements. The CLI reports the number of declarations executed in selected branches; it is not yet a general-purpose `run` command.
+
+Run:
+
+```sh
+cargo run -- run-if examples/part8_conditionals.jvs
+cargo test --lib runtime
+```
