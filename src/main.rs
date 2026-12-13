@@ -325,7 +325,8 @@ fn main() {
         Some("install") if args.len() == 4 => Some(javser::package_manager::install_local(&cwd, &args[2], &args[3]).map(|_| println!("Installed local package: {}", args[2]))),
         Some("install") if args.len() == 3 => Some(javser::package_manager::install_registry(&cwd, &args[2]).map(|_| println!("Installed package: {}", args[2]))),
         Some("remove") if args.len() == 3 => Some(javser::package_manager::remove(&cwd, &args[2]).map(|_| println!("Removed package: {}", args[2]))),
-        Some("update") if args.len() <= 4 => Some(updater::update(args.iter().any(|a| a == "--yes"), args.iter().any(|a| a == "--quiet"))),\n        Some("packages") if args.len() == 3 && args[2] == "update" => Some(javser::package_manager::update(&cwd).map(|n| terminal::success(format!("Updated {n} package(s)")))),
+        Some("update") if args.len() <= 4 => Some(updater::update(args.iter().any(|a| a == "--yes"), args.iter().any(|a| a == "--quiet"))),
+        Some("packages") if args.len() == 3 && args[2] == "update" => Some(javser::package_manager::update(&cwd).map(|n| terminal::success(format!("Updated {n} package(s)")))),
         Some("packages") if args.len() == 2 => Some(javser::package_manager::list(&cwd).map(|lock| {
             if lock.packages.is_empty() { println!("No installed packages"); }
             for (name, package) in lock.packages { println!("{name} {} ({})", package.version, package.source); }
@@ -352,7 +353,9 @@ fn main() {
         return;
     }
     if args.len() == 2 && (args[1] == "--version" || args[1] == "-V") {
-        terminal::banner();\n        terminal::key_value("Version", env!("CARGO_PKG_VERSION"));\n        terminal::success("Javser CLI is ready.");
+        terminal::banner();
+        terminal::key_value("Version", env!("CARGO_PKG_VERSION"));
+        terminal::success("Javser CLI is ready.");
         return;
     }
     if args.len() == 2 && (args[1] == "--help" || args[1] == "-h") {
