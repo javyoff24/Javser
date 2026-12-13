@@ -22,5 +22,7 @@ jobs:
         run: cargo test --lib part6::integration_tests
       - name: Validate Part 5 example through CLI
         run: cargo run --quiet -- validate-all-functions examples/part5_functions.jvs
+      - name: Validate Part 7 try/catch example through CLI
+        run: cargo run --quiet -- validate-try-catch examples/part7_errors.jvs
       - name: Build release binary
         run: cargo build --release
