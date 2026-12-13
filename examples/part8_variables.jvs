@@ -1,0 +1,8 @@
+// Part 8.3 — executable top-level variable declarations
+let title: "Javser"
+let count: int = 7
+let ratio: float = 1.5
+let enabled: bool = true
+let empty: null
+let slogan: string = "build = execute"
+let note: "comments // stay inside strings"
