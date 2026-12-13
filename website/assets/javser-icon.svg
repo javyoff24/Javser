@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Javser icon">
+  <title>Javser</title>
+  <rect width="512" height="512" rx="112" fill="#101828"/>
+  <g transform="translate(256 256) scale(1.25) translate(-283 -273)">
+    <path d="M356 322C410 318 424 240 396 190C370 144 310 130 270 168" fill="none" stroke="#FFB020" stroke-width="26" stroke-linecap="round"/>
+    <path d="M256 176L284 176L262 216Z" fill="#2DD4BF" stroke="#2DD4BF" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M200 352L182 392L160 404M232 360L226 400L208 414M264 362L272 402L290 414M298 358L318 394L340 404" fill="none" stroke="#FFB020" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="332" cy="330" rx="30" ry="25" fill="#FFB020" stroke="#101828" stroke-width="6"/>
+    <ellipse cx="280" cy="334" rx="34" ry="28" fill="#FFB020" stroke="#101828" stroke-width="6"/>
+    <ellipse cx="210" cy="330" rx="50" ry="34" fill="#FFB020" stroke="#101828" stroke-width="6"/>
+    <circle cx="190" cy="322" r="6" fill="#101828"/>
+  </g>
+</svg>
