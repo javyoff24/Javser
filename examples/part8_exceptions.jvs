@@ -1,0 +1,12 @@
+// Part 8.9 — runtime exception handling API example
+// The runtime API can throw messages, match errors, and always run cleanup.
+// Source-level try/catch execution is not yet part of the .jvs runner.
+
+error DatabaseError code "E101"
+
+fn load_record(id: int) -> string {
+    if id < 0 {
+        throw "invalid record id"
+    }
+    return "record loaded"
+}
