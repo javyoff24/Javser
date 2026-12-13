@@ -42,7 +42,7 @@ fn main() {
     "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"
   })[char]);
 
-  const tokenPattern = /(\/\/.*$|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:fn|async|let|mut|return|if|else|for|from|to|step|while|loop|break|continue|try|catch|finally|throw|import|export|as|and|or|not|await)\b|\b(?:true|false|null)\b|\b(?:string|str|int|integer|float|number|bool|boolean|any|array|list|map|object|Task)\b|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*(?=\s*\()|[+\-*\/%=<>!|&]+)/g;
+  const tokenPattern = /(\/\/.*$|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:fn|async|let|mut|return|if|else|for|from|to|step|while|loop|break|continue|try|catch|finally|throw|import|export|as|and|or|not|await)\b|\b(?:true|false|null)\b|\b(?:string|str|int|integer|float|number|bool|boolean|any|array|list|map|object|Task)\b|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*(?=\s*\()|[+\-*\/%=<>!|&]+)/gm;
   function renderHighlighted(source) {
     let result = "";
     let last = 0;
