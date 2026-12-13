@@ -250,3 +250,17 @@ Run focused tests with:
 cargo test --lib ast::validate
 cargo test --lib ast::format
 ```
+
+
+## Part 9.10 — AST-backed runtime entry point
+
+The `execute_parsed_program(source, filename, context)` API connects the parser, AST validator, formatter, and runtime. It parses source into a `Program`, rejects parser or AST validation errors with filename and source coordinates, formats the validated tree into canonical Javser source, and passes it to the established runtime engine.
+
+Try it with:
+
+```sh
+cargo run -- run-ast examples/part9_ast_runtime.jvs
+cargo test --lib runtime::ast_runtime
+```
+
+This is the first AST-backed execution pipeline. The final execution adapter still uses the existing runtime's supported statement subset; direct AST-node evaluation and broader source-level expression/function support remain future work.
