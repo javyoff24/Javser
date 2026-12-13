@@ -28,3 +28,4 @@ pub mod security;
 pub mod logging;
 
 pub mod config;
+\npub mod terminal;\npub mod updater;\n
