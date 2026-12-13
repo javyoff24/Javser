@@ -1,32 +1,17 @@
-// Part 7.5 — finally clauses
-// These commands are statically validated; .jvs exception execution is not available yet.
+// Part 7.6 — custom error declarations
+// The declarations are statically validated. Runtime construction is currently
+// available through the Rust API; source-level custom error execution is future work.
 
-fn validate_user(name: string) -> string {
+error DatabaseError
+error AuthenticationError
+error PaymentError
+
+fn load_user() {
     try {
-        if name == "" {
-            throw "User name cannot be empty"
-        }
-        return name
+        connect_database()
     } catch error {
         log(error)
     } finally {
-        close_resources()
-    }
-}
-
-// A nested try/catch/finally structure is supported by the validator.
-fn run_job() {
-    try {
-        try {
-            perform_task()
-        } catch inner_error {
-            log(inner_error)
-        } finally {
-            release_inner_resource()
-        }
-    } catch error {
-        log(error)
-    } finally {
-        release_resource()
+        close_connection()
     }
 }
