@@ -92,7 +92,8 @@ pub fn redact_secrets(input: &str) -> String {
         output.push(token);
     }
     output.join(" ")
-}/! Security primitives for backend applications. These helpers are defense-in-depth;
+}
+//! Security primitives for backend applications. These helpers are defense-in-depth;
 //! applications must still use parameterized SQL, TLS, and least-privilege permissions.
 use std::path::{Path, PathBuf};
 
