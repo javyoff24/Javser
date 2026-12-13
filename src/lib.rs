@@ -19,3 +19,4 @@ pub mod async_runtime;
 pub mod database;
 pub mod stdlib;
 pub mod package_manager;
+pub mod testing;
