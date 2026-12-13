@@ -112,7 +112,7 @@ pub fn call(name: &str, args: Vec<JavserValue>) -> JavserResult<JavserValue> {
             if let Some(prompt) = args.first() { print!("{}", to_display_string(prompt)?); io::stdout().flush().map_err(io_error)?; }
             let mut line = std::string::String::new();
             io::stdin().read_line(&mut line).map_err(io_error)?;
-            if line.ends_with('\\n') { line.pop(); if line.ends_with('\r') { line.pop(); } }
+            if line.ends_with('\n') { line.pop(); if line.ends_with('\r') { line.pop(); } }
             Ok(String(line))
         }
         "clear" => { arity(name,&args,0,0)?; print!("\x1b[2J\x1b[H"); io::stdout().flush().map_err(io_error)?; Ok(null()) }
