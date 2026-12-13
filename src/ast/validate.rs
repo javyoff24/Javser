@@ -97,7 +97,7 @@ fn validate_statements(
             }
             StatementKind::Break | StatementKind::Continue => {
                 if loop_depth == 0 {
-                    let keyword = if matches!(statement.kind, StatementKind::Break) { "Break" } else { "Continue" };
+                    let keyword = if matches!(&statement.kind, StatementKind::Break) { "Break" } else { "Continue" };
                     push(errors, "A009", format!("{keyword} statement is only valid inside a loop"), statement.span);
                 }
             }
