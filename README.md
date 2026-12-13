@@ -107,9 +107,9 @@ Part 6 is complete as a Rust-side data-structures library milestone. This does n
 
 ## Part 7 — Error Handling
 
-Part 7.1 introduces `JavserError`, source locations, diagnostic notes, and `JavserResult<T>`. Part 7.2 adds categorized errors through `ErrorKind`, including stable diagnostic codes for syntax, type, runtime, name, import, I/O, and validation failures, plus custom categories.
+Part 7.1 introduces `JavserError`, source locations, diagnostic notes, and `JavserResult<T>`. Part 7.2 adds categorized errors through `ErrorKind`, including stable diagnostic codes for syntax, type, runtime, name, import, I/O, and validation failures, plus custom categories. Part 7.3 adds static validation for nested `try` / `catch` blocks, required catch variables, and balanced block structure. Run `cargo run -- validate-try-catch examples/part7_errors.jvs` to validate the example.
 
-The current API is Rust-side only. The proposed syntax in `examples/part7_errors.jvs` is documentation and is not parsed or executed by the .jvs parser yet.
+The error-handling APIs and try/catch structural validator are Rust-side tooling. The validator checks source structure but does not execute `.jvs` code, raise exceptions, or bind catch variables at runtime.
 
 ## Current scope
 
