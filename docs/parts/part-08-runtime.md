@@ -253,3 +253,45 @@ Run:
 cargo test --lib runtime::exceptions
 cargo test --lib runtime
 ```
+
+
+## Part 8.10 — Unified source runner
+
+Part 8.10 introduces `execute_program(source, context)` and the CLI command:
+
+```sh
+cargo run -- run examples/part8_runtime.jvs
+```
+
+The runner extracts function declarations, invokes `fn main()` when present (otherwise it executes top-level statements), and composes the existing runtime layers for variable declarations, assignments, conditionals, loops, expressions, and standalone function-call statements. Function call results are included in the execution report and printed by the CLI.
+
+Example:
+
+```javser
+fn add(a: int, b: int) -> int {
+    return a + b
+}
+
+fn main() {
+    let total: int = 0
+    for i from 1 to 5 {
+        total += i
+    }
+    if total == 15 {
+        let status: string = "done"
+    }
+    add(total, 27)
+}
+```
+
+Current boundaries are explicit: function calls must be standalone statements at the entry point's top level, and function bodies still use the Part 8.8 statement subset. Function calls nested inside control-flow blocks, assignment from a function result, recursive or nested calls inside expressions, source-level `try/catch/throw/finally`, and collection expressions are not yet executed by this runner. The Part 8.9 exception APIs remain available from Rust.
+
+Run:
+
+```sh
+cargo test --lib runtime::program
+cargo run -- run examples/part8_runtime.jvs
+cargo test --all-targets
+```
+
+Part 8.10 completes the first unified runtime runner, not a fully-featured production interpreter. Parser and runtime coverage will continue to expand beyond Part 8.
