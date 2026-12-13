@@ -130,3 +130,20 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .doc-content .code-window .hljs-type,.doc-content .code-window .hljs-class .hljs-title{color:#ffcb6b}
 .doc-content .code-window .hljs-operator,.doc-content .code-window .hljs-punctuation{color:#89ddff}
 @media(max-width:640px){.code-window{margin:17px 0 21px;border-radius:10px}.code-window-bar{min-height:39px;padding:0 10px;gap:9px}.code-dot{width:9px;height:9px}.code-filename{font-size:10px}.code-language{font-size:9px}.code-copy{padding:5px 7px}.doc-content .code-window pre{padding:14px}.doc-content .code-window pre code{font-size:11px;line-height:1.75}}
+
+/* Homepage Playground feature */
+.home-playground-layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:48px}
+.home-playground-copy{max-width:500px}
+.home-playground-copy h2{font-size:clamp(32px,4vw,46px);line-height:1.1;letter-spacing:-2px;margin:12px 0 15px}
+.home-playground-copy>p{font-size:15px}
+.playground-points{list-style:none;padding:0;margin:22px 0 26px;display:grid;gap:10px;color:#c0cada;font-size:13px}
+.playground-points li:before{content:'✓';color:var(--teal);margin-right:10px;font-weight:800}
+.home-playground-docs{display:inline-block;margin-left:17px;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:4px}
+.home-playground-window{min-width:0;overflow:hidden;border:1px solid #34445c;border-radius:15px;background:#080d16;box-shadow:0 22px 65px #0005}
+.home-playground-window pre{margin:0;padding:22px;overflow:auto;color:#d8e2ef;font:13px/1.85 'DM Mono',monospace}
+.home-playground-output{display:grid;gap:9px;padding:14px 20px 18px;border-top:1px solid #ffffff12;background:#0c1522}
+.home-playground-output span{font:10px 'DM Mono',monospace;letter-spacing:1px;color:#91a1b5}
+.home-playground-output i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--teal);margin-right:7px}
+.home-playground-output code{font:12px/1.8 'DM Mono',monospace;color:#b7f7e9}
+@media(max-width:850px){.home-playground-layout{grid-template-columns:1fr;gap:28px}.home-playground-copy{max-width:680px}}
+@media(max-width:560px){.home-playground-copy h2{font-size:32px}.home-playground-docs{display:block;margin:15px 0 0}.home-playground-window pre{padding:16px;font-size:11px}}
