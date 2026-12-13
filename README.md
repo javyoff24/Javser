@@ -191,3 +191,10 @@ Run focused tests with: `cargo test --lib tokens`
 The `javser::lexer::lex` API scans source text into `Token` values, preserving newlines, source spans, and a final EOF token. It recognizes reserved words, identifiers, integer/float/string literals, operators, delimiters, and `//` line comments. String escapes (`\\n`, `\\r`, `\\t`, `\\"`, `\\\\`) are decoded. Lexical errors report source locations.
 
 Run focused tests with: `cargo test --lib lexer`
+
+
+### Part 9.4 — Expression parser
+
+The `javser::parser::parse_expression` API converts one expression into the AST using precedence climbing. It supports literals, identifiers, unary minus and `not`, parentheses, arithmetic, comparisons, equality, `and`, and `or`. Multiplication/division/remainder bind more tightly than addition/subtraction; comparisons bind more tightly than equality; logical `and` binds more tightly than `or`. Parser errors include source spans.
+
+Run focused tests with: `cargo test --lib parser`.
