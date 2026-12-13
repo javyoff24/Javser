@@ -198,3 +198,10 @@ Run focused tests with: `cargo test --lib lexer`
 The `javser::parser::parse_expression` API converts one expression into the AST using precedence climbing. It supports literals, identifiers, unary minus and `not`, parentheses, arithmetic, comparisons, equality, `and`, and `or`. Multiplication/division/remainder bind more tightly than addition/subtraction; comparisons bind more tightly than equality; logical `and` binds more tightly than `or`. Parser errors include source spans.
 
 Run focused tests with: `cargo test --lib parser`.
+
+
+### Part 9.5 — Statement parser
+
+The `javser::parser::parse_statements` API parses simple line-oriented statements into a `Program`. It supports inferred and explicitly typed `let` declarations, simple and compound assignments, `return` with or without a value, `break`, `continue`, and expression statements. Each statement retains its source span. Block and control-flow syntax is handled in Part 9.6; function declarations and call expressions follow in Part 9.7.
+
+Run focused tests with: `cargo test --lib parser`.
