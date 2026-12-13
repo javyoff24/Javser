@@ -1,0 +1,17 @@
+// Part 6.7 — Collection search and advanced operations.
+// Proposed Javser syntax: the functions below are Rust library APIs today
+// and are not yet parsed as built-ins by the .jvs runtime.
+
+let scores = [4, 2, 4, 1, 2]
+
+let how_many_fours = count(scores, 4)       // 2
+let first_two = index_of(scores, 2)         // 1
+let last_two = last_index_of(scores, 2)     // 4
+let smallest = min(scores)                  // 1
+let largest = max(scores)                   // 4
+let distinct = unique(scores)               // [4, 2, 1]
+let total = length(scores)                  // 5
+
+let names = ["pear", "apple", "orange"]
+let first_name = min(names)                 // "apple"
+let last_name = max(names)                  // "pear"
