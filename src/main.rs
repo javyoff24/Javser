@@ -303,6 +303,7 @@ fn print_help() {
     println!("  javser update");
     println!("  javser packages");
     println!("  javser test [tests-directory | test-file.jvs]");
+    println!("  javser debug <file.jvs>");
     println!("  javser range <start..end | start..=end>");
 }
 
@@ -615,6 +616,21 @@ fn main() {
                 for error in errors { eprintln!("Javser type error: {}", error); }
                 process::exit(1);
             }
+        }
+        return;
+    }
+    if args.len() == 3 && args[1] == "debug" {
+        let mut interpreter = javser::interpreter::AstInterpreter::new();
+        interpreter.set_debugger(javser::debugger::Debugger::interactive());
+        match interpreter.execute_file(&args[2]) {
+            Ok(result) => {
+                println!("Javser debugger: program finished");
+                println!("Interpreter steps: {}", interpreter.executed_steps());
+                if let Some(value) = result {
+                    println!("=> {}", javser::runtime::to_display_string(&value).unwrap_or_else(|_| format!("{:?}", value)));
+                }
+            }
+            Err(error) => { eprintln!("Javser debugger [{}]: {}", error.code(), error); process::exit(1); }
         }
         return;
     }
