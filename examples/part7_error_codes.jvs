@@ -1,0 +1,4 @@
+// Part 7.7 — custom error diagnostic codes
+error DatabaseError code "E101"
+error AuthenticationError code "E102"
+error PaymentError code "E103"
