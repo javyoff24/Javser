@@ -124,8 +124,21 @@ if (list) {
   const input = document.querySelector("#doc-search");
   const content = document.querySelector("#doc-content");
   const title = document.querySelector("#doc-title");
+  const previousButton = document.querySelector("#doc-prev");
+  const nextButton = document.querySelector("#doc-next");
+  const editGuide = document.querySelector("#edit-guide");
+  const category = document.querySelector("#doc-category");
   let activePart = null;
   let requestNumber = 0;
+
+  previousButton?.addEventListener("click", () => {
+    const index = PARTS.findIndex(item => item[2] === activePart?.[2]);
+    if (index > 0) loadDoc(PARTS[index - 1], true);
+  });
+  nextButton?.addEventListener("click", () => {
+    const index = PARTS.findIndex(item => item[2] === activePart?.[2]);
+    if (index >= 0 && index < PARTS.length - 1) loadDoc(PARTS[index + 1], true);
+  });
 
   const renderList = (filter = "") => {
     const query = filter.trim().toLocaleLowerCase();
@@ -157,6 +170,11 @@ if (list) {
     const selected = part || PARTS.find(item => item[2] === decodeURIComponent(location.hash.slice(1))) || PARTS[0];
     if (!selected) return;
     activePart = selected;
+    const selectedIndex = PARTS.findIndex(item => item[2] === selected[2]);
+    if (previousButton) previousButton.disabled = selectedIndex <= 0;
+    if (nextButton) nextButton.disabled = selectedIndex < 0 || selectedIndex >= PARTS.length - 1;
+    if (editGuide) editGuide.href = "https://github.com/javyoff24/Javser/blob/main/docs/parts/" + selected[2];
+    if (category) category.textContent = selected[0].toUpperCase() + " / GUIDE";
     const currentRequest = ++requestNumber;
     title.textContent = selected[0] + " / " + selected[1];
     content.innerHTML = '<p class="loading" role="status">Loading documentation…</p>';
