@@ -221,6 +221,7 @@ impl WebSocketConnection {
 
     fn write_frame(&mut self, opcode: u8, payload: &[u8]) -> Result<(), String> {
         if self.closed && opcode != 0x8 { return Err("WebSocket connection is closed".to_owned()); }
+        if payload.len() > self.max_message_bytes { return Err("Outgoing WebSocket message exceeds configured size limit".to_owned()); }
         if opcode >= 0x8 && payload.len() > 125 {
             return Err("WebSocket control frames cannot exceed 125 bytes".to_owned());
         }
@@ -370,7 +371,7 @@ mod tests {
     #[test]
     fn sha1_and_base64_match_rfc_websocket_accept_example() {
         let digest = sha1(b"The quick brown fox jumps over the lazy dog");
-        assert_eq!(format!("{:02x?}", digest).replace(['[',']',',',' '], ""), "2fd4e1c67a2d28fced849ee1bb76e7391b93eb12");
+        assert_eq!(digest.iter().map(|byte| format!("{byte:02x}")).collect::<String>(), "2fd4e1c67a2d28fced849ee1bb76e7391b93eb12");
         let key = "dGhlIHNhbXBsZSBub25jZQ==";
         let accept = base64_encode(&sha1(format!("{key}{GUID}").as_bytes()));
         assert_eq!(accept, "s3pPLMBiTxaQ9kYGzzhZRbK+xOo=");
