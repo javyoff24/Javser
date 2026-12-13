@@ -270,6 +270,7 @@ fn print_help() {
     println!("  javser run-vars <file.jvs>");
     println!("  javser run-if <file.jvs>");
     println!("  javser run-loops <file.jvs>");
+    println!("  javser eval-runtime <expression>");
     println!("  javser eval <expression>");
     println!("  javser condition <boolean-expression>");
     println!("  javser validate-flow <file.jvs>");
@@ -500,6 +501,16 @@ fn main() {
         match conditions::validate_conditions(&source) {
             Ok(()) => println!("Javser: valid conditional structure"),
             Err(error) => { eprintln!("Javser error: {}", error); process::exit(1); }
+        }
+        return;
+    }
+    if args.len() == 3 && args[1] == "eval-runtime" {
+        let context = runtime::RuntimeContext::new();
+        match runtime::evaluate_runtime_expression(&args[2], &context)
+            .and_then(|value| runtime::to_display_string(&value))
+        {
+            Ok(value) => println!("{}", value),
+            Err(error) => { eprintln!("Javser error [{}]: {}", error.code(), error); process::exit(1); }
         }
         return;
     }
