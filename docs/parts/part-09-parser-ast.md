@@ -110,3 +110,18 @@ Implemented `parse_statements(source)`, which returns a `Program` containing sim
 This milestone intentionally does not parse braces, control-flow headers, function declarations, or call expressions. Those are handled by Parts 9.6 and 9.7.
 
 Run: `cargo test --lib parser`.
+
+
+## Part 9.6 — Block and control-flow parser
+
+Implemented the public `parse_blocks(source)` API in `src/parser/blocks.rs`. It parses nested brace-delimited bodies and builds the existing AST nodes for:
+
+- `if condition {` with chained `else if` and optional `else`.
+- `while condition {` and unconditional `loop {`.
+- Inclusive `for name from start to end {` ranges, with optional `step expression`.
+- Nested control-flow blocks and ordinary statements inside their bodies.
+- Missing and unexpected closing braces, malformed headers, and missing expressions are reported as location-aware parser errors.
+
+The closing brace must currently appear on its own line. Function declarations and call expressions remain Part 9.7 work. The block parser is exposed as `javser::parser::parse_blocks`.
+
+Run focused tests with: `cargo test --lib parser::blocks`.
