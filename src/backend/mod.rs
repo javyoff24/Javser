@@ -12,6 +12,7 @@ use std::net::{TcpListener, TcpStream};
 use std::time::Duration;
 
 pub mod middleware;
+pub mod websocket;
 use middleware::{Middleware, MiddlewareChain};
 
 const MAX_REQUEST_BYTES: usize = 1024 * 1024;
