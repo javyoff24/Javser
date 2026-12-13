@@ -168,5 +168,11 @@ jobs:
         run: cargo test --lib logging
       - name: Build and run Part 27 example
         run: cargo run --quiet --example part27_logging
+      - name: Run Part 28 configuration tests
+        run: cargo test --lib config
+      - name: Run Part 28 source built-in tests
+        run: cargo test --lib builtins::config
+      - name: Execute Part 28 configuration example
+        run: cargo run --quiet -- run-ast examples/part28_config.jvs
       - name: Build release binary
         run: cargo build --release
