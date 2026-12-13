@@ -563,7 +563,6 @@ impl AstInterpreter {
             "list" => matches!(value, JavserValue::List(_)),
             "object" => matches!(value, JavserValue::Object(_)),
             "map" => matches!(value, JavserValue::Map(_)),
-        task if task.starts_with("Task<") && task.ends_with(">") => matches!(value, JavserValue::Int(id) if *id > 0),
             task if task.starts_with("Task<") && task.ends_with(">") => matches!(value, JavserValue::Int(id) if *id > 0),
             _ => return Err(JavserError::type_error(format!("Unknown runtime type '{}'", expected))),
         };
