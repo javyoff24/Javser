@@ -54,5 +54,7 @@ jobs:
         run: cargo test --lib runtime::program
       - name: Execute Part 8.10 integrated runtime example
         run: cargo run --quiet -- run examples/part8_runtime.jvs
+      - name: Run Part 9.1 AST tests
+        run: cargo test --lib ast
       - name: Build release binary
         run: cargo build --release
