@@ -450,13 +450,17 @@ mod tests {
     #[test]
     fn break_and_continue_control_loop_flow() {
         let source = "let total: 0\nfor i from 1 to 8 {\n if i == 3 {\n  continue\n }\n total += i\n}";
-        let _ = source;
+        let mut context = RuntimeContext::new();
+        execute_loops(source, &mut context).unwrap();
+        assert_eq!(context.get_variable("total").unwrap(), &JavserValue::Int(33));
     }
 
     #[test]
     fn loop_stops_with_break() {
         let source = "let count: 0\nloop {\n count += 1\n if count >= 3 {\n  break\n }\n}";
-        let _ = source;
+        let mut context = RuntimeContext::new();
+        execute_loops(source, &mut context).unwrap();
+        assert_eq!(context.get_variable("count").unwrap(), &JavserValue::Int(3));
     }
 
     #[test]
