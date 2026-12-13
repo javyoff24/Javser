@@ -38,7 +38,7 @@ fn execute_block(
             let mut selected: Option<&[&str]> = None;
             for (branch_condition, body) in branches {
                 let matches = match branch_condition {
-                    Some(expression) => evaluate_branch(expression, context)
+                    Some(expression) => evaluate_branch(&expression, context)
                         .map_err(|error| error.at(SourceLocation::new(index + 1, 1)))?,
                     None => true,
                 };
