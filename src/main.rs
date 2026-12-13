@@ -267,7 +267,8 @@ fn print_help() {
     println!();
     println!("Usage:");
     println!("  javser check <file.jvs>");
-    println!("  javser run-vars <file.jvs>");\n    println!("  javser run-if <file.jvs>");
+    println!("  javser run-vars <file.jvs>");
+    println!("  javser run-if <file.jvs>");
     println!("  javser eval <expression>");
     println!("  javser condition <boolean-expression>");
     println!("  javser validate-flow <file.jvs>");
