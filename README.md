@@ -42,6 +42,7 @@ cargo run -- validate-loops examples/part4_loops.jvs
 cargo run -- validate-all-functions examples/part5_functions.jvs
 cargo run -- run-vars examples/part8_variables.jvs
 cargo run -- run-if examples/part8_conditionals.jvs
+cargo run -- run-loops examples/part8_loops.jvs
 ```
 
 ## Part 3 — Conditions
