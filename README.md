@@ -460,3 +460,9 @@ Javser programs can use SQLite with `import database`, `database.open`, `databas
 
 A dependency-free RFC 6455 WebSocket server API is available under `javser::backend::websocket`. It supports HTTP Upgrade, masked client frames, text/binary messages, fragmentation, ping/pong, close frames, and message-size limits. See [`examples/part25_websocket.rs`](examples/part25_websocket.rs) and [`docs/parts/part-25-websocket.md`](docs/parts/part-25-websocket.md). This milestone exposes a Rust host API; source-level `.jvs` event callbacks are not implemented yet.
 \n\n## Part 26 — Security Utilities\n\nPart 26 adds `javser::security`: OS-random URL-safe token generation, constant-time secret comparison (also used by HTTP authentication middleware), safe resolution of existing paths beneath a trusted root, SQL identifier validation, HTTP header-injection checks, and common credential redaction for logs. Run `cargo test --lib security` and `cargo run --example part26_security`. These are defense-in-depth helpers: use parameterized SQL values, HTTPS/TLS, proper filesystem permissions, and Argon2id or scrypt for password storage. See [Part 26 documentation](docs/parts/part-26-security.md).\n
+
+## Part 27 — Logging and Monitoring
+
+Part 27 adds a cloneable logger with DEBUG/INFO/WARN/ERROR levels, console and file output, newline-safe records, and single-backup file rotation. The `Metrics` API tracks total HTTP requests, 2xx/4xx/5xx responses, and errors using atomic counters. The backend server logs startup, request status, and connection failures; use `backend::serve_with_observability` to provide a file logger and retain a shared metrics instance.
+
+See [Part 27 documentation](docs/parts/part-27-logging-monitoring.md). Run `cargo test --lib logging` and `cargo run --example part27_logging`.
