@@ -172,11 +172,11 @@ impl AstInterpreter {
                         let combined = Expression::new(ExpressionKind::Binary {
                             left: Box::new(left),
                             operator: binary,
-                            right: Box::new(value.clone()),
+                            right: Box::new(Expression::new(
+                                ExpressionKind::Literal(to_literal(&right)?),
+                                value.span,
+                            )),
                         }, statement.span);
-                        // Re-evaluate the right expression in the current context
-                        // through the same AST evaluator, preserving operator rules.
-                        let _ = right;
                         self.evaluate(&combined)?
                     }
                 };
