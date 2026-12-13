@@ -89,6 +89,11 @@ impl<'a> Scanner<'a> {
             '0'..='9' => self.scan_number(start),
             c if is_identifier_start(c) => self.scan_identifier(start),
             '+' => self.scan_optional_equal(start, TokenKind::Plus, TokenKind::PlusEqual),
+            '?' if self.peek() == Some('?') => { self.advance(); self.push(TokenKind::QuestionQuestion, "??", start); }
+            '?' => self.push(TokenKind::Question, "?", start),
+            '&' => self.push(TokenKind::Amp, "&", start),
+            '|' => self.push(TokenKind::Pipe, "|", start),
+            '^' => self.push(TokenKind::Caret, "^", start),
             '-' if self.peek() == Some('>') => {
                 self.advance();
                 self.push(TokenKind::Arrow, "->", start);
@@ -106,10 +111,17 @@ impl<'a> Scanner<'a> {
                 self.advance();
                 self.push(TokenKind::BangEqual, "!=", start);
             }
+            '>' if self.peek() == Some('>') => { self.advance(); self.push(TokenKind::ShiftRight, ">>", start); }
             '>' => self.scan_optional_equal(start, TokenKind::Greater, TokenKind::GreaterEqual),
+            '<' if self.peek() == Some('<') => { self.advance(); self.push(TokenKind::ShiftLeft, "<<", start); }
             '<' => self.scan_optional_equal(start, TokenKind::Less, TokenKind::LessEqual),
             ':' => self.push(TokenKind::Colon, ":", start),
             ',' => self.push(TokenKind::Comma, ",", start),
+            '.' if self.peek() == Some('.') => {
+                self.advance();
+                if self.peek() == Some('=') { self.advance(); self.push(TokenKind::RangeInclusive, "..=", start); }
+                else { self.push(TokenKind::Range, "..", start); }
+            }
             '.' => self.push(TokenKind::Dot, ".", start),
             '(' => self.push(TokenKind::LeftParen, "(", start),
             ')' => self.push(TokenKind::RightParen, ")", start),
@@ -314,6 +326,18 @@ mod tests {
         assert_eq!(kinds, vec![
             K::Identifier, K::PlusEqual, K::Integer, K::EqualEqual, K::Integer,
             K::Arrow, K::Identifier, K::BangEqual, K::Integer, K::Eof
+        ]);
+    }
+
+    #[test]
+    fn scans_extended_language_keywords_and_longest_match_operators() {
+        let tokens = lex("const mut in is match struct enum trait impl import export pub defer ?? ?. .. ..= << >> & | ^ ?").unwrap();
+        let kinds: Vec<K> = tokens.iter().map(|token| token.kind).collect();
+        assert_eq!(kinds, vec![
+            K::Const, K::Mut, K::In, K::Is, K::Match, K::Struct, K::Enum, K::Trait,
+            K::Impl, K::Import, K::Export, K::Pub, K::Defer, K::QuestionQuestion,
+            K::OptionalDot, K::Range, K::RangeInclusive, K::ShiftLeft, K::ShiftRight,
+            K::Amp, K::Pipe, K::Caret, K::Question, K::Eof
         ]);
     }
 
