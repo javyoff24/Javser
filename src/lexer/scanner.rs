@@ -90,8 +90,11 @@ impl<'a> Scanner<'a> {
             c if is_identifier_start(c) => self.scan_identifier(start),
             '+' => self.scan_optional_equal(start, TokenKind::Plus, TokenKind::PlusEqual),
             '?' if self.peek() == Some('?') => { self.advance(); self.push(TokenKind::QuestionQuestion, "??", start); }
+            '?' if self.peek() == Some('.') => { self.advance(); self.push(TokenKind::OptionalDot, "?.", start); }
             '?' => self.push(TokenKind::Question, "?", start),
+            '&' if self.peek() == Some('&') => { self.advance(); self.push(TokenKind::And, "&&", start); }
             '&' => self.push(TokenKind::Amp, "&", start),
+            '|' if self.peek() == Some('|') => { self.advance(); self.push(TokenKind::Or, "||", start); }
             '|' => self.push(TokenKind::Pipe, "|", start),
             '^' => self.push(TokenKind::Caret, "^", start),
             '-' if self.peek() == Some('>') => {
@@ -319,8 +322,8 @@ mod tests {
 
     #[test]
     fn scans_operators_using_longest_match() {
-        let tokens = lex("x+=2==3 -> y!=4 && z").unwrap_err();
-        assert!(tokens.iter().any(|error| error.message.contains("Unexpected character '&'")));
+        let tokens = lex("x+=2==3 -> y!=4 && z").unwrap();
+        assert!(tokens.iter().any(|token| token.kind == K::And));
         let tokens = lex("x+=2==3 -> y!=4").unwrap();
         let kinds: Vec<K> = tokens.iter().map(|token| token.kind).collect();
         assert_eq!(kinds, vec![
@@ -331,13 +334,13 @@ mod tests {
 
     #[test]
     fn scans_extended_language_keywords_and_longest_match_operators() {
-        let tokens = lex("const mut in is match struct enum trait impl import export pub defer ?? ?. .. ..= << >> & | ^ ?").unwrap();
+        let tokens = lex("const mut in is match struct enum trait impl import export pub defer ?? ?. .. ..= << >> & | ^ ? && ||").unwrap();
         let kinds: Vec<K> = tokens.iter().map(|token| token.kind).collect();
         assert_eq!(kinds, vec![
             K::Const, K::Mut, K::In, K::Is, K::Match, K::Struct, K::Enum, K::Trait,
             K::Impl, K::Import, K::Export, K::Pub, K::Defer, K::QuestionQuestion,
             K::OptionalDot, K::Range, K::RangeInclusive, K::ShiftLeft, K::ShiftRight,
-            K::Amp, K::Pipe, K::Caret, K::Question, K::Eof
+            K::Amp, K::Pipe, K::Caret, K::Question, K::And, K::Or, K::Eof
         ]);
     }
 
