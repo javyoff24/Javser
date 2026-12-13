@@ -108,11 +108,25 @@ fn parse_let(
     let mut equal_index = None;
     let mut declared_type = None;
     if tokens[2].kind == TokenKind::Colon {
-        if tokens.len() < 6 || tokens[3].kind != TokenKind::Identifier || tokens[4].kind != TokenKind::Equal {
+        let annotation_end = tokens.iter().enumerate()
+            .skip(3)
+            .find(|(_, token)| token.kind == TokenKind::Equal)
+            .map(|(index, _)| index);
+        let Some(index) = annotation_end else {
             return Err(vec![error_at("Expected a type name followed by '='".into(), line_number, tokens[2].span)]);
+        };
+        if index == 3 {
+            return Err(vec![error_at("Expected a type name after ':'".into(), line_number, tokens[2].span)]);
         }
-        declared_type = Some(TypeName(tokens[3].lexeme.clone()));
-        equal_index = Some(4);
+        let chars: Vec<char> = line.chars().collect();
+        let start = tokens[3].span.start.column.saturating_sub(1).min(chars.len());
+        let end = tokens[index].span.start.column.saturating_sub(1).min(chars.len());
+        let type_name: String = chars[start..end].iter().collect::<String>().trim().to_owned();
+        if type_name.is_empty() {
+            return Err(vec![error_at("Expected a type name after ':'".into(), line_number, tokens[2].span)]);
+        }
+        declared_type = Some(TypeName(type_name));
+        equal_index = Some(index);
     } else if tokens[2].kind == TokenKind::Equal {
         equal_index = Some(2);
     }
@@ -180,6 +194,14 @@ mod tests {
         assert_eq!(program.statements.len(), 2);
         assert!(matches!(&program.statements[0].kind, StatementKind::Let { name, declared_type: None, initializer } if name == "count" && initializer.kind == ExpressionKind::Literal(Literal::Int(3))));
         assert!(matches!(&program.statements[1].kind, StatementKind::Let { name, declared_type: Some(TypeName(ty)), .. } if name == "name" && ty == "string"));
+    }
+
+    #[test]
+    fn parses_generic_task_type_annotations() {
+        let program = parse_statements("let pending: Task<int> = task").unwrap();
+        assert!(matches!(&program.statements[0].kind, StatementKind::Let {
+            declared_type: Some(TypeName(name)), ..
+        } if name == "Task<int>"));
     }
 
     #[test]
