@@ -184,3 +184,10 @@ Run the focused tests with: cargo test --lib ast
 The `javser::tokens` module defines token categories, exact reserved-word lookup, readable token names, original lexemes, and source spans. It covers identifiers, integer/float/string literals, language keywords, arithmetic and assignment operators, comparisons, punctuation, delimiters, newlines, and end-of-file. This is a token data model only; source scanning is implemented in Part 9.3.
 
 Run focused tests with: `cargo test --lib tokens`
+
+
+### Part 9.3 — Lexer
+
+The `javser::lexer::lex` API scans source text into `Token` values, preserving newlines, source spans, and a final EOF token. It recognizes reserved words, identifiers, integer/float/string literals, operators, delimiters, and `//` line comments. String escapes (`\\n`, `\\r`, `\\t`, `\\"`, `\\\\`) are decoded. Lexical errors report source locations.
+
+Run focused tests with: `cargo test --lib lexer`
