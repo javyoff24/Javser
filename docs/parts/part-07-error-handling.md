@@ -198,3 +198,34 @@ cargo run -- validate-error-codes examples/part7_errors.jvs
 ```
 
 The registry and source validator are Rust-side facilities. The .jvs declarations are statically checked; source-level runtime registration and error propagation are not implemented yet.
+
+## Part 7.8: better error messages
+
+Javser can render a structured diagnostic with a category, stable error code, source location, source excerpt, caret marker, notes, and actionable help:
+
+```rust
+use javser::part7::{render_diagnostic, JavserError, SourceLocation};
+
+let error = JavserError::type_error("expected int, found string")
+    .at(SourceLocation::in_file("main.jvs", 4, 12))
+    .with_note("the value was declared as string")
+    .with_help("convert the value with to_int()");
+
+println!("{}", render_diagnostic(&error, Some(source)));
+```
+
+Example output:
+
+```text
+error[E002] TypeError: expected int, found string
+ --> main.jvs:4:12
+  |
+4 | let total: int = "12"
+  |            ^
+ note: the value was declared as string
+ help: convert the value with to_int()
+```
+
+Use `with_note` for context and `with_help` for a suggested next action. The renderer remains useful when source text or a location is unavailable. Existing `Display` output is preserved for backwards compatibility; call `render_diagnostic` when a richer compiler-style message is desired.
+
+The renderer formats the location and source excerpt supplied by compiler modules. It does not yet infer the correct source span or automatically generate fixes; parser/runtime integration will supply those details later.
