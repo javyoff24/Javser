@@ -1,0 +1,20 @@
+import string
+import math
+import crypto
+import json
+import datetime
+import path
+
+fn main() -> string {
+    let title: string = string.capitalize("javser")
+    let upper: string = string.upper(title)
+    let root: float = math.sqrt(81)
+    let encoded: string = json.stringify(42)
+    let digest: string = crypto.sha256("abc")
+    output(upper)
+    output(root)
+    output(encoded)
+    output(digest)
+    output(path.extension("src/main.rs"))
+    return datetime.now()
+}
