@@ -274,6 +274,7 @@ fn print_help() {
     println!("  javser check-types <file.jvs>");
     println!("  javser run <file.jvs>");
     println!("  javser run-ast <file.jvs>");
+    println!("  javser run-legacy <file.jvs>");
     println!("  javser serve <server.jvs>");
     println!("  javser check-server <server.jvs>");
     println!("  javser db-query <database.sqlite> <sql>");
@@ -641,7 +642,7 @@ fn main() {
         }
         return;
     }
-    if args.len() == 3 && args[1] == "run-ast" {
+    if args.len() == 3 && (args[1] == "run" || args[1] == "run-ast") {
         let mut interpreter = javser::interpreter::AstInterpreter::new();
         match interpreter.execute_file(&args[2]) {
             Ok(result) => {
@@ -660,7 +661,7 @@ fn main() {
         }
         return;
     }
-    if args.len() == 3 && args[1] == "run" {
+    if args.len() == 3 && args[1] == "run-legacy" {
         let source = match fs::read_to_string(&args[2]) {
             Ok(source) => source,
             Err(error) => { eprintln!("Could not read '{}': {}", args[2], error); process::exit(1); }
