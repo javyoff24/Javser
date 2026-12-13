@@ -53,7 +53,7 @@ jobs:
       - name: Run Part 8.10 program runner tests
         run: cargo test --lib runtime::program
       - name: Execute Part 8.10 integrated runtime example
-        run: cargo run --quiet -- run examples/part8_runtime.jvs
+        run: cargo run --quiet -- run-legacy examples/part8_runtime.jvs
       - name: Run Part 9.1 AST tests
         run: cargo test --lib ast
       - name: Run Part 9.2 token model tests
