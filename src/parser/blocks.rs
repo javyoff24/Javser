@@ -143,18 +143,23 @@ impl BlockParser<'_> {
         }
         let close_index = tokens.iter().position(|token| token.kind == TokenKind::RightParen)
             .ok_or_else(|| vec![error("Expected ')' after function parameters".into(), line_number, 1, line.len() + 1)])?;
-        if close_index + 1 >= tokens.len() || tokens[close_index + 1].kind != TokenKind::Arrow {
-            return Err(vec![error("Expected '->' and a return type after parameters".into(), line_number, tokens[close_index].span.end.column, line.len() + 1)]);
-        }
-        if close_index + 3 != tokens.len() - 1 || tokens[close_index + 2].kind != TokenKind::Identifier {
-            return Err(vec![error("Expected a return type followed by '{'".into(), line_number, tokens[close_index + 1].span.end.column, line.len() + 1)]);
-        }
+        let return_type = if tokens.get(close_index + 1).map(|token| token.kind) == Some(TokenKind::Arrow) {
+            if close_index + 3 != tokens.len() - 1 || tokens[close_index + 2].kind != TokenKind::Identifier {
+                return Err(vec![error("Expected a return type followed by '{'".into(), line_number, tokens[close_index + 1].span.end.column, line.len() + 1)]);
+            }
+            Some(TypeName(tokens[close_index + 2].lexeme.clone()))
+        } else {
+            if close_index + 2 != tokens.len() - 1 || tokens[close_index + 1].kind != TokenKind::LeftBrace {
+                return Err(vec![error("Expected '{' or '-> return_type {' after parameters".into(), line_number, tokens[close_index].span.end.column, line.len() + 1)]);
+            }
+            None
+        };
         let parameters = parse_parameters(line, line_number, &tokens[3..close_index])?;
         let body = self.parse_body(true);
         Ok(StatementKind::Function {
             name: tokens[1].lexeme.clone(),
             parameters,
-            return_type: Some(TypeName(tokens[close_index + 2].lexeme.clone())),
+            return_type,
             body,
         })
     }
