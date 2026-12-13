@@ -58,5 +58,7 @@ jobs:
         run: cargo test --lib ast
       - name: Run Part 9.2 token model tests
         run: cargo test --lib tokens
+      - name: Run Part 9.3 lexer tests
+        run: cargo test --lib lexer
       - name: Build release binary
         run: cargo build --release
