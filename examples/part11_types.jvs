@@ -1,0 +1,18 @@
+// Part 11 — static type system example.
+let service_name: string = "Javser"
+let port: int = 8080
+let enabled: bool = true
+let ratio: float = 1
+
+fn calculate(base: int, factor: float = 1.5) -> float {
+    return base * factor
+}
+
+fn main() -> int {
+    let result: float = calculate(port)
+    if enabled and result > 1000 {
+        return port
+    } else {
+        return 0
+    }
+}
