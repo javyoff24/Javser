@@ -274,6 +274,8 @@ fn print_help() {
     println!("  javser run-ast <file.jvs>");
     println!("  javser serve <server.jvs>");
     println!("  javser check-server <server.jvs>");
+    println!("  javser db-query <database.sqlite> <sql>");
+    println!("  javser db-exec <database.sqlite> <sql>");
     println!("  javser run-vars <file.jvs>");
     println!("  javser run-if <file.jvs>");
     println!("  javser run-loops <file.jvs>");
@@ -321,7 +323,7 @@ fn main() {
         }
         return;
     }
-    if args.len() == 3 && args[1] == "range" {
+    if args.len() == 4 && (args[1] == "db-query" || args[1] == "db-exec") {\n        let database = match javser::database::Database::open(&args[2]) {\n            Ok(database) => database,\n            Err(error) => { eprintln!("Javser database error: {}", error); process::exit(1); }\n        };\n        if args[1] == "db-query" {\n            match database.query(&args[3], &[]) {\n                Ok(rows) => println!("{}", serde_json::to_string_pretty(&rows).unwrap_or_else(|_| "[]".to_owned())),\n                Err(error) => { eprintln!("Javser database error: {}", error); process::exit(1); }\n            }\n        } else {\n            match database.execute(&args[3], &[]) {\n                Ok(count) => println!("Javser: {} row(s) affected", count),\n                Err(error) => { eprintln!("Javser database error: {}", error); process::exit(1); }\n            }\n        }\n        return;\n    }\n    if args.len() == 3 && args[1] == "range" {
         let spec = &args[2];
         let (start_text, end_text, inclusive) = if let Some((a, b)) = spec.split_once("..=") {
             (a, b, true)
