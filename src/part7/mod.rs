@@ -12,3 +12,5 @@ pub use finally_block::{validate_finally, FinallyBlock};
 pub use custom_errors::{validate_custom_error_declarations, CustomError, CustomErrorDeclaration};
 pub mod error_codes;
 pub use error_codes::{validate_error_code_declarations, ErrorCodeDeclaration, ErrorCodeRegistry};
+pub mod diagnostics;
+pub use diagnostics::render_diagnostic;
