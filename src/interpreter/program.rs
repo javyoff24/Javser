@@ -1,5 +1,7 @@
 //! Complete direct AST interpreter execution engine.
 use std::collections::HashMap;
+use std::sync::{atomic::{AtomicU64, Ordering}, mpsc::{self, Receiver}, Mutex, OnceLock};
+use std::thread;
 
 use crate::ast::{
     validate_program, AssignmentOperator, BinaryOperator, CatchClause, Expression,
@@ -13,6 +15,20 @@ use crate::runtime::{to_display_string, RuntimeContext, RuntimeValue};
 use super::expressions::evaluate_expression_with;
 
 const MAX_CALL_DEPTH: usize = 256;
+static NEXT_ASYNC_TASK_ID: AtomicU64 = AtomicU64::new(1);
+static ASYNC_TASKS: OnceLock<Mutex<HashMap<u64, Receiver<JavserResult<RuntimeValue>>>>> = OnceLock::new();
+
+fn async_tasks() -> &'static Mutex<HashMap<u64, Receiver<JavserResult<RuntimeValue>>>> {
+    ASYNC_TASKS.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn await_task(task_id: u64) -> JavserResult<RuntimeValue> {
+    let receiver = async_tasks().lock()
+        .map_err(|_| JavserError::runtime("Async task registry is unavailable"))?
+        .remove(&task_id)
+        .ok_or_else(|| JavserError::runtime(format!("Unknown or already awaited async task {task_id}")))?;
+    receiver.recv().map_err(|_| JavserError::runtime("Async task terminated without returning a result"))?
+}
 
 #[derive(Debug, Clone, PartialEq)]
 struct FunctionDefinition {
@@ -20,6 +36,7 @@ struct FunctionDefinition {
     parameters: Vec<Parameter>,
     return_type: Option<TypeName>,
     body: Vec<Statement>,
+    is_async: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -94,26 +111,40 @@ impl AstInterpreter {
 
         self.functions.clear();
         for statement in &program.statements {
-            if let StatementKind::Function { name, parameters, return_type, body } = &statement.kind {
+            let definition = match &statement.kind {
+                StatementKind::Function { name, parameters, return_type, body } => Some((name, parameters, return_type, body, false)),
+                StatementKind::AsyncFunction { name, parameters, return_type, body } => Some((name, parameters, return_type, body, true)),
+                _ => None,
+            };
+            if let Some((name, parameters, return_type, body, is_async)) = definition {
                 self.functions.entry(name.clone()).or_default().push(FunctionDefinition {
                     name: name.clone(),
                     parameters: parameters.clone(),
                     return_type: return_type.clone(),
                     body: body.clone(),
+                    is_async,
                 });
             }
         }
 
         let statements: Vec<Statement> = program.statements.iter()
-            .filter(|statement| !matches!(statement.kind, StatementKind::Function { .. }))
+            .filter(|statement| !matches!(statement.kind, StatementKind::Function { .. } | StatementKind::AsyncFunction { .. }))
             .cloned()
             .collect();
         match self.execute_statements(&statements)? {
             Flow::Normal => {
-                if self.functions.get("main").is_some_and(|items| items.iter().any(|function| {
+                if let Some(main) = self.functions.get("main").and_then(|items| items.iter().find(|function| {
                     function.parameters.iter().all(|parameter| parameter.default_value.is_some())
-                })) {
-                    self.call_function("main", Vec::new()).map(Some)
+                })).cloned() {
+                    let result = self.call_function("main", Vec::new())?;
+                    if main.is_async {
+                        let JavserValue::Int(task_id) = result else {
+                            return Err(JavserError::runtime("Async main did not produce a task handle"));
+                        };
+                        await_task(task_id as u64).map(Some)
+                    } else {
+                        Ok(Some(result))
+                    }
                 } else {
                     Ok(None)
                 }
@@ -160,6 +191,14 @@ impl AstInterpreter {
                 super::expressions::evaluate_expression(expression, &self.context)
             }
             ExpressionKind::Group(inner) => self.evaluate(inner),
+            ExpressionKind::Await(inner) => {
+                let handle = self.evaluate(inner)?;
+                let JavserValue::Int(task_id) = handle else {
+                    return Err(JavserError::type_error(format!("await expects an async task handle, found {}", handle.type_name())));
+                };
+                if task_id <= 0 { return Err(JavserError::runtime("Invalid async task handle")); }
+                await_task(task_id as u64)
+            },
             ExpressionKind::Call { callee, arguments } => {
                 let ExpressionKind::Identifier(name) = &callee.kind else {
                     return Err(JavserError::runtime("Only named functions can be called"));
@@ -337,7 +376,7 @@ impl AstInterpreter {
                 }
                 Ok(Flow::Normal)
             }
-            StatementKind::Function { .. } => Ok(Flow::Normal),
+            StatementKind::Function { .. } | StatementKind::AsyncFunction { .. } => Ok(Flow::Normal),
             StatementKind::Return(value) => {
                 let value = match value { Some(expression) => self.evaluate(expression)?, None => JavserValue::Null };
                 Ok(Flow::Return(value))
@@ -436,6 +475,33 @@ impl AstInterpreter {
                 .all(|(parameter, value)| value_matches_type(value, &parameter.parameter_type.0))
         }).cloned().unwrap_or_else(|| arity_matches[0].clone());
 
+        if definition.is_async {
+            let task_id = NEXT_ASYNC_TASK_ID.fetch_add(1, Ordering::Relaxed);
+            if task_id > i64::MAX as u64 {
+                return Err(JavserError::runtime("Async task handle limit exceeded"));
+            }
+            let (sender, receiver) = mpsc::channel();
+            async_tasks().lock()
+                .map_err(|_| JavserError::runtime("Async task registry is unavailable"))?
+                .insert(task_id, receiver);
+            let mut task_interpreter = self.clone();
+            let task_name = name.to_owned();
+            thread::Builder::new().name(format!("javser-async-{task_id}")).spawn(move || {
+                let result = task_interpreter.call_function_body(&task_name, definition, arguments);
+                let _ = sender.send(result);
+            }).map_err(|error| JavserError::runtime(format!("Could not start async task: {error}")))?;
+            Ok(JavserValue::Int(task_id as i64))
+        } else {
+            self.call_function_body(name, definition, arguments)
+        }
+    }
+
+    fn call_function_body(
+        &mut self,
+        name: &str,
+        definition: FunctionDefinition,
+        arguments: Vec<RuntimeValue>,
+    ) -> JavserResult<RuntimeValue> {
         self.call_stack.push(name.to_owned());
         self.context.push_scope();
         let result = (|| {
@@ -686,6 +752,27 @@ fn main() -> bool {
     fn executes_try_catch_throw_and_finally() {
         let interpreter = run("let result: int = 0\ntry {\n throw \"failure\"\n} catch (err: RuntimeError) {\n result = 1\n} finally {\n result += 2\n}");
         assert_eq!(interpreter.context().get_variable("result").unwrap(), &JavserValue::Int(3));
+    }
+
+    #[test]
+    fn executes_async_functions_and_awaits_concurrent_results() {
+        let mut interpreter = AstInterpreter::new();
+        let result = interpreter.execute_source("async fn square(value: int) -> int {\\n    return value * value\\n}\\nfn main() -> int {\\n    let first = square(5)\\n    let second = square(6)\\n    return await first + await second\\n}").unwrap();
+        assert_eq!(result, Some(JavserValue::Int(61)));
+    }
+
+    #[test]
+    fn async_main_is_automatically_awaited() {
+        let mut interpreter = AstInterpreter::new();
+        let result = interpreter.execute_source("async fn main() -> int {\\n    return 42\\n}").unwrap();
+        assert_eq!(result, Some(JavserValue::Int(42)));
+    }
+
+    #[test]
+    fn rejects_awaiting_a_non_task_value() {
+        let mut interpreter = AstInterpreter::new();
+        let error = interpreter.execute_source("fn main() {\\n    let result = await 42\\n}").unwrap_err();
+        assert!(error.message().contains("async task handle"));
     }
 
     #[test]
