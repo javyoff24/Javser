@@ -1,7 +1,9 @@
 use std::{collections::HashMap, env, fs, process};
 use javser::{ast, parser};
 
-mod security;\nmod terminal;\nmod updater;
+mod security;
+mod terminal;
+mod updater;
 mod logging;
 mod operators;
 pub mod backend;
@@ -303,7 +305,8 @@ fn print_help() {
     println!("  javser install <name> <local-path>");
     println!("  javser install <name@version>");
     println!("  javser remove <name>");
-    println!("  javser update [--check | --yes]");\n    println!("  javser packages update");
+    println!("  javser update [--check | --yes]");
+    println!("  javser packages update");
     println!("  javser packages");
     println!("  javser test [tests-directory | test-file.jvs]");
     println!("  javser debug <file.jvs>");
