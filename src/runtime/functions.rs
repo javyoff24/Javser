@@ -46,7 +46,7 @@ pub fn execute_function_call(
         local.define_variable(parameter.name.clone(), value)?;
     }
 
-    let result = super::execute_function_body(&function.body, &mut local)?;
+    let result = super::function_body::execute_function_body(&function.body, &mut local)?;
 
     if let Some(expected) = function.return_type.as_deref() {
         validate_type(expected, &result).map_err(|message| {
