@@ -10,6 +10,9 @@ pub struct HttpResponse {
 }
 impl HttpResponse {
     pub fn is_success(&self) -> bool { (200..300).contains(&self.status) }
+    pub fn json(&self) -> Result<serde_json::Value, String> {
+        serde_json::from_str(&self.body).map_err(|error| format!("Response body is not valid JSON: {error}"))
+    }
 }
 
 #[derive(Clone)]
