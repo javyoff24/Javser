@@ -439,3 +439,8 @@ javser debug examples/part21_debugger.jvs
 ```
 
 Commands: `break <line>`, `delete <line>`, `breakpoints`, `step`, `continue`, `vars`, `where`, and `quit`. The debugger pauses before statements, shows source locations and call stacks, and lets you inspect visible variables.
+
+
+## Part 22 — HTTP Client
+
+Part 22 adds a synchronous HTTP client Rust API at `javser::http_client` with GET/POST/PUT/PATCH/DELETE/HEAD/OPTIONS, JSON POST, response metadata, configurable timeouts, redirect limits, and an 8 MiB response limit. Run `cargo test --lib http_client` or `cargo run --example part22_http_client -- https://example.com`. Source-level async networking is planned for Part 23. See [Part 22 documentation](docs/parts/part-22-http-client.md).
