@@ -138,10 +138,14 @@ mod tests {
     }
 
     #[test]
+    #[test]
     fn serializes_json_parameters_and_blob_results() {
         let db = database();
         db.execute_batch("CREATE TABLE values_table (payload TEXT, bytes BLOB);").unwrap();
-        db.execute_batch("INSERT INTO values_table (payload, bytes) VALUES ('{\\\"ok\\\":true}', X'010203');").unwrap();
+        db.execute(
+            "INSERT INTO values_table (payload, bytes) VALUES (?, X'010203')",
+            &[json!({"ok":true})],
+        ).unwrap();
         let rows = db.query("SELECT payload, bytes FROM values_table", &[]).unwrap();
         assert_eq!(rows[0]["payload"], "{\"ok\":true}");
         assert_eq!(rows[0]["bytes"], json!([1, 2, 3]));
