@@ -11,3 +11,4 @@ pub mod tokens;
 pub mod lexer;
 pub mod parser;
 pub mod interpreter;
+pub mod type_system;
