@@ -112,6 +112,20 @@ impl Parser {
                 message: format!("Expected an expression, found '{}'", token.kind.as_str()), span: token.span,
             }]),
         };
+        // Dotted names are standard-library namespaces, e.g. string.upper(...).
+        while self.matches(TokenKind::Dot) {
+            let member = self.advance().clone();
+            if member.kind != TokenKind::Identifier {
+                return Err(vec![ParseError { message: "Expected a member name after '.'".into(), span: member.span }]);
+            }
+            let ExpressionKind::Identifier(ref current) = expression.kind else {
+                return Err(vec![ParseError { message: "Member access is only supported on module names".into(), span: expression.span }]);
+            };
+            expression = Expression::new(
+                ExpressionKind::Identifier(format!("{current}.{}", member.lexeme)),
+                SourceSpan::new(expression.span.start, member.span.end),
+            );
+        }
         while self.matches(TokenKind::LeftParen) {
             let mut arguments = Vec::new();
             if !self.check(TokenKind::RightParen) {
