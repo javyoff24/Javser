@@ -227,11 +227,11 @@ impl TypeChecker {
         self.scopes.push(HashMap::new());
         for parameter in parameters {
             let ty = Type::parse(&parameter.parameter_type.0).unwrap_or(Type::Any);
+            self.scopes.last_mut().unwrap().insert(parameter.name.clone(), ty.clone());
             if let Some(default) = &parameter.default_value {
                 let actual = self.check_expression(default);
                 self.require_assignable(&ty, &actual, default.span, "default parameter");
             }
-            self.scopes.last_mut().unwrap().insert(parameter.name.clone(), ty);
         }
         for child in body { self.check_statement(child); }
         self.scopes.pop();
