@@ -1,4 +1,4 @@
-use crate::ast::{IfBranch, Parameter, Program, SourcePosition, SourceSpan, Statement, StatementKind, TypeName};
+use crate::ast::{CatchClause, IfBranch, Parameter, Program, SourcePosition, SourceSpan, Statement, StatementKind, TypeName};
 use crate::lexer::lex;
 use crate::parser::{parse_expression, parse_statements, ParseError};
 use crate::tokens::{Token, TokenKind};
@@ -32,7 +32,7 @@ impl BlockParser<'_> {
                 self.current += 1;
                 continue;
             }
-            if expect_close && trimmed.starts_with("} else") {
+            if expect_close && (trimmed.starts_with("} else") || trimmed.starts_with("} catch") || trimmed.starts_with("} finally")) {
                 // Leave the combined closing-brace/else header for parse_if.
                 return statements;
             }
@@ -88,7 +88,7 @@ impl BlockParser<'_> {
             .collect();
         if significant.is_empty() { return Ok(None); }
         let first = significant[0];
-        if !matches!(first.kind, TokenKind::If | TokenKind::While | TokenKind::Loop | TokenKind::For | TokenKind::Else | TokenKind::Fn) {
+        if !matches!(first.kind, TokenKind::If | TokenKind::While | TokenKind::Loop | TokenKind::For | TokenKind::Else | TokenKind::Fn | TokenKind::Try) {
             return Ok(None);
         }
         if significant.last().map(|t| t.kind) != Some(TokenKind::LeftBrace) {
@@ -101,6 +101,7 @@ impl BlockParser<'_> {
         self.current += 1;
         let kind = match first.kind {
             TokenKind::Fn => self.parse_function(line, line_number, &significant)?,
+            TokenKind::Try => self.parse_try(line, line_number, &significant)?,
             TokenKind::If => self.parse_if(line, line_number, &significant)?,
             TokenKind::While => {
                 let condition = parse_expression_slice(line, first.span.end.column, end_brace, line_number)?;
@@ -130,6 +131,93 @@ impl BlockParser<'_> {
             SourcePosition { line: finish_line, column: self.lines.get(finish_line.saturating_sub(1)).map_or(1, |s| s.len() + 1) },
         );
         Ok(Some(Statement::new(kind, span)))
+    }
+
+    fn parse_try(
+        &mut self,
+        line: &str,
+        line_number: usize,
+        tokens: &[&Token],
+    ) -> Result<StatementKind, Vec<ParseError>> {
+        if tokens.len() != 2 || tokens[1].kind != TokenKind::LeftBrace {
+            return Err(vec![error("Expected 'try {'".into(), line_number, tokens[0].span.start.column, line.len() + 1)]);
+        }
+
+        let body = self.parse_body(true);
+        let mut catches = Vec::new();
+        let mut finally_body = None;
+
+        loop {
+            let Some(next_line) = self.lines.get(self.current).copied() else { break };
+            let trimmed = next_line.trim();
+            let header = if trimmed.starts_with('}') {
+                trimmed[1..].trim_start()
+            } else {
+                trimmed
+            };
+            if !header.starts_with("catch") && !header.starts_with("finally") {
+                break;
+            }
+
+            let header_line = self.current + 1;
+            let header_offset = next_line.find(header).unwrap_or(0);
+            let header_tokens = lex(header).map_err(|errors| errors.into_iter().map(|e| ParseError {
+                message: e.message,
+                span: shift_span_line(e.span, header_line),
+            }).collect::<Vec<_>>())?;
+            let significant: Vec<&Token> = header_tokens.iter()
+                .filter(|token| !matches!(token.kind, TokenKind::Newline | TokenKind::Eof))
+                .collect();
+            if significant.last().map(|token| token.kind) != Some(TokenKind::LeftBrace) {
+                return Err(vec![error("Expected '{' after catch/finally header".into(), header_line, header_offset + 1, next_line.len() + 1)]);
+            }
+
+            match significant[0].kind {
+                TokenKind::Catch => {
+                    let (error_name, error_type) = match significant.as_slice() {
+                        [_, open, close] if open.kind == TokenKind::LeftBrace && close.kind == TokenKind::LeftBrace => (None, None),
+                        [_, open, name, close, brace]
+                            if open.kind == TokenKind::LeftParen
+                                && name.kind == TokenKind::Identifier
+                                && close.kind == TokenKind::RightParen
+                                && brace.kind == TokenKind::LeftBrace => (Some(name.lexeme.clone()), None),
+                        [_, open, name, colon, ty, close, brace]
+                            if open.kind == TokenKind::LeftParen
+                                && name.kind == TokenKind::Identifier
+                                && colon.kind == TokenKind::Colon
+                                && ty.kind == TokenKind::Identifier
+                                && close.kind == TokenKind::RightParen
+                                && brace.kind == TokenKind::LeftBrace => (Some(name.lexeme.clone()), Some(TypeName(ty.lexeme.clone()))),
+                        _ => return Err(vec![error("Use 'catch {', 'catch (error) {' or 'catch (error: RuntimeError) {'".into(), header_line, header_offset + 1, next_line.len() + 1)]),
+                    };
+                    self.current += 1;
+                    let catch_body = self.parse_body(true);
+                    catches.push(CatchClause {
+                        error_name,
+                        error_type,
+                        body: catch_body,
+                        span: SourceSpan::new(
+                            SourcePosition { line: header_line, column: header_offset + 1 },
+                            SourcePosition { line: self.current.max(header_line), column: 1 },
+                        ),
+                    });
+                }
+                TokenKind::Finally => {
+                    if significant.len() != 2 {
+                        return Err(vec![error("Expected 'finally {'".into(), header_line, header_offset + 1, next_line.len() + 1)]);
+                    }
+                    self.current += 1;
+                    finally_body = Some(self.parse_body(true));
+                    break;
+                }
+                _ => break,
+            }
+        }
+
+        if catches.is_empty() && finally_body.is_none() {
+            return Err(vec![error("A try block requires catch or finally".into(), line_number, tokens[0].span.start.column, line.len() + 1)]);
+        }
+        Ok(StatementKind::Try { body, catches, finally_body })
     }
 
     fn parse_function(
