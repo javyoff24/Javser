@@ -8,7 +8,7 @@
 //! }
 
 use std::io::{Read, Write};
-use std::net::{TcpListener, TcpStream, ToSocketAddrs};
+use std::net::{TcpListener, TcpStream};
 use std::time::Duration;
 
 const MAX_REQUEST_BYTES: usize = 1024 * 1024;
