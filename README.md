@@ -333,3 +333,28 @@ cargo test --lib modules
 ```
 
 Current boundary: imported source is combined into one interpreter namespace. Export visibility is syntactically marked, but private symbol isolation, aliases, selective imports, and separate module namespaces are not implemented yet. Module files currently export functions; exported variables and classes are future work.
+
+
+## Part 13 — Backend API and HTTP Server
+
+Part 13 adds a runnable HTTP server using Rust's standard networking library. A \`.jvs\` file declares its bind address and GET/POST routes:
+
+\`\`\`javser
+server 127.0.0.1:3000 {
+    get "/" => "Hello from Javser"
+    get "/health" => json "{\"ok\":true}"
+    post "/echo" => echo
+    post "/users" status 201 => json "{\"created\":true}"
+}
+\`\`\`
+
+Validate the server configuration and start it with:
+
+\`\`\`sh
+cargo run -- check-server examples/part13_http_server.jvs
+cargo run -- serve examples/part13_http_server.jvs
+\`\`\`
+
+Text and validated JSON responses, POST body echo, custom status codes, 404/405 responses, query-string-insensitive path matching, and a 1 MiB request limit are included. The public \`javser::backend\` Rust API allows routing to be tested without binding a socket. See [Part 13 — Backend API and HTTP Server](docs/parts/part-13-backend-api-http-server.md) for syntax, API details, and current limitations.
+
+Current boundary: the initial server is synchronous and handles one connection at a time. It supports HTTP/1.x without TLS, keep-alive, chunked transfer encoding, route parameters, middleware, dynamic request access from Javser expressions, or database integration. It is a first working HTTP backend foundation, not yet a full web framework.
