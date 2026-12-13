@@ -3,18 +3,21 @@
 mod http;
 #[path = "builtins/database.rs"]
 mod database;
+#[path = "builtins/config.rs"]
+mod config;
 use std::{fs, io::{self, Write}, path::Path, sync::atomic::{AtomicU64, Ordering}, time::{Duration, SystemTime, UNIX_EPOCH}};
 use crate::{data_structures::JavserValue, error_handling::{JavserError, JavserResult}, runtime::to_display_string};
 
 static RANDOM_STATE: AtomicU64 = AtomicU64::new(0x9e3779b97f4a7c15);
 
 pub fn is_builtin(name: &str) -> bool {
-    if matches!(name.split('.').next(), Some("string"|"math"|"datetime"|"collections"|"json"|"path"|"crypto"|"http"|"database")) {
+    if matches!(name.split('.').next(), Some("string"|"math"|"datetime"|"collections"|"json"|"path"|"crypto"|"http"|"database"|"config")) {
         return matches!(name, "string.upper"|"string.lower"|"string.trim"|"string.reverse"|"string.capitalize"|"string.length"|"string.repeat"|"string.words"|
             "math.sqrt"|"math.pow"|"math.clamp"|"math.factorial"|"math.gcd"|"math.lcm"|"math.is_prime"|"math.round"|"math.floor"|"math.ceil"|
             "datetime.now"|"datetime.unix"|"json.stringify"|"json.stringify_pretty"|"json.is_valid"|"path.extension"|"path.file_name"|"path.parent"|
             "crypto.sha256"|"crypto.sha512"|"http.get"|"http.post_json"|"http.request"|"http.status"|"http.body"|"http.json"|"http.header"|
-            "database.open"|"database.memory"|"database.execute"|"database.query"|"database.batch"|"database.transaction"|"database.schema_version"|"database.close");
+            "database.open"|"database.memory"|"database.execute"|"database.query"|"database.batch"|"database.transaction"|"database.schema_version"|"database.close"|
+            "config.load"|"config.get"|"config.has"|"config.profile");
     }
     matches!(name, "output"|"input"|"print_error"|"typeof"|"to_string"|"to_int"|"to_float"|"to_bool"|
         "len"|"upper"|"lower"|"trim"|"contains"|"starts_with"|"ends_with"|"replace"|"substring"|
@@ -37,7 +40,9 @@ pub fn return_type(name: &str) -> Option<&'static str> {
             "http.json" => "any",
             "database.open"|"database.memory"|"database.execute"|"database.schema_version" => "int",
             "database.query" => "object",
-            "database.batch"|"database.transaction"|"database.close" => "null",
+            "database.batch"|"database.transaction"|"database.close"|"config.load" => "null",
+            "config.get"|"config.profile" => "any",
+            "config.has" => "bool",
             _ => "any",
         });
     }
@@ -202,6 +207,7 @@ fn call_stdlib(name: &str, args: Vec<JavserValue>) -> JavserResult<JavserValue> 
         "crypto.sha512" => { arity(1,1)?; Ok(String(crate::stdlib::crypto::sha512(text(0)?))) }
         "http.get"|"http.post_json"|"http.request"|"http.status"|"http.body"|"http.json"|"http.header" => crate::builtins::http::call(name, args),
         "database.open"|"database.memory"|"database.execute"|"database.query"|"database.batch"|"database.transaction"|"database.schema_version"|"database.close" => crate::builtins::database::call(name, args),
+        "config.load"|"config.get"|"config.has"|"config.profile" => crate::builtins::config::call(name, args),
         _ => Err(JavserError::with_kind(crate::error_handling::ErrorKind::Name, format!("Unknown standard library function '{name}'"))),
     }
 }
