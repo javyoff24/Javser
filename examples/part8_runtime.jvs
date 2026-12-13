@@ -1,0 +1,17 @@
+// Javser end-to-end runtime example
+fn add(a: int, b: int) -> int {
+    return a + b
+}
+
+fn main() {
+    let total: int = 0
+    for i from 1 to 5 {
+        total += i
+    }
+
+    if total == 15 {
+        let status: string = "loop completed"
+    }
+
+    add(total, 27)
+}
