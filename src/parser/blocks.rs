@@ -471,7 +471,9 @@ mod tests {
 
     #[test]
     fn parses_async_function_declaration() {
-        let program = parse_blocks("async fn load(value: int) -> int {\\n    return value\\n}").unwrap();
+        let program = parse_blocks(r#"async fn load(value: int) -> int {
+    return value
+}"#).unwrap();
         assert!(matches!(&program.statements[0].kind, StatementKind::AsyncFunction { name, parameters, .. } if name == "load" && parameters.len() == 1));
     }
 
