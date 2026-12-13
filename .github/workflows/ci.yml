@@ -140,6 +140,8 @@ jobs:
           test -f src/main.jvs
       - name: Run Part 21 debugger tests
         run: cargo test --lib debugger
+      - name: Execute Part 21 debugger example without interactive pauses
+        run: cargo run --quiet -- run-ast examples/part21_debugger.jvs
       - name: Run Part 20 testing framework tests
         run: cargo test --lib testing
       - name: Run Part 20 Javser source tests
