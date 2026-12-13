@@ -33,7 +33,7 @@ impl MiddlewareChain {
                     let actual = request.headers.iter()
                         .find(|(name, _)| name.eq_ignore_ascii_case(header))
                         .map(|(_, value)| value.as_str());
-                    if !actual.is_some_and(|value| javser::security::constant_time_eq(value.as_bytes(), expected.as_bytes())) {
+                    if !actual.is_some_and(|value| crate::security::constant_time_eq(value.as_bytes(), expected.as_bytes())) {
                         return Some(unauthorized("Invalid or missing API key"));
                     }
                 }
