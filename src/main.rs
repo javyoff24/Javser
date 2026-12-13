@@ -509,7 +509,7 @@ fn main() {
         };
         let mut context = runtime::RuntimeContext::new();
         match runtime::execute_conditionals(&source, &mut context) {
-            Ok(count) => println!("Javser runtime: executed {} statement(s) in selected branches", count),
+            Ok(count) => println!("Javser runtime: executed {} variable declaration(s)", count),
             Err(error) => { eprintln!("Javser error [{}]: {}", error.code(), error); process::exit(1); }
         }
         return;
