@@ -14,6 +14,7 @@ impl JavserArray {
     pub fn len(&self) -> usize { self.items.len() }
     pub fn is_empty(&self) -> bool { self.items.is_empty() }
     pub fn get(&self, index: usize) -> Option<&JavserValue> { self.items.get(index) }
+    pub fn get_mut(&mut self, index: usize) -> Option<&mut JavserValue> { self.items.get_mut(index) }
     pub fn set(&mut self, index: usize, value: JavserValue) -> Result<JavserValue, String> {
         let slot = self.items.get_mut(index).ok_or_else(|| format!("Array index {} is out of bounds", index))?;
         Ok(std::mem::replace(slot, value))
