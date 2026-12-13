@@ -19,6 +19,7 @@ pub enum Type {
     Array(Box<Type>),
     List(Box<Type>),
     Map(Box<Type>, Box<Type>),
+    Task(Box<Type>),
     Object,
     Nullable(Box<Type>),
     Union(Vec<Type>),
@@ -58,7 +59,8 @@ impl Type {
                 "array" if args.len() == 1 => Ok(Self::Array(Box::new(Self::parse(args[0])?))),
                 "list" if args.len() == 1 => Ok(Self::List(Box::new(Self::parse(args[0])?))),
                 "map" if args.len() == 2 => Ok(Self::Map(Box::new(Self::parse(args[0])?), Box::new(Self::parse(args[1])?))),
-                "array" | "list" | "map" => Err(format!("Invalid type arguments for {container}")),
+                "task" if args.len() == 1 => Ok(Self::Task(Box::new(Self::parse(args[0])?))),
+                "array" | "list" | "map" | "task" => Err(format!("Invalid type arguments for {container}")),
                 _ => Err(format!("Unknown type '{name}'")),
             };
         }
@@ -73,6 +75,7 @@ impl Type {
             Self::Array(t) => format!("Array<{}>", t.name()),
             Self::List(t) => format!("List<{}>", t.name()),
             Self::Map(k, v) => format!("Map<{}, {}>", k.name(), v.name()),
+            Self::Task(t) => format!("Task<{}>", t.name()),
             Self::Object => "object".into(),
             Self::Nullable(t) => format!("{}?", t.name()),
             Self::Union(items) => items.iter().map(Type::name).collect::<Vec<_>>().join(" | "),
@@ -149,6 +152,7 @@ struct FunctionSignature {
     parameters: Vec<Type>,
     required: usize,
     return_type: Type,
+    is_async: bool,
     span: SourceSpan,
 }
 
@@ -181,7 +185,7 @@ impl TypeChecker {
     fn check_program(&mut self, program: &Program) {
         // Register signatures before checking bodies so forward calls are valid.
         for statement in &program.statements {
-            if let StatementKind::Function { name, parameters, return_type, .. } = &statement.kind {
+            if let StatementKind::Function { name, parameters, return_type, .. } | StatementKind::AsyncFunction { name, parameters, return_type, .. } = &statement.kind {
                 let mut parameter_types = Vec::new(); let mut required = 0;
                 for parameter in parameters {
                     match Type::parse(&parameter.parameter_type.0) {
@@ -201,7 +205,8 @@ impl TypeChecker {
                     self.diagnostic("T008", format!("Duplicate function signature '{name}'"), statement.span);
                 } else {
                     self.functions.entry(name.clone()).or_default().push(FunctionSignature {
-                        parameters: parameter_types, required, return_type: result, span: statement.span
+                        parameters: parameter_types, required, return_type: result,
+                        is_async: matches!(statement.kind, StatementKind::AsyncFunction { .. }), span: statement.span
                     });
                 }
                 self.report.functions += 1;
@@ -210,18 +215,18 @@ impl TypeChecker {
         // Check module-level declarations first so functions can reference globals
         // regardless of whether the function appears before or after the declaration.
         for statement in &program.statements {
-            if !matches!(&statement.kind, StatementKind::Function { .. }) {
+            if !matches!(&statement.kind, StatementKind::Function { .. } | StatementKind::AsyncFunction { .. }) {
                 self.check_statement(statement);
             }
         }
         for statement in &program.statements {
-            if matches!(&statement.kind, StatementKind::Function { .. }) {
+            if matches!(&statement.kind, StatementKind::Function { .. } | StatementKind::AsyncFunction { .. }) {
                 self.check_function(statement);
             }
         }
     }
     fn check_function(&mut self, statement: &Statement) {
-        let StatementKind::Function { parameters, return_type, body, .. } = &statement.kind else { return };
+        let StatementKind::Function { parameters, return_type, body, .. } | StatementKind::AsyncFunction { parameters, return_type, body, .. } = &statement.kind else { return };
         let previous_return = self.return_type.clone();
         self.return_type = return_type.as_ref().and_then(|name| Type::parse(&name.0).ok());
         self.scopes.push(HashMap::new());
@@ -327,7 +332,7 @@ impl TypeChecker {
                 }
                 if let Some(body) = finally_body { self.check_scoped(body); }
             }
-            StatementKind::Function { .. } => {}
+            StatementKind::Function { .. } | StatementKind::AsyncFunction { .. } => {}
         }
     }
     fn check_scoped(&mut self, statements: &[Statement]) {
@@ -353,6 +358,17 @@ impl TypeChecker {
                 self.diagnostic("T002", format!("Unknown variable '{name}'"), expression.span); Type::Any
             }),
             ExpressionKind::Group(inner) => self.check_expression(inner),
+            ExpressionKind::Await(inner) => {
+                let task_type = self.check_expression(inner);
+                match task_type {
+                    Type::Task(result) => *result,
+                    Type::Any => Type::Any,
+                    other => {
+                        self.diagnostic("T011", format!("await expects Task<T>, found {}", other.name()), expression.span);
+                        Type::Any
+                    }
+                }
+            },
             ExpressionKind::Unary { operator, operand } => {
                 let ty = self.check_expression(operand);
                 match operator {
@@ -404,7 +420,10 @@ impl TypeChecker {
                     argument_types.len() >= signature.required && argument_types.len() <= signature.parameters.len()
                         && argument_types.iter().zip(&signature.parameters).all(|(actual, expected)| expected.accepts(actual))
                 });
-                if let Some(signature) = matching { signature.return_type.clone() }
+                if let Some(signature) = matching {
+                    if signature.is_async { Type::Task(Box::new(signature.return_type.clone())) }
+                    else { signature.return_type.clone() }
+                }
                 else if candidates.is_empty() && crate::builtins::is_builtin(name) {
                     let expected = crate::builtins::return_type(name).unwrap_or("any");
                     match Type::parse(expected) { Ok(ty) => ty, Err(_) => Type::Any }
@@ -440,6 +459,7 @@ mod tests {
         assert!(Type::parse("int | string | null").is_ok());
         assert_eq!(Type::parse("Array<string>").unwrap(), Type::Array(Box::new(Type::String)));
         assert_eq!(Type::parse("Map<string, int>").unwrap(), Type::Map(Box::new(Type::String), Box::new(Type::Int)));
+        assert_eq!(Type::parse("Task<int>").unwrap(), Type::Task(Box::new(Type::Int)));
     }
     #[test] fn rejects_unknown_or_malformed_types() {
         assert!(Type::parse("Widget").is_err());
@@ -455,6 +475,19 @@ mod tests {
         assert!(Type::Nullable(Box::new(Type::Int)).accepts(&Type::Int));
         assert!(Type::Union(vec![Type::Int, Type::String]).accepts(&Type::String));
     }
+    #[test]
+    fn checks_async_task_and_await_types() {
+        let source = "async fn load(id: int) -> int {\\n    return id\\n}\\nfn main() -> int {\\n    let task: Task<int> = load(7)\\n    return await task\\n}";
+        let report = check_source(source).unwrap();
+        assert_eq!(report.functions, 2);
+    }
+
+    #[test]
+    fn rejects_await_on_non_task_type() {
+        let errors = check_source("fn main() {\\n    let value = await 7\\n}").unwrap_err();
+        assert!(errors.iter().any(|error| error.contains("T011")));
+    }
+
     #[test] fn checks_valid_variables_and_inference() {
         let report = check_source("let count: int = 3\nlet total = count + 4\nlet title: string = \"Javser\"").unwrap();
         assert_eq!(report.declarations, 3);
