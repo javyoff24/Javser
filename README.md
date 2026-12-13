@@ -105,6 +105,12 @@ cargo test --lib part6::integration_tests
 
 Part 6 is complete as a Rust-side data-structures library milestone. This does not mean collection syntax is executable in .jvs yet; connecting the modules to the source parser and runtime is a later compiler milestone.
 
+## Part 7 — Error Handling
+
+Part 7.1 introduces the shared structured error foundation for Javser's Rust library: `JavserError`, source locations, diagnostic notes, and the `JavserResult<T>` alias. This is the base for later error categories and source-level `try` / `catch` / `throw` / `finally` support.
+
+The current API is Rust-side only. The proposed syntax in `examples/part7_errors.jvs` is documentation and is not parsed or executed by the .jvs parser yet.
+
 ## Current scope
 
 Part 1 implements variable declarations, primitive type inference, explicit type checking, and the check CLI command. Part 2 adds arithmetic, comparison, logical operators, precedence, parentheses, and an expression evaluator. Source-level expressions inside let declarations will be connected in a later integration step.
