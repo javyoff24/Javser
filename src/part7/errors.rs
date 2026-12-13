@@ -67,7 +67,7 @@ impl fmt::Display for JavserError {
         }
 
         for note in &self.notes {
-            write!(formatter, "\\n  note: {}", note)?;
+            write!(formatter, "\n  note: {}", note)?;
         }
         Ok(())
     }
@@ -111,7 +111,7 @@ mod tests {
             .with_note("found string");
         assert_eq!(
             error.to_string(),
-            "type mismatch\\n  note: expected int\\n  note: found string"
+            "type mismatch\n  note: expected int\n  note: found string"
         );
         assert_eq!(error.notes().len(), 2);
     }
