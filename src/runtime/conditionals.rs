@@ -122,7 +122,7 @@ fn header_condition<'a>(line: &'a str, keyword: &str) -> Option<&'a str> {
 }
 
 fn evaluate_branch(expression: &str, context: &RuntimeContext) -> JavserResult<bool> {
-    let mut variables = HashMap::new();
+    let mut variables: HashMap<String, ExpressionValue> = HashMap::new();
     for name in context.visible_variable_names() {
         let value = context.get_variable(&name)?;
         let converted = match value {
