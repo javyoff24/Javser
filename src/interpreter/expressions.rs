@@ -119,9 +119,27 @@ fn evaluate_binary(left: RuntimeValue, operator: BinaryOperator, right: RuntimeV
             } else { unreachable!() }
         }
         Greater | Less | GreaterEqual | LessEqual => compare_values(left, operator, right),
+        BitAnd | BitOr | BitXor | ShiftLeft | ShiftRight => bitwise(left, operator, right),
         Add | Subtract | Multiply | Divide | Remainder => arithmetic(left, operator, right),
         And | Or => unreachable!("logical operators are handled with short-circuit evaluation"),
     }
+}
+
+fn bitwise(left: RuntimeValue, operator: BinaryOperator, right: RuntimeValue) -> JavserResult<RuntimeValue> {
+    let (JavserValue::Int(a), JavserValue::Int(b)) = (left, right) else {
+        return Err(type_error("Bitwise operators require int operands"));
+    };
+    let value = match operator {
+        BinaryOperator::BitAnd => a & b,
+        BinaryOperator::BitOr => a | b,
+        BinaryOperator::BitXor => a ^ b,
+        BinaryOperator::ShiftLeft => a.checked_shl(u32::try_from(b).unwrap_or(u32::MAX))
+            .ok_or_else(|| JavserError::runtime("Invalid shift amount or integer overflow"))?,
+        BinaryOperator::ShiftRight => a.checked_shr(u32::try_from(b).unwrap_or(u32::MAX))
+            .ok_or_else(|| JavserError::runtime("Invalid shift amount"))?,
+        _ => unreachable!(),
+    };
+    Ok(JavserValue::Int(value))
 }
 
 fn arithmetic(left: RuntimeValue, operator: BinaryOperator, right: RuntimeValue) -> JavserResult<RuntimeValue> {
