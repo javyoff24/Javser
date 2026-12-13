@@ -76,3 +76,40 @@
 #code-editor-host .cm-content[contenteditable="true"]{cursor:text;caret-color:#2dd4bf}
 #code-editor-host .cm-editor.cm-focused{outline:0}
 #code-editor-host .cm-content{user-select:text;-webkit-user-select:text;touch-action:pan-y}
+
+
+/* Reliable native editor with an independently rendered syntax-highlight layer. */
+#code-editor-host.javser-native-editor{position:relative;isolation:isolate;overflow:hidden;min-height:0}
+#code-editor-host .javser-highlight-layer,
+#code-editor-host .javser-input-layer{
+  position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;
+  padding:17px 16px;font:13px/1.85 'DM Mono',ui-monospace,monospace;
+  letter-spacing:normal;tab-size:4;white-space:pre;overflow:auto;
+  overflow-wrap:normal;word-break:normal;
+}
+#code-editor-host .javser-highlight-layer{
+  z-index:0;pointer-events:none;color:#d5e0ed;background:#080e18;
+}
+#code-editor-host .javser-input-layer{
+  z-index:1;resize:none;outline:none;border:0;border-radius:0;
+  color:transparent;-webkit-text-fill-color:transparent;
+  background:transparent;caret-color:#2dd4bf;
+  -webkit-text-size-adjust:none;appearance:none;
+}
+#code-editor-host .javser-input-layer::selection{
+  background:#397f9270;color:transparent;-webkit-text-fill-color:transparent;
+}
+#code-editor-host .javser-input-layer:focus{outline:none;box-shadow:none}
+#code-editor-host .javser-highlight-layer .tok-keyword{color:#c792ea}
+#code-editor-host .javser-highlight-layer .tok-type{color:#82aaff}
+#code-editor-host .javser-highlight-layer .tok-string{color:#c3e88d}
+#code-editor-host .javser-highlight-layer .tok-number{color:#f78c6c}
+#code-editor-host .javser-highlight-layer .tok-bool{color:#ff9cac}
+#code-editor-host .javser-highlight-layer .tok-comment{color:#71839a;font-style:italic}
+#code-editor-host .javser-highlight-layer .tok-function{color:#82d9ee}
+#code-editor-host .javser-highlight-layer .tok-operator{color:#89ddff}
+@media(max-width:560px){
+ #code-editor-host .javser-highlight-layer,#code-editor-host .javser-input-layer{
+  padding:14px 10px;font-size:12px;line-height:1.85
+ }
+}
