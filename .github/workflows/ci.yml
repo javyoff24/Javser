@@ -120,5 +120,9 @@ jobs:
         run: cargo test --lib stdlib
       - name: Execute Part 18 standard library example
         run: cargo run --quiet --example part18_standard_library
+      - name: Type-check Part 18 Javser source example
+        run: cargo run --quiet -- check-types examples/part18_stdlib.jvs
+      - name: Execute Part 18 Javser source example
+        run: cargo run --quiet -- run-ast examples/part18_stdlib.jvs
       - name: Build release binary
         run: cargo build --release
