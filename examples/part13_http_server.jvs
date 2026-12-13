@@ -1,0 +1,6 @@
+server 127.0.0.1:3000 {
+    get "/" => "Hello from Javser"
+    get "/health" => json "{\"ok\":true,\"service\":\"javser\"}"
+    post "/echo" => echo
+    post "/users" status 201 => json "{\"created\":true}"
+}
