@@ -123,7 +123,7 @@ if age >= 18 {
 
 The runtime evaluates conditions using the Part 2 expression evaluator and values already visible in `RuntimeContext`. It executes only the first matching branch, supports nested conditionals, and creates a lexical scope for each selected branch. Branch-local declarations do not leak outside that branch. Conditions must produce booleans; unsupported structured values in expressions and non-boolean conditions produce typed diagnostics.
 
-The current statement executor supports literal `let` declarations inside conditional bodies. It does not yet execute assignments, print/output statements, loops, function calls, or arbitrary expressions as statements. The CLI reports the number of declarations executed in selected branches; it is not yet a general-purpose `run` command.
+The current statement executor supports literal `let` declarations inside conditional bodies. It does not yet execute assignments, print/output statements, loops, function calls, or arbitrary expressions as statements. The CLI reports the number of literal variable declarations executed across the file, including top-level declarations and declarations in selected branches; it is not yet a general-purpose `run` command.
 
 Run:
 
