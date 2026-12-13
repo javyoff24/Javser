@@ -58,7 +58,7 @@ pub fn remove_key(value: &mut JavserValue, key: &str) -> Result<Option<JavserVal
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::part6::{JavserArray, JavserList, JavserMap, JavserObject};
+    use crate::data_structures::{JavserArray, JavserList, JavserMap, JavserObject};
 
     #[test]
     fn array_index_can_be_read_updated_and_removed() {
