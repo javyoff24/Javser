@@ -408,3 +408,6 @@ Part 17 introduces Tokio-backed asynchronous execution for Rust integrations. Th
 ## Part 18 — Standard Library
 
 Part 18 adds reusable standard-library modules under `javser::stdlib`: Unicode string helpers, checked math, UTC date/time formatting, collection algorithms, JSON conversion, path utilities, SHA-256/SHA-512 and OS-backed random bytes, plus an async HTTP client. Run `cargo test --lib stdlib` and `cargo run --example part18_standard_library`. These are Rust APIs for host integrations; namespaced calls are not yet executable in `.jvs` source. See [Part 18 documentation](docs/parts/part-18-standard-library.md).
+
+
+Part 18 source-level standard library calls are available through `import string`, `import math`, `import json`, `import crypto`, `import datetime`, and `import path`; run these programs with `javser run-ast <file.jvs>`. See [`examples/part18_stdlib.jvs`](examples/part18_stdlib.jvs).
