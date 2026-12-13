@@ -167,3 +167,13 @@ Each milestone gets its own module or documentation/example file to keep the com
 ## Part 8 — Runtime
 
 Part 8 builds Javser's Rust runtime incrementally. It now includes runtime scopes and values, literal variable execution, and executable `if / else if / else` branches. Conditional execution can be tested with `cargo run -- run-if examples/part8_conditionals.jvs`. Full expression statements, assignments, loops, advanced function-body execution, and a unified source runner remain upcoming runtime milestones.
+
+## Part 9 — Parser and AST
+
+Part 9 develops Javser's source parser and abstract syntax tree in ten milestones: 9.1 AST foundations, 9.2 token model, 9.3 lexer, 9.4 expression parser, 9.5 statement parser, 9.6 blocks and control-flow parser, 9.7 functions and calls, 9.8 syntax diagnostics and source locations, 9.9 AST validation and formatting, and 9.10 runtime integration.
+
+### Part 9.1 — AST foundations
+
+The javser::ast module defines source positions and spans, literal and expression nodes, operators, declarations, assignments, blocks, conditionals, loops, functions, returns, and exception-handling statements. This milestone establishes data structures only; it does not tokenize or parse source text yet.
+
+Run the focused tests with: cargo test --lib ast
