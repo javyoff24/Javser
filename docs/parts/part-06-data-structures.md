@@ -115,4 +115,20 @@ The algorithms module exports:
 
 All operations accept arrays and lists. take and skip preserve the input collection kind and do not mutate the source. Predicates and fold callbacks are Rust closures; these APIs are not executable .jvs built-ins yet.
 
-Run the complete suite with cargo test.
+## Part 6.9: Data validation and type safety
+
+The validation module provides reusable checks for values before application code consumes them.
+
+- `ValueType` — enum describing all nine Javser runtime value kinds.
+- `value_type(value)` — inspect a value's exact runtime type.
+- `is_type(value, expected)` / `validate_type(value, expected)` — boolean or error-returning exact type check.
+- `validate_number_range(value, min, max)` — inclusive numeric bounds for integers and floats. Either bound may be omitted; invalid ranges and non-finite values are rejected.
+- `validate_string_length(value, min, max)` — inclusive Unicode character-count bounds.
+- `validate_collection_items(value, expected)` — require every Array/List element to have one exact type; errors include the failing index.
+- `FieldRule::required` / `FieldRule::optional` — define required and optional object fields.
+- `ObjectSchema::new(fields)` — define a schema; unknown fields are rejected by default. Call `allowing_unknown_fields()` to permit them.
+- `validate_object(value, schema)` — check required fields, field types, duplicate schema rules, and unknown fields.
+
+Object schemas validate one level of fields. Nested objects can be checked by applying another schema to the nested value. These validation functions are Rust library APIs; the proposed syntax in `examples/part6_validation.jvs` is documentation only and is not yet parsed or executed by the language runtime.
+
+Run the complete suite with `cargo test`.
