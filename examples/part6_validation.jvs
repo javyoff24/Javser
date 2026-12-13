@@ -1,0 +1,18 @@
+// Part 6.9 — Data validation and type safety
+// Proposed Javser syntax; this example is documentation only until the
+// source parser/runtime supports collection and schema expressions.
+
+let username: string = "Javy"
+let age: int = 20
+let scores = [10, 20, 30]
+
+validate_type(username, string)
+validate_number_range(age, 0, 120)
+validate_string_length(username, 3, 24)
+validate_collection_items(scores, int)
+
+schema User {
+    required name: string
+    optional age: int
+}
+validate_object(user, User)
