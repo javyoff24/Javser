@@ -116,5 +116,9 @@ jobs:
         run: cargo test --lib async_runtime
       - name: Execute Part 17 concurrent task example
         run: cargo run --quiet --example part17_async_runtime
+      - name: Run Part 18 standard library tests
+        run: cargo test --lib stdlib
+      - name: Execute Part 18 standard library example
+        run: cargo run --quiet --example part18_standard_library
       - name: Build release binary
         run: cargo build --release
