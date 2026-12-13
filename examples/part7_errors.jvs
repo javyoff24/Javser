@@ -1,23 +1,14 @@
-// Part 7.3 — try/catch structure
-// Static validation example only; .jvs execution is not implemented yet.
+// Part 7.4 — throw statements
+// The validator checks the syntax; source-level execution is not available yet.
 
-fn load_user(id: int) -> string {
-    return "user"
-}
-
-try {
-    let user: string = load_user(1)
-} catch error {
-    print(error)
-}
-
-// Nested error handling is supported by the validator.
-try {
-    try {
-        risky_operation()
-    } catch inner_error {
-        log(inner_error)
+fn validate_user(name: string) -> string {
+    if name == "" {
+        throw "User name cannot be empty"
     }
-} catch outer_error {
-    report(outer_error)
+    return name
+}
+
+// Re-throw an existing error value:
+fn forward_error(error: string) {
+    throw error
 }
