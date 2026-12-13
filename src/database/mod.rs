@@ -78,6 +78,13 @@ impl Database {
         transaction.commit().map_err(Into::into)
     }
 
+    /// Execute a SQL script inside a transaction. Any failure rolls it back.
+    pub fn transaction_sql(&mut self, sql: &str) -> DatabaseResult<()> {
+        let transaction = self.connection.transaction()?;
+        transaction.execute_batch(sql)?;
+        transaction.commit().map_err(Into::into)
+    }
+
     /// Return the underlying SQLite schema version.
     pub fn schema_version(&self) -> DatabaseResult<i64> {
         self.connection.query_row("PRAGMA schema_version", [], |row| row.get(0)).map_err(Into::into)
