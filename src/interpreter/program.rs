@@ -336,12 +336,19 @@ impl AstInterpreter {
         let candidates = self.functions.get(name).cloned().ok_or_else(|| {
             JavserError::with_kind(ErrorKind::Name, format!("Undefined function '{}'", name))
         })?;
-        let definition = candidates.into_iter().find(|function| {
+        let arity_matches: Vec<FunctionDefinition> = candidates.into_iter().filter(|function| {
             let required = function.parameters.iter().filter(|p| p.default_value.is_none()).count();
             arguments.len() >= required && arguments.len() <= function.parameters.len()
-        }).ok_or_else(|| JavserError::runtime(format!(
-            "No overload of '{}' accepts {} argument(s)", name, arguments.len()
-        )))?;
+        }).collect();
+        if arity_matches.is_empty() {
+            return Err(JavserError::runtime(format!(
+                "No overload of '{}' accepts {} argument(s)", name, arguments.len()
+            )));
+        }
+        let definition = arity_matches.iter().find(|function| {
+            function.parameters.iter().zip(arguments.iter())
+                .all(|(parameter, value)| value_matches_type(value, &parameter.parameter_type.0))
+        }).cloned().unwrap_or_else(|| arity_matches[0].clone());
 
         self.call_stack.push(name.to_owned());
         self.context.push_scope();
@@ -435,6 +442,21 @@ pub fn execute_ast_source(
     Ok((interpreter, result))
 }
 
+fn value_matches_type(value: &RuntimeValue, expected: &str) -> bool {
+    match expected {
+        "string" => matches!(value, JavserValue::String(_)),
+        "int" => matches!(value, JavserValue::Int(_)),
+        "float" => matches!(value, JavserValue::Float(_)),
+        "bool" => matches!(value, JavserValue::Bool(_)),
+        "null" => matches!(value, JavserValue::Null),
+        "array" => matches!(value, JavserValue::Array(_)),
+        "list" => matches!(value, JavserValue::List(_)),
+        "object" => matches!(value, JavserValue::Object(_)),
+        "map" => matches!(value, JavserValue::Map(_)),
+        _ => false,
+    }
+}
+
 fn catch_matches(clause: &CatchClause, error: &JavserError) -> bool {
     match &clause.error_type {
         None => true,
@@ -502,6 +524,14 @@ mod tests {
         let interpreter = run("fn add(a: int, b: int) -> int {\n return a + b\n}\nfn twice(value: int) -> int {\n return add(value, value)\n}\nfn main() {\n let answer: int = twice(21)\n}");
         assert_eq!(interpreter.context().scope_depth(), 1);
     }
+
+    #[test]
+    fn selects_function_overloads_by_runtime_argument_types() {
+        let mut interpreter = AstInterpreter::new();
+        let result = interpreter.execute_source("fn choose(value: int) -> int {\n return 1\n}\nfn choose(value: string) -> int {\n return 2\n}\nfn main() -> int {\n return choose(\"hello\") + choose(7)\n}").unwrap();
+        assert_eq!(result, Some(JavserValue::Int(3)));
+    }
+
 
     #[test]
     fn supports_default_arguments_and_recursion() {
