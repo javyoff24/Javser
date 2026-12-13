@@ -26,8 +26,10 @@ impl Config {
         let dotenv = read_dotenv(&path.parent().unwrap_or(Path::new(".")).join(".env"))?;
         for key in values.keys().cloned().collect::<Vec<_>>() {
             let env_key = key.to_ascii_uppercase().replace('.', "_");
-            if let Some(value) = dotenv.get(&env_key).or_else(|| dotenv.get(&format!("JAVSER_{env_key}"))) {
-                values.insert(key.clone(), Value::String(value.clone()));
+            let dotenv_value = dotenv.get(&env_key).cloned()
+                .or_else(|| dotenv.get(&format!("JAVSER_{env_key}")).cloned());
+            if let Some(value) = dotenv_value {
+                values.insert(key.clone(), Value::String(value));
             }
             if let Ok(value) = env::var(&env_key).or_else(|_| env::var(format!("JAVSER_{env_key}"))) {
                 values.insert(key, Value::String(value));
