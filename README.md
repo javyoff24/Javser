@@ -254,13 +254,34 @@ cargo test --lib ast::format
 
 ## Part 9.10 — AST-backed runtime entry point
 
-The `execute_parsed_program(source, filename, context)` API connects the parser, AST validator, formatter, and runtime. It parses source into a `Program`, rejects parser or AST validation errors with filename and source coordinates, formats the validated tree into canonical Javser source, and passes it to the established runtime engine.
+The `execute_parsed_program(source, filename, context)` API remains available as a compatibility adapter. It parses and validates source, formats the AST, and passes it to the established runtime engine. The `run-ast` CLI command has since moved to the direct AST interpreter described in Part 10.
 
-Try it with:
+Run the compatibility adapter tests with:
 
 ```sh
-cargo run -- run-ast examples/part9_ast_runtime.jvs
 cargo test --lib runtime::ast_runtime
 ```
 
-This is the first AST-backed execution pipeline. The final execution adapter still uses the existing runtime's supported statement subset; direct AST-node evaluation and broader source-level expression/function support remain future work.
+
+## Part 10 — Direct AST Interpreter
+
+Part 10 adds a complete direct interpreter for parser-produced AST nodes. It evaluates primitive expressions and function calls, executes variable declarations and assignments, runs conditional branches and loops, manages lexical scopes and return flow, resolves typed function overloads, supports defaults and recursion, and executes source-level try/catch/throw/finally blocks.
+
+The `run-ast` command now uses this interpreter directly:
+
+```sh
+cargo run -- run-ast examples/part10_interpreter.jvs
+```
+
+The example executes a recursive function, a for loop, and a boolean condition. It returns `21`. The interpreter enforces a configurable step limit, caps function call depth, checks runtime types, detects arithmetic overflow and division by zero, and attaches source locations to runtime errors.
+
+Rust API:
+
+```rust
+use javser::interpreter::AstInterpreter;
+
+let mut interpreter = AstInterpreter::new();
+let result = interpreter.execute_source(source)?;
+```
+
+See [the direct AST interpreter guide](docs/parts/part-10-direct-ast-interpreter.md) for supported constructs, runtime behavior, API details, and current boundaries. Collection literals, indexing/member expressions, built-in I/O, imports, async tasks, and backend/database APIs are not yet part of the AST interpreter.
