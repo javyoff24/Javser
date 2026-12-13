@@ -323,7 +323,25 @@ fn main() {
         }
         return;
     }
-    if args.len() == 4 && (args[1] == "db-query" || args[1] == "db-exec") {\n        let database = match javser::database::Database::open(&args[2]) {\n            Ok(database) => database,\n            Err(error) => { eprintln!("Javser database error: {}", error); process::exit(1); }\n        };\n        if args[1] == "db-query" {\n            match database.query(&args[3], &[]) {\n                Ok(rows) => println!("{}", serde_json::to_string_pretty(&rows).unwrap_or_else(|_| "[]".to_owned())),\n                Err(error) => { eprintln!("Javser database error: {}", error); process::exit(1); }\n            }\n        } else {\n            match database.execute(&args[3], &[]) {\n                Ok(count) => println!("Javser: {} row(s) affected", count),\n                Err(error) => { eprintln!("Javser database error: {}", error); process::exit(1); }\n            }\n        }\n        return;\n    }\n    if args.len() == 3 && args[1] == "range" {
+    if args.len() == 4 && (args[1] == "db-query" || args[1] == "db-exec") {
+        let database = match javser::database::Database::open(&args[2]) {
+            Ok(database) => database,
+            Err(error) => { eprintln!("Javser database error: {}", error); process::exit(1); }
+        };
+        if args[1] == "db-query" {
+            match database.query(&args[3], &[]) {
+                Ok(rows) => println!("{}", serde_json::to_string_pretty(&rows).unwrap_or_else(|_| "[]".to_owned())),
+                Err(error) => { eprintln!("Javser database error: {}", error); process::exit(1); }
+            }
+        } else {
+            match database.execute(&args[3], &[]) {
+                Ok(count) => println!("Javser: {} row(s) affected", count),
+                Err(error) => { eprintln!("Javser database error: {}", error); process::exit(1); }
+            }
+        }
+        return;
+    }
+    if args.len() == 3 && args[1] == "range" {
         let spec = &args[2];
         let (start_text, end_text, inclusive) = if let Some((a, b)) = spec.split_once("..=") {
             (a, b, true)
