@@ -108,7 +108,13 @@ impl Resolver {
                     message, source_path.map(Path::to_path_buf), Some(index + 1)
                 ))?;
                 let target = base_dir.join(import_path);
-                let dependency = self.load_module(&target)?;
+                let dependency = self.load_module(&target).map_err(|mut error| {
+                    if error.line.is_none() {
+                        error.path = source_path.map(Path::to_path_buf);
+                        error.line = Some(index + 1);
+                    }
+                    error
+                })?;
                 output.push_str(&dependency);
                 continue;
             }
