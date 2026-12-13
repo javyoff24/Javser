@@ -122,8 +122,9 @@ impl Parser {
         if self.check(kind) { self.advance(); true } else { false }
     }
     fn advance(&mut self) -> &Token {
-        if !self.check(TokenKind::Eof) { self.current += 1; }
-        &self.tokens[self.current - 1]
+        let index = self.current;
+        if self.current + 1 < self.tokens.len() { self.current += 1; }
+        &self.tokens[index]
     }
     fn error_here(&self, message: String) -> ParseError {
         ParseError { message, span: self.peek().span }
