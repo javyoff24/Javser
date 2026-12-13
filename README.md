@@ -449,3 +449,8 @@ Part 22 adds a synchronous HTTP client Rust API at `javser::http_client` with GE
 ## Part 23 — Source-level Async HTTP
 
 Javser source programs can now call `http.get(url)`, `http.post_json(url, json_text)`, and `http.request(method, url, body?)` from async functions. Each call returns a response object. Use `http.status(response)`, `http.body(response)`, `http.json(response)`, and `http.header(response, name)` to inspect the result without object-member syntax. Await the async function's `Task<object>` to obtain the response. Requests run on Tokio's blocking-worker pool, allowing independent tasks to run concurrently; the underlying HTTP transport is currently blocking, not a fully non-blocking socket client. See [Part 23 documentation](docs/parts/part-23-async-http.md) and run `cargo run --example part23_async_http` for a local-fixture integration example.
+
+
+## Part 24 — Source-level Database
+
+Javser programs can use SQLite with `import database`, `database.open`, `database.memory`, parameterized `database.execute` / `database.query`, `database.batch`, `database.transaction`, `database.schema_version`, and `database.close`. See [`examples/part24_database.jvs`](examples/part24_database.jvs) and [`docs/parts/part-24-source-database.md`](docs/parts/part-24-source-database.md).
