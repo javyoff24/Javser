@@ -255,3 +255,27 @@ cargo run -- validate-function-errors examples/part7_errors.jvs
 ```
 
 This milestone provides Rust-side error propagation/catching helpers and static source validation. It does not yet execute Javser function bodies or implement source-level runtime exception handling; that requires the interpreter/runtime.
+
+## Part 7.10: integration and completion
+
+The Part 7.10 integration suite exercises the error-handling components together rather than only in isolation:
+
+- Parse custom error declarations and their dedicated codes, register the code, construct the custom error, and render a source-aware diagnostic.
+- Preserve custom error category, code, and nested function context across multiple function boundaries, then recover through the Rust-side catch helper.
+- Validate `throw`, `try/catch`, and `finally` constructs together inside a function and compare the function integration report.
+- Verify built-in error codes, source locations, and help messages survive function propagation.
+
+Run the focused suite with:
+
+```sh
+cargo test --lib part7::integration_tests
+```
+
+Run the complete project checks with:
+
+```sh
+cargo test --all-targets
+cargo build --release
+```
+
+Part 7.10 completes the Rust-side error-handling API and its automated integration coverage. Important boundary: `.jvs` error syntax is still statically validated; the language does not yet execute `try`, `catch`, `throw`, or `finally` at source runtime. Custom error declarations and codes are not yet loaded into a running `.jvs` program. Those capabilities depend on the interpreter/runtime integration milestone.
