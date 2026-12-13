@@ -69,7 +69,7 @@ impl<'a> Scanner<'a> {
 
     fn scan_one(&mut self) {
         let start = self.position();
-        let ch = self.advance();
+        let ch = self.advance().expect("scanner checked end of input");
 
         match ch {
             ' ' | '\t' => {}
