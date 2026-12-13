@@ -15,4 +15,5 @@ pub mod type_system;
 pub mod modules;
 pub mod backend;
 pub mod builtins;
+pub mod async_runtime;
 pub mod database;
