@@ -123,8 +123,26 @@ impl AstInterpreter {
         }
     }
 
-    /// Parse and execute source text through the direct AST interpreter.
+    /// Resolve imports relative to the current working directory, then execute source text.
     pub fn execute_source(&mut self, source: &str) -> JavserResult<Option<RuntimeValue>> {
+        let base_dir = std::env::current_dir().map_err(|error| {
+            JavserError::with_kind(ErrorKind::Io, format!("Cannot determine current directory: {error}"))
+        })?;
+        let expanded = crate::modules::resolve_source(source, base_dir).map_err(|error| {
+            JavserError::with_kind(ErrorKind::Import, error.to_string())
+        })?;
+        self.execute_resolved_source(&expanded)
+    }
+
+    /// Load a source file, resolve its relative imports, and execute the combined program.
+    pub fn execute_file(&mut self, path: impl AsRef<std::path::Path>) -> JavserResult<Option<RuntimeValue>> {
+        let expanded = crate::modules::resolve_file(path).map_err(|error| {
+            JavserError::with_kind(ErrorKind::Import, error.to_string())
+        })?;
+        self.execute_resolved_source(&expanded)
+    }
+
+    fn execute_resolved_source(&mut self, source: &str) -> JavserResult<Option<RuntimeValue>> {
         let program = parse_blocks(source).map_err(|errors| {
             let first = &errors[0];
             JavserError::syntax(format!(
@@ -562,6 +580,29 @@ mod tests {
         let mut interpreter = AstInterpreter::new();
         interpreter.execute_source(source).unwrap();
         interpreter
+    }
+
+    #[test]
+    fn executes_imported_module_functions_from_a_source_file() {
+        use std::fs;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let directory = std::env::temp_dir().join(format!(
+            "javser-interpreter-import-{}-{}",
+            std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir_all(&directory).unwrap();
+        fs::write(directory.join("math.jvs"),
+            "export fn add(a: int, b: int) -> int {\n return a + b\n}\n"
+        ).unwrap();
+        fs::write(directory.join("main.jvs"),
+            "import \"math.jvs\"\nfn main() -> int {\n return add(20, 22)\n}\n"
+        ).unwrap();
+
+        let mut interpreter = AstInterpreter::new();
+        let result = interpreter.execute_file(directory.join("main.jvs")).unwrap();
+        assert_eq!(result, Some(JavserValue::Int(42)));
+        fs::remove_dir_all(directory).unwrap();
     }
 
     #[test]
