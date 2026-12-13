@@ -38,7 +38,7 @@ Run it with `javser run-ast your_file.jvs`. The `run` command still uses the old
 | `path` | `extension`, `file_name`, `parent` |
 | `crypto` | `sha256`, `sha512` |
 | `collections` | Rust API only for now |
-| `http` | Rust async API only for now |
+| `http` | Rust async and blocking APIs; source-level async integration planned |
 
 Dotted calls are parsed as namespaced function calls and checked by the static type checker. Standard-library functions execute through the AST interpreter. Invalid argument counts and types return runtime errors.
 
@@ -46,7 +46,7 @@ Dotted calls are parsed as namespaced function calls and checked by the static t
 
 The full Rust API also provides Unicode string helpers, collection algorithms, UTC formatting, JSON parse/serialization, path utilities, secure OS random bytes, and an async HTTP client. See `examples/part18_standard_library.rs`.
 
-Runnable source example: `examples/part18_stdlib.jvs`. The HTTP client remains async and is currently used from Rust with Tokio; it is not synchronously callable from a regular `.jvs` function. `json.parse`, collection operations, and secure random bytes are Rust API features pending source-language value construction and async integration.
+Runnable source example: `examples/part18_stdlib.jvs`. The Tokio HTTP client is async. Part 22 also adds a blocking Rust API at `javser::http_client`; source-level HTTP calls and async integration remain future work. `json.parse`, collection operations, and secure random bytes are Rust API features pending source-language value construction and async integration.
 
 ## Run checks
 
